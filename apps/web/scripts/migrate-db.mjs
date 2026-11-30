@@ -294,6 +294,50 @@ const TABLE_CONTRACTS = {
     ],
     primaryKey: ["park_id", "show_key", "entity_id"],
   },
+  // Phase 14.8A — cross-catalog lifecycle evidence + provisional findings (lib/catalogLifecycleStore.ts).
+  // The store's ON CONFLICT targets require these exact PRIMARY KEYs. Readers/monitor fail open (no findings, never a hide).
+  catalog_lifecycle_evidence: {
+    columns: [
+      { name: "park_id", dataType: "text", notNull: true },
+      { name: "item_key", dataType: "text", notNull: true },
+      { name: "local_date", dataType: "date", notNull: true },
+      { name: "category", dataType: "text", notNull: true },
+      { name: "item_name", dataType: "text", notNull: true },
+      { name: "day_class", dataType: "text", notNull: true },
+      { name: "class_rank", dataType: "smallint", notNull: true },
+      { name: "is_final", dataType: "boolean", notNull: true, hasDefault: true },
+      { name: "basis", dataType: "text", notNull: false },
+      { name: "source", dataType: "text", notNull: true },
+      { name: "limitations", dataType: "jsonb", notNull: true, hasDefault: true },
+      { name: "drift_kind", dataType: "text", notNull: false },
+      { name: "drift_detail", dataType: "text", notNull: false },
+      { name: "identity_checked", dataType: "boolean", notNull: true, hasDefault: true },
+      { name: "first_observed_at", dataType: "timestamp with time zone", notNull: true, hasDefault: true },
+      { name: "last_observed_at", dataType: "timestamp with time zone", notNull: true, hasDefault: true },
+      { name: "observation_count", dataType: "integer", notNull: true, hasDefault: true },
+    ],
+    primaryKey: ["park_id", "item_key", "local_date"],
+  },
+  catalog_lifecycle_findings: {
+    columns: [
+      { name: "park_id", dataType: "text", notNull: true },
+      { name: "item_key", dataType: "text", notNull: true },
+      { name: "finding_type", dataType: "text", notNull: true },
+      { name: "first_detected_date", dataType: "date", notNull: true },
+      { name: "category", dataType: "text", notNull: true },
+      { name: "item_name", dataType: "text", notNull: true },
+      { name: "status", dataType: "text", notNull: true, expectedDefault: { kind: "text", value: "open" } },
+      { name: "last_confirmed_date", dataType: "date", notNull: true },
+      { name: "resolved_date", dataType: "date", notNull: false },
+      { name: "evidence", dataType: "jsonb", notNull: true },
+      { name: "limitations", dataType: "jsonb", notNull: true, hasDefault: true },
+      { name: "resolution_evidence", dataType: "jsonb", notNull: false },
+      { name: "audit_status", dataType: "text", notNull: true, expectedDefault: { kind: "text", value: "unreviewed" } },
+      { name: "opened_at", dataType: "timestamp with time zone", notNull: true, hasDefault: true },
+      { name: "updated_at", dataType: "timestamp with time zone", notNull: true, hasDefault: true },
+    ],
+    primaryKey: ["park_id", "item_key", "finding_type", "first_detected_date"],
+  },
 };
 
 // SH.2.7 — route.ts (`Number(rows[0].revision)`) and syncHelper.ts both

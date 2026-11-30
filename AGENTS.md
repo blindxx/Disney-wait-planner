@@ -53,6 +53,8 @@ migrate before deploy, and failures there never affect `/api/park-hours`;
 `entertainment_lifecycle_evidence` / `entertainment_lifecycle_state` /
 `entertainment_lifecycle_events` — Phase 14.5C lifecycle monitor tables, see
 "Active entertainment lifecycle"; migrate before deploy, readers fail open;
+Phase 14.8A adds `catalog_lifecycle_evidence` / `catalog_lifecycle_findings` (cross-catalog
+provisional findings, see "Cross-catalog lifecycle detection"; migrate before invoking the monitor);
 Phase 14.5D widens the state `status` check for legacy comebacks and adds
 `entertainment_legacy_identity` (discovered legacy provider identities) — also
 migrate before deploy).
@@ -621,6 +623,23 @@ restoration (14.5E audit).
   `entertainment_legacy_identity`).
 - DEV checks: `runDevLegacyComebackCases()`, `runDevLegacyIdentityDiscoveryCases()`
   (`entertainmentLifecycleDev.ts`).
+
+## Cross-catalog lifecycle detection (Phase 14.8A)
+
+Provisional, audit-only monitoring of Attractions and Dining (Experiences and non-park Dining are
+`unsupported` = manual audit). Never hides, retires or edits a catalog entry; Entertainment lifecycle is unchanged.
+Modules: `themeParksCatalogMapping.ts` (explicit park-qualified ThemeParks identity: `mapped` / `unmapped` with
+reason / `unsupported`; exact-name or slug-verified only; drift = missing entity / type / parent, never a rename),
+`catalogLifecycleDetector.ts` (pure rules + thresholds in its header), `catalogLifecycleStore.ts`,
+`catalogLifecycleMonitor.ts`; DEV checks `runDevCatalogLifecycleCases()` (`catalogLifecycleDev.ts`, includes
+`runDevCatalogMappingCases()`).
+- Queue-Times stays the guest-facing wait provider; ThemeParks is supplemental, single-provider evidence (the two are
+  correlated, never mutual confirmation). Provider CLOSED/REFURBISHMENT counts only while the park is verifiably open;
+  a negative day is final only in the resort-local window [15:00, 24:00). Closures are reconciled against
+  `plannedClosures.ts` via `isClosureStatusEnforced` (known -> `known_closure`, no closure flag, monitoring continues).
+- Dining is identity-drift only (provider restaurant status is sparse; missing hours/reservations prove nothing).
+- `/api/cron/catalog-lifecycle` is NOT in `vercel.json` (scheduling/snapshot/UI/tracker = 14.8B/C).
+- Deploy: run `db:migrate` against Production AND Preview before invoking the monitor.
 
 ## Data Audit maintenance tracker (Phase 14.5E-A)
 
