@@ -287,9 +287,12 @@ export function evaluateCatalogItem(input: {
   const knownClosureDays = observations.filter((o) => o.dayClass === "known_closure" && o.final && o.localDate >= windowStart(today, CATALOG_RETENTION_DAYS)).length;
 
   if (category === "attraction") {
+    // A maintained planned closure that is enforced today explains the closure: no closure confirmation or refresh
+    // (observations are still recorded as known_closure, so monitoring continues).
+    const explainedToday = input.plannedClosure?.enforced === true;
     const c = continuousDates(observations, "closed", today, CLOSURE_WINDOW_DAYS);
     const lastClosed = c.dates[c.dates.length - 1];
-    if (!c.interrupted && c.dates.length >= CLOSURE_MIN_DAYS && lastClosed && daysBetween(lastClosed, today) <= CLOSURE_ONGOING_WITHIN_DAYS) {
+    if (!explainedToday && !c.interrupted && c.dates.length >= CLOSURE_MIN_DAYS && lastClosed && daysBetween(lastClosed, today) <= CLOSURE_ONGOING_WITHIN_DAYS) {
       met.add("sustained_closure");
       confirm.push({ type: "sustained_closure", evidence: {
         closedFinalDays: c.dates.length, windowDays: CLOSURE_WINDOW_DAYS, firstClosedDate: c.dates[0], lastClosedDate: lastClosed,
@@ -303,18 +306,20 @@ export function evaluateCatalogItem(input: {
     const lastS = s.dates[s.dates.length - 1];
     const closedLong = !d.interrupted && d.dates.length >= DISCONTINUED_CLOSED_MIN_DAYS && !!lastD && daysBetween(lastD, today) <= CLOSURE_ONGOING_WITHIN_DAYS;
     const silentLong = !s.interrupted && s.dates.length >= DISCONTINUED_SILENT_MIN_DAYS && !!lastS && daysBetween(lastS, today) <= CLOSURE_ONGOING_WITHIN_DAYS;
-    if (closedLong || silentLong) {
+    if ((closedLong && !explainedToday) || silentLong) {
       met.add("possible_discontinued");
-      confirm.push({ type: "possible_discontinued", evidence: closedLong
+      confirm.push({ type: "possible_discontinued", evidence: closedLong && !explainedToday
         ? { basis: "sustained_unexplained_closure", closedFinalDays: d.dates.length, windowDays: DISCONTINUED_CLOSED_WINDOW_DAYS, firstDate: d.dates[0], lastDate: lastD, plannedClosure: planned }
         : { basis: "sustained_provider_silence", silentFinalDays: s.dates.length, windowDays: DISCONTINUED_SILENT_WINDOW_DAYS, firstDate: s.dates[0], lastDate: lastS },
       limitations: [...SINGLE_PROVIDER_LIMITATIONS, "a possible discontinuation is a review prompt, never confirmation; an official announcement is required before any catalog change"] });
     }
     const q = continuousDates(observations, "silent", today, SILENCE_WINDOW_DAYS);
-    const latestOperating = observations.some((o) => o.dayClass === "operating" && o.localDate === today);
-    if (q.dates.length >= SILENCE_MIN_DAYS && !latestOperating) {
+    // Only silence newer than the latest operating day counts: a recovered episode cannot reopen from its own history.
+    const lastOperating = observations.filter((o) => o.dayClass === "operating" && o.localDate <= today).map((o) => o.localDate).sort().pop() ?? "";
+    const freshSilence = q.dates.filter((d) => d > lastOperating);
+    if (freshSilence.length >= SILENCE_MIN_DAYS) {
       met.add("provider_silence");
-      confirm.push({ type: "provider_silence", evidence: { silentFinalDays: q.dates.length, windowDays: SILENCE_WINDOW_DAYS, firstDate: q.dates[0], lastDate: q.dates[q.dates.length - 1] },
+      confirm.push({ type: "provider_silence", evidence: { silentFinalDays: freshSilence.length, windowDays: SILENCE_WINDOW_DAYS, firstDate: freshSilence[0], lastDate: freshSilence[freshSilence.length - 1] },
         limitations: [...SINGLE_PROVIDER_LIMITATIONS, "provider silence alone is not closure evidence"] });
     }
   }

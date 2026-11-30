@@ -126,6 +126,18 @@ export const DEV_CATALOG_LIFECYCLE_CASES: Array<{ label: string; check: () => bo
   { label: "findings carry single-provider limitations (no independent confirmation)", check: () => evalAttr(stored(range(13, 0, "closed"))).confirm[0].limitations.some((l) => l.includes("not independent confirmation")) },
   { label: "dining never produces closure/silence findings", check: () => evaluateCatalogItem({ today: TODAY, category: "dining", observations: stored(range(40, 0, "closed")), open: none }).confirm.length === 0 },
 
+  // ---- review follow-ups (PR #230) ----
+  { label: "recovered silence cannot reopen: 10 silent days then 2 operating days then an unknown day opens nothing", check: () =>
+      types(evalAttr(stored([...range(14, 3, "silent"), [2, "operating"], [1, "operating"], [0, "unknown"]]))) === "" },
+  { label: "silence newer than the last operating day still opens provider_silence", check: () =>
+      types(evalAttr(stored([[12, "operating"], ...range(11, 0, "silent")]))) === "provider_silence" },
+  { label: "enforced planned closure today suppresses sustained_closure and the closed-day possible_discontinued", check: () => {
+      const pc = { entry: { name: "x", parkId: PARK, dateRange: "2026-12-02 - TBD" }, enforced: true };
+      return types(evalAttr(stored(range(59, 1, "closed")), none, pc)) === "" && types(evalAttr(stored(range(59, 1, "closed")))) === "possible_discontinued,sustained_closure";
+    } },
+  { label: "enforced planned closure does not suppress silence-based possible_discontinued", check: () =>
+      types(evalAttr(stored(range(44, 0, "silent")), none, { entry: { name: "x", parkId: PARK, dateRange: "2026-12-02 - TBD" }, enforced: true })) === "possible_discontinued,provider_silence" },
+
   // ---- identity drift ----
   { label: "drift needs the same kind on ≥ 2 distinct dates (one sighting is not a finding)", check: () => {
       const one = evaluateCatalogItem({ today: TODAY, category: "dining", observations: stored([[0, "unknown"]], { driftKind: "entity_missing", identityChecked: true }), open: none });
