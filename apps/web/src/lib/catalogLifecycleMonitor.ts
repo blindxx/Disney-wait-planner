@@ -194,7 +194,7 @@ export async function runCatalogLifecycleMonitor(options: CatalogMonitorOptions 
       if (!live?.ok && !childrenData) { parks.push({ ...base, status: "provider_unavailable" }); continue; }
 
       const items = getMappedCatalogItems(parkId);
-      const health = assessCatalogParkHealth(live ?? null, instant, THEMEPARKS_PARKS[parkId].entityId);
+      const health = assessCatalogParkHealth(live ?? null, instant, THEMEPARKS_PARKS[parkId].entityId, resort);
       const verification = verifyCatalogProviderIdentity(parkId, childrenData && children?.ok && children.meta.origin !== "stale" ? childrenData : null, items);
       base.identity = verification.reliable ? "checked" : "unreliable";
       const observations = observeCatalogParkDay({ parkId, resort, instant, items, live: live ?? null, health, drift: verification.reliable ? verification.findings : null });

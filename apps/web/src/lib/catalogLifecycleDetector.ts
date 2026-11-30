@@ -115,12 +115,14 @@ export interface CatalogParkHealth {
   limitations: string[];
 }
 
-export function assessCatalogParkHealth(live: ThemeParksResult<ThemeParksLive> | null, instant: Date, parkEntityId: string): CatalogParkHealth {
+export function assessCatalogParkHealth(live: ThemeParksResult<ThemeParksLive> | null, instant: Date, parkEntityId: string, resort?: ResortId): CatalogParkHealth {
   const limitations: string[] = [];
   if (!live) return { healthy: false, parkOpen: false, limitations: ["live payload unavailable"] };
   if (!live.ok) return { healthy: false, parkOpen: false, limitations: [`provider unavailable (${live.error.kind})`] };
   if (live.meta.origin === "stale") limitations.push("live payload is stale-if-error");
   if (Math.abs(instant.getTime() - live.meta.fetchedAt) > CATALOG_LIVE_MAX_AGE_MS) limitations.push("live payload is not current");
+  // A snapshot fetched on the previous resort-local date must never become the new date's evidence.
+  if (resort && getResortLocalDate(resort, new Date(live.meta.fetchedAt)) !== getResortLocalDate(resort, instant)) limitations.push("live payload was fetched on a different resort-local day");
   if (live.data.entityId !== parkEntityId) limitations.push("live payload is for a different park");
   if (live.data.droppedEntries > 0) limitations.push(`${live.data.droppedEntries} provider records were discarded during validation`);
   const attractions = live.data.entries.filter((e) => e.entityType === "ATTRACTION" && e.status);

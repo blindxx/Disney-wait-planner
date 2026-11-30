@@ -46,7 +46,7 @@ const ok = (data: ThemeParksLive, at: Date, origin: "network" | "stale" = "netwo
   ({ ok: true, data, meta: { origin, fetchedAt: at.getTime() - ageMs, etag: null } });
 
 function observe(res: ThemeParksResult<ThemeParksLive> | null, at: Date, plannedClosureFor?: (p: ParkId, n: string, d: string) => PlannedClosureContext | null, items = [RIDE, DINER]) {
-  const health = assessCatalogParkHealth(res, at, PARK_ID);
+  const health = assessCatalogParkHealth(res, at, PARK_ID, "WDW");
   return observeCatalogParkDay({ parkId: PARK, resort: "WDW", instant: at, items, live: res, health, drift: [], plannedClosureFor });
 }
 const rideObs = (res: ThemeParksResult<ThemeParksLive> | null, at: Date, pc?: (p: ParkId, n: string, d: string) => PlannedClosureContext | null) => observe(res, at, pc).find((o) => o.itemKey === RIDE.itemKey)!;
@@ -90,6 +90,12 @@ export const DEV_CATALOG_LIFECYCLE_CASES: Array<{ label: string; check: () => bo
   { label: "dining produces no closure evidence from provider status (identity-only)", check: () => { const o = observe(ok(live([]), AFTERNOON), AFTERNOON).find((x) => x.itemKey === DINER.itemKey)!; return o.dayClass === "unknown" && !o.final; } },
   { label: "unmapped items produce no observation at all (missing mapping ≠ closure)", check: () => observe(ok(live([]), AFTERNOON), AFTERNOON, undefined, []).length === 0 },
   { label: "real mapped items exist for every park and none is dining-closure capable", check: () => (["mk", "epcot", "hs", "ak", "disneyland", "dca"] as ParkId[]).every((p) => getMappedCatalogItems(p).some((i) => i.category === "attraction")) },
+
+  { label: "payload fetched before resort-local midnight is rejected just after midnight (no double-counted day)", check: () => {
+      const after = new Date("2026-12-03T05:00:10Z"); // 00:00:10 EST on Dec 3
+      const o = rideObs(ok(live([entry(RIDE.provider[0].entityId, "OPERATING")]), after, "network", 20_000), after); // fetched 23:59:50 EST Dec 2
+      return o.dayClass === "unknown" && o.limitations.some((l) => l.includes("different resort-local day"));
+    } },
 
   // ---- known refurbishment reconciliation ----
   { label: "provider CLOSED during an enforced planned closure is `known_closure` (explained)", check: () => { const o = rideObs(ok(live([entry(RIDE.provider[0].entityId, "CLOSED")]), AFTERNOON), AFTERNOON, planned("2026-07-06 - TBD")); return o.dayClass === "known_closure" && o.basis === "planned_closure"; } },
