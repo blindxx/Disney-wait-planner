@@ -133,6 +133,12 @@ export const DEV_CATALOG_LIFECYCLE_CASES: Array<{ label: string; check: () => bo
   { label: "dining never produces closure/silence findings", check: () => evaluateCatalogItem({ today: TODAY, category: "dining", observations: stored(range(40, 0, "closed")), open: none }).confirm.length === 0 },
 
   // ---- review follow-ups (PR #230) ----
+  { label: "a new closure episode after a brief reopening is detected despite older closed days (6 closed, 1 operating, 14 closed)", check: () =>
+      types(evalAttr(stored([...range(21, 16, "closed"), [15, "operating"], ...range(14, 1, "closed")]))) === "sustained_closure" },
+  { label: "only the current episode counts: 10 closed, operating, 10 closed is below the threshold", check: () =>
+      types(evalAttr(stored([...range(22, 13, "closed"), [12, "operating"], ...range(11, 2, "closed")]))) === "" },
+  { label: "discontinuation counts the current episode only (silent 30-of-45 after a reopening)", check: () =>
+      types(evalAttr(stored([...range(44, 40, "silent"), [39, "operating"], ...range(38, 0, "silent")]))) === "possible_discontinued,provider_silence" },
   { label: "recovered silence cannot reopen: 10 silent days then 2 operating days then an unknown day opens nothing", check: () =>
       types(evalAttr(stored([...range(14, 3, "silent"), [2, "operating"], [1, "operating"], [0, "unknown"]]))) === "" },
   { label: "silence newer than the last operating day still opens provider_silence", check: () =>

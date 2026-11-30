@@ -259,14 +259,16 @@ function finalDates(obs: StoredCatalogObservation[], cls: CatalogDayClass, from:
   return obs.filter((o) => o.dayClass === cls && o.final && o.localDate >= from && o.localDate <= to).map((o) => o.localDate).sort();
 }
 
-/** Dates (ascending) of final days of `cls` in the window, only if none is followed by an operating day after the first. */
+/**
+ * Dates (ascending) of final `cls` days in the window that belong to the CURRENT episode: only days after the latest
+ * operating day count, so an earlier episode (before a reopening) can neither inflate nor suppress a new one.
+ * `interrupted` is kept for callers and is always false now that interrupted evidence is excluded instead.
+ */
 function continuousDates(obs: StoredCatalogObservation[], cls: CatalogDayClass, today: string, windowDays: number): { dates: string[]; interrupted: boolean } {
   const from = windowStart(today, windowDays);
-  const dates = finalDates(obs, cls, from, today);
-  if (dates.length === 0) return { dates, interrupted: false };
-  const first = dates[0];
-  const interrupted = obs.some((o) => o.dayClass === "operating" && o.localDate > first && o.localDate <= today);
-  return { dates, interrupted };
+  const lastOperating = obs.filter((o) => o.dayClass === "operating" && o.localDate >= from && o.localDate <= today).map((o) => o.localDate).sort().pop() ?? "";
+  const dates = finalDates(obs, cls, from, today).filter((d) => d > lastOperating);
+  return { dates, interrupted: false };
 }
 
 function daysBetween(a: string, b: string): number {
