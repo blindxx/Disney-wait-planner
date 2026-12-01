@@ -346,3 +346,57 @@ CREATE UNIQUE INDEX IF NOT EXISTS entertainment_legacy_identity_show_uidx
 CREATE UNIQUE INDEX IF NOT EXISTS entertainment_legacy_identity_entity_uidx
   ON entertainment_legacy_identity (park_id, entity_id) WHERE status = 'validated';
 
+
+-- Phase 14.8A: cross-catalog (Attractions / Dining) lifecycle detection — PROVISIONAL AUDIT FINDINGS ONLY
+-- (lib/catalogLifecycleStore.ts). Nothing here ever hides, retires or edits a catalog entry; readers fail open.
+-- One evidence row per (park, catalog item, resort-local date). Class precedence (stronger replaces weaker, never the
+-- reverse): unknown < silent < known_closure < closed < down < operating. A negative class counts only when is_final.
+CREATE TABLE IF NOT EXISTS catalog_lifecycle_evidence (
+  park_id            TEXT        NOT NULL,
+  item_key           TEXT        NOT NULL,
+  local_date         DATE        NOT NULL,
+  category           TEXT        NOT NULL,
+  item_name          TEXT        NOT NULL,
+  day_class          TEXT        NOT NULL,
+  class_rank         SMALLINT    NOT NULL,
+  is_final           BOOLEAN     NOT NULL DEFAULT TRUE,
+  basis              TEXT,
+  source             TEXT        NOT NULL,
+  limitations        JSONB       NOT NULL DEFAULT '[]'::jsonb,
+  drift_kind         TEXT,
+  drift_detail       TEXT,
+  identity_checked   BOOLEAN     NOT NULL DEFAULT FALSE,
+  first_observed_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  last_observed_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  observation_count  INTEGER     NOT NULL DEFAULT 1,
+  PRIMARY KEY (park_id, item_key, local_date),
+  CONSTRAINT catalog_lifecycle_evidence_class_chk CHECK (day_class IN ('operating', 'down', 'closed', 'known_closure', 'silent', 'unknown')),
+  CONSTRAINT catalog_lifecycle_evidence_category_chk CHECK (category IN ('attraction', 'dining'))
+);
+
+-- Provisional findings (open → resolved on recovery). audit_status is advanced only by the audit, never by the monitor.
+CREATE TABLE IF NOT EXISTS catalog_lifecycle_findings (
+  park_id               TEXT        NOT NULL,
+  item_key              TEXT        NOT NULL,
+  finding_type          TEXT        NOT NULL,
+  first_detected_date   DATE        NOT NULL,
+  category              TEXT        NOT NULL,
+  item_name             TEXT        NOT NULL,
+  status                TEXT        NOT NULL DEFAULT 'open',
+  last_confirmed_date   DATE        NOT NULL,
+  resolved_date         DATE,
+  evidence              JSONB       NOT NULL,
+  limitations           JSONB       NOT NULL DEFAULT '[]'::jsonb,
+  resolution_evidence   JSONB,
+  audit_status          TEXT        NOT NULL DEFAULT 'unreviewed',
+  opened_at             TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at            TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (park_id, item_key, finding_type, first_detected_date),
+  CONSTRAINT catalog_lifecycle_findings_type_chk CHECK (finding_type IN ('sustained_closure', 'possible_discontinued', 'provider_silence', 'identity_drift')),
+  CONSTRAINT catalog_lifecycle_findings_status_chk CHECK (status IN ('open', 'resolved'))
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS catalog_lifecycle_findings_open_uidx
+  ON catalog_lifecycle_findings (park_id, item_key, finding_type) WHERE status = 'open';
+CREATE INDEX IF NOT EXISTS catalog_lifecycle_findings_audit_idx
+  ON catalog_lifecycle_findings (audit_status, status, updated_at);
