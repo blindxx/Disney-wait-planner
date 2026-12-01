@@ -89,7 +89,7 @@ import {
   resolveRefurbishmentLine,
   LEGACY_ATTRACTION_WARNING,
 } from "@/lib/plannerWarnings";
-import { getWaitDatasetForResort, LIVE_ENABLED } from "@/lib/liveWaitApi";
+import { applyMaintainedClosureDisplay, getWaitDatasetForResort, LIVE_ENABLED } from "@/lib/liveWaitApi";
 import { expandVariantWaitRows, getVariantSuggestionNames } from "@/lib/attractionVariants";
 import {
   normalizeKey,
@@ -1869,7 +1869,7 @@ export default function PlansPage() {
   // duplicate names within one resort do not exist in the dataset).
   const waitMap = useMemo(() => {
     const source =
-      LIVE_ENABLED && liveAttractions.length > 0 ? liveAttractions : mockAttractionWaits;
+      LIVE_ENABLED && liveAttractions.length > 0 ? liveAttractions : applyMaintainedClosureDisplay(mockAttractionWaits);
     const map = new Map<string, { status: string; waitMins: number | null; canonicalName: string; waitSource: "live" | "fallback"; refurbishment?: boolean }>();
     // Phase 14.3.1: one entry per attraction variant, each with its own provider wait.
     for (const a of expandVariantWaitRows(source)) {

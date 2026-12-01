@@ -903,14 +903,29 @@ async function fetchLiveData(
 // MOCK FALLBACK
 // ============================================
 
+/**
+ * Phase 14.8B: the maintained-closure presentation for rows that have NO live match (mock/fallback path), so a
+ * provider outage or live-disabled mode keeps "Refurbishment" (and forced CLOSED for PERMANENT) instead of
+ * a generic mock "Closed". No live evidence exists here, so nothing can override. Same resolver as the live path.
+ */
+export function applyMaintainedClosureDisplay(rows: AttractionWait[], now: Date = new Date()): AttractionWait[] {
+  return rows.map((a) => {
+    const entry = PLANNED_CLOSURES.get(`${a.parkId}:${normalizeAttractionName(a.name)}`);
+    const display = resolveClosureDisplay(entry, now, undefined);
+    if (display.kind === "permanent_closed") return { ...a, status: "CLOSED", waitMins: null };
+    if (display.kind === "refurbishment") return { ...a, status: "CLOSED", waitMins: null, refurbishment: true };
+    return a;
+  });
+}
+
 function getMockDataset(resortId: ResortId, parkId: ParkId): WaitDataset {
   return {
-    data: withFallbackDisplayNames(
+    data: applyMaintainedClosureDisplay(withFallbackDisplayNames(
       mockAttractionWaits.filter(
         (a) => a.resortId === resortId && a.parkId === parkId,
       ),
       resortId,
-    ),
+    )),
     dataSource: "mock",
     lastUpdated: null,
   };
@@ -1075,11 +1090,11 @@ export function devGetMockDataset(
   now?: Date,
 ): AttractionWait[] {
   return now
-    ? withFallbackDisplayNames(
+    ? applyMaintainedClosureDisplay(withFallbackDisplayNames(
         mockAttractionWaits.filter((a) => a.resortId === resortId && a.parkId === parkId),
         resortId,
         now,
-      )
+      ), now)
     : getMockDataset(resortId, parkId).data;
 }
 

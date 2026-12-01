@@ -14,6 +14,7 @@ import {
 } from "./catalogLifecycleDetector";
 import { CATALOG_CRON_PATH, CATALOG_CRON_SCHEDULE } from "./catalogLifecycleMonitor";
 import { queryCatalogFindingsPage } from "./catalogLifecycleStore";
+import { applyMaintainedClosureDisplay } from "./liveWaitApi";
 import { isClosureStatusEnforced, type ClosureEntry } from "./plannedClosures";
 import {
   EARLY_REOPEN_LIVE_MAX_AGE_MS, REFURBISHMENT_FINDING_TYPES, evaluateRefurbishment, isFreshOperatingSignal, resolveClosureDisplay,
@@ -106,6 +107,12 @@ export const DEV_REFURBISHMENT_CASES: Array<{ label: string; check: () => boolea
       resolveClosureDisplay({ dateRange: "2026-01-01 - 2026-06-01" }, NOW, undefined).kind === "not_enforced"
       && resolveClosureDisplay({ dateRange: "2027-01-01 - 2027-02-01" }, NOW, undefined).kind === "not_enforced"
       && resolveClosureDisplay(undefined, NOW, undefined).kind === "not_enforced" },
+
+  { label: "fallback (mock/outage) path keeps the maintained presentation: enforced TEMPORARY → Refurbishment, PERMANENT → plain CLOSED, others untouched", check: () => {
+      const row = (name: string, status: "OPERATING" | "CLOSED" = "OPERATING") => ({ id: name, themeParksId: name, name, resortId: "WDW" as const, parkId: "mk" as const, status, waitMins: status === "OPERATING" ? 20 : null, updatedAt: "", waitSource: "fallback" as const });
+      const out = applyMaintainedClosureDisplay([row("Walt Disney\u2019s Carousel of Progress", "CLOSED"), row("Space Mountain")], new Date("2026-12-01T12:00:00"));
+      return out[0].refurbishment === true && out[0].status === "CLOSED" && out[0].waitMins === null && out[1].refurbishment === undefined && out[1].status === "OPERATING";
+    } },
 
   // ---- known / extended / ended refurbishments ----
   { label: "known refurbishment (enforced): known_closure days raise no refurbishment, closure or duplicate flag", check: () => {

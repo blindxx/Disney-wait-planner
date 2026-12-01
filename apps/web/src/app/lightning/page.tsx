@@ -28,7 +28,7 @@ import {
   type ParkId,
   type ResortId,
 } from "@disney-wait-planner/shared";
-import { getWaitDatasetForResort, LIVE_ENABLED } from "@/lib/liveWaitApi";
+import { applyMaintainedClosureDisplay, getWaitDatasetForResort, LIVE_ENABLED } from "@/lib/liveWaitApi";
 import { expandVariantWaitRows, getVariantSuggestionNames } from "@/lib/attractionVariants";
 import { getPlannerItemMetadata, resolveMismatchAttractionPark } from "@/lib/plannerItemMetadata";
 import {
@@ -2576,7 +2576,7 @@ export default function LightningPage() {
   // Identical pattern to My Plans — resort-scoped, park-aware (no cross-park collisions).
   const waitMap = useMemo(() => {
     const source =
-      LIVE_ENABLED && liveAttractions.length > 0 ? liveAttractions : mockAttractionWaits;
+      LIVE_ENABLED && liveAttractions.length > 0 ? liveAttractions : applyMaintainedClosureDisplay(mockAttractionWaits);
     const map = new Map<string, WaitEntry>();
     for (const a of expandVariantWaitRows(source)) {
       if (a.resortId !== selectedResort) continue;
@@ -2595,7 +2595,7 @@ export default function LightningPage() {
   // Built from the same source as waitMap — no extra fetch.
   const parkMap = useMemo(() => {
     const source =
-      LIVE_ENABLED && liveAttractions.length > 0 ? liveAttractions : mockAttractionWaits;
+      LIVE_ENABLED && liveAttractions.length > 0 ? liveAttractions : applyMaintainedClosureDisplay(mockAttractionWaits);
     const map = new Map<string, string>();
     for (const a of expandVariantWaitRows(source)) {
       if (a.resortId !== selectedResort) continue;
@@ -2818,7 +2818,7 @@ export default function LightningPage() {
   // from the resort the day actually belongs to, not the Lightning overlay resort.
   const { mismatchWaitMap, mismatchParkIdMap } = useMemo(() => {
     const source =
-      LIVE_ENABLED && liveAttractions.length > 0 ? liveAttractions : mockAttractionWaits;
+      LIVE_ENABLED && liveAttractions.length > 0 ? liveAttractions : applyMaintainedClosureDisplay(mockAttractionWaits);
     const wMap = new Map<string, WaitEntry>();
     const pMap = new Map<string, string>();
     for (const a of expandVariantWaitRows(source)) {
