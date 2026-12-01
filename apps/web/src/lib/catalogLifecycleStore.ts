@@ -134,26 +134,47 @@ export interface StoredCatalogFinding {
   firstDetectedDate: string; lastConfirmedDate: string; resolvedDate: string | null; evidence: unknown; limitations: unknown; resolutionEvidence: unknown; auditStatus: string;
 }
 
-/** Read side for later audit integration (14.8B). Fail-open: any problem returns undefined. */
+export const CATALOG_FINDINGS_MAX_LIMIT = 1000;
+export const CATALOG_FINDINGS_RESOLVED_DAYS = 30;
+
+export interface CatalogFindingsPage { findings: StoredCatalogFinding[]; total: number; limit: number }
+
+/** Query body shared by the fail-open reader and the audit route (which must NOT fail open). Throws on any DB problem. */
+export async function queryCatalogFindingsPage(q: Queryable, opts: { openOnly?: boolean; limit?: number } = {}): Promise<CatalogFindingsPage> {
+  const limit = Math.min(Math.max(Math.trunc(opts.limit ?? 200), 1), CATALOG_FINDINGS_MAX_LIMIT);
+  // Open findings plus those resolved recently (their resolution evidence is audit history).
+  const where = opts.openOnly ? "status = 'open'" : `(status = 'open' OR resolved_date >= CURRENT_DATE - ${CATALOG_FINDINGS_RESOLVED_DAYS})`;
+  const res = await q.query(
+    `SELECT park_id, item_key, category, item_name, finding_type, status,
+            to_char(first_detected_date, 'YYYY-MM-DD') AS first_d, to_char(last_confirmed_date, 'YYYY-MM-DD') AS last_d,
+            to_char(resolved_date, 'YYYY-MM-DD') AS resolved_d, evidence, limitations, resolution_evidence, audit_status
+     FROM catalog_lifecycle_findings WHERE ${where} ORDER BY updated_at DESC, park_id, item_key, finding_type, first_detected_date LIMIT ${limit}`,
+    [],
+  );
+  const total = await q.query(`SELECT COUNT(*) AS n FROM catalog_lifecycle_findings WHERE ${where}`, []);
+  return {
+    limit,
+    total: Number(total.rows[0]?.n ?? 0),
+    findings: res.rows.map((r) => ({
+      parkId: String(r.park_id), itemKey: String(r.item_key), category: String(r.category), itemName: String(r.item_name),
+      type: String(r.finding_type) as CatalogFindingType, status: r.status === "resolved" ? "resolved" as const : "open" as const,
+      firstDetectedDate: String(r.first_d), lastConfirmedDate: String(r.last_d), resolvedDate: r.resolved_d == null ? null : String(r.resolved_d),
+      evidence: r.evidence, limitations: r.limitations, resolutionEvidence: r.resolution_evidence, auditStatus: String(r.audit_status),
+    })),
+  };
+}
+
+/** Read side (Phase 14.8B: used by the lifecycle audit). Fail-open: any problem returns undefined ("unknown", never "none"). */
 export async function readCatalogFindings(opts: { openOnly?: boolean; limit?: number } = {}): Promise<StoredCatalogFinding[] | undefined> {
+  const page = await readCatalogFindingsPage(opts);
+  return page?.findings;
+}
+
+/** Like readCatalogFindings but with the total, so callers can detect truncation. undefined = unavailable. */
+export async function readCatalogFindingsPage(opts: { openOnly?: boolean; limit?: number } = {}): Promise<CatalogFindingsPage | undefined> {
   try {
     if (!process.env.DATABASE_URL) return undefined;
-    const limit = Math.min(Math.max(opts.limit ?? 200, 1), 1000);
-    return await createPoolExecutor(getParkHoursPool()).run(async (q) => {
-      const res = await q.query(
-        `SELECT park_id, item_key, category, item_name, finding_type, status,
-                to_char(first_detected_date, 'YYYY-MM-DD') AS first_d, to_char(last_confirmed_date, 'YYYY-MM-DD') AS last_d,
-                to_char(resolved_date, 'YYYY-MM-DD') AS resolved_d, evidence, limitations, resolution_evidence, audit_status
-         FROM catalog_lifecycle_findings ${opts.openOnly ? "WHERE status = 'open'" : ""} ORDER BY updated_at DESC LIMIT ${limit}`,
-        [],
-      );
-      return res.rows.map((r) => ({
-        parkId: String(r.park_id), itemKey: String(r.item_key), category: String(r.category), itemName: String(r.item_name),
-        type: String(r.finding_type) as CatalogFindingType, status: r.status === "resolved" ? "resolved" as const : "open" as const,
-        firstDetectedDate: String(r.first_d), lastConfirmedDate: String(r.last_d), resolvedDate: r.resolved_d == null ? null : String(r.resolved_d),
-        evidence: r.evidence, limitations: r.limitations, resolutionEvidence: r.resolution_evidence, auditStatus: String(r.audit_status),
-      }));
-    });
+    return await createPoolExecutor(getParkHoursPool()).run((q) => queryCatalogFindingsPage(q, opts));
   } catch {
     return undefined;
   }

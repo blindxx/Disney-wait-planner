@@ -1,8 +1,10 @@
 /**
  * GET /api/cron/catalog-lifecycle — Phase 14.8A cross-catalog lifecycle monitor (Attractions + Dining).
  *
- * NOT registered in apps/web/vercel.json (no production schedule change in 14.8A; scheduling lands in 14.8B/C).
- * Callable manually with `Authorization: Bearer $CRON_SECRET`. Same fail-CLOSED auth as the other cron routes:
+ * Phase 14.8B: scheduled daily in apps/web/vercel.json at `0 23 * * *` UTC (CATALOG_CRON_SCHEDULE): 23:00 UTC is
+ * 18:00 EST / 19:00 EDT (WDW) and 15:00 PST / 16:00 PDT (Disneyland), inside [15:00, 24:00) at both resorts all
+ * year, and a Hobby delivery anywhere within that hour stays inside it. Vercel Cron sends `Authorization: Bearer
+ * $CRON_SECRET`; it can also be called manually the same way. Same fail-CLOSED auth as the other cron routes:
  * CRON_SECRET unset → 500, bad/missing header → 401, both before any provider or database call. Idempotent.
  * Writes provisional audit findings only — never hides, retires or edits anything. A negative observation is
  * final only when made while the park is open in the resort-local window [15:00, 24:00); a future scheduler

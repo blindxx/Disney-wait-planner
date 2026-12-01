@@ -4,9 +4,11 @@ import { SnapshotError, assertNoSecret, buildSnapshot, eventId, parseAuditRespon
 
 const NOW = Date.parse("2026-11-19T12:00:00Z");
 const ev = (o = {}) => ({ parkId: "disneyland", showName: "Paint the Night", eventType: "auto_hide", localDate: "2026-11-10", occurredAt: "2026-11-11T06:10:00.000Z", evidence: { inactiveDays: 21, bases: ["x"] }, coverageLimitations: ["provider evidence only"], ...o });
-const body = (events = [ev()], meta = {}) => ({
-  hidden: [], legacyComebacks: [], flagged: [], unreviewedEvents: events,
-  meta: { ok: true, generatedAt: "2026-11-19T11:59:00.000Z", eventLimit: 1000, eventsReturned: events.length, unreviewedTotal: events.length, eventsTruncated: false, ...meta },
+const cf = (o = {}) => ({ parkId: "mk", itemKey: "attraction:big-thunder-mountain", itemName: "Big Thunder Mountain Railroad", category: "attraction", type: "refurbishment_extension", group: "refurbishment_reopening", status: "open", firstDetectedDate: "2026-11-15", lastConfirmedDate: "2026-11-18", resolvedDate: null, evidence: { maintainedEnd: "2026-11-13", reopeningDate: null, url: "https://x.test" }, limitations: ["single-provider evidence"], resolutionEvidence: null, auditStatus: "unreviewed", provisional: true, independentConfirmation: false, ...o });
+const body = (events = [ev()], meta = {}, findings = [], catalog = {}) => ({
+  hidden: [], legacyComebacks: [], flagged: [], unreviewedEvents: events, catalogFindings: findings,
+  meta: { ok: true, generatedAt: "2026-11-19T11:59:00.000Z", eventLimit: 1000, eventsReturned: events.length, unreviewedTotal: events.length, eventsTruncated: false,
+    catalog: { available: true, limit: 1000, returned: findings.length, total: findings.length, truncated: false, ...catalog }, ...meta },
 });
 const throws = (fn) => { try { fn(); return false; } catch (e) { return e instanceof SnapshotError; } };
 
@@ -51,6 +53,30 @@ export function runDevLifecycleAuditSnapshotCases() {
   const inSentence = sanitizeEvidence({ reason: `wrong_type: provider entityType is ghp_${"A".repeat(40)}, expected SHOW`, r2: `see ${"Zz9".repeat(20)} here`, r3: "Bearer abcdefgh12345678 sent" });
   check("token-shaped substrings are redacted inside sentences, surrounding text kept", !inSentence.reason.includes("ghp_") && inSentence.reason.includes("expected SHOW") && !inSentence.r2.includes("Zz9Zz9") && inSentence.r2.startsWith("see ") && !inSentence.r3.includes("abcdefgh"));
   check("ordinary evidence text (dates, UUIDs, reasons) is not over-redacted", sanitizeEvidence({ a: "wrong_type: provider entityType is ATTRACTION, expected SHOW", id: "a1b2c3d4-0000-4000-8000-000000000001", d: "2026-11-10" }).a.includes("ATTRACTION") && sanitizeEvidence({ id: "a1b2c3d4-0000-4000-8000-000000000001" }).id.startsWith("a1b2"));
+
+  // ---- Phase 14.8B: catalog findings ----
+  const pc = parseAuditResponse(body([ev()], {}, [cf()]), NOW);
+  check("catalog finding parses with stable park-qualified id, group, provisional flag", pc.catalogFindings.length === 1 && pc.catalogFindings[0].findingId === "mk:refurbishment_extension:2026-11-15:attraction-big-thunder-mountain" && pc.catalogFindings[0].group === "refurbishment_reopening" && pc.catalogFindings[0].provisional === true && pc.catalogFindings[0].independentConfirmation === false);
+  check("catalog evidence is sanitized (url dropped, null reopeningDate kept)", !("url" in pc.catalogFindings[0].evidenceSummary) && pc.catalogFindings[0].evidenceSummary.reopeningDate === null);
+  check("pre-14.8B API (no meta.catalog / catalogFindings) is rejected, never published as complete", throws(() => { const b = body(); delete b.meta.catalog; parseAuditResponse(b, NOW); }) && throws(() => { const b = body(); delete b.catalogFindings; parseAuditResponse(b, NOW); }));
+  check("unavailable catalog read is rejected (not reported as 'no findings')", throws(() => parseAuditResponse(body([ev()], {}, [], { available: false }), NOW)));
+  check("catalog returned/total/truncation inconsistencies rejected", throws(() => parseAuditResponse(body([ev()], {}, [cf()], { returned: 4 }), NOW)) && throws(() => parseAuditResponse(body([ev()], {}, [cf()], { total: 9, truncated: false }), NOW)));
+  check("non-provisional / unknown group / resolved-without-date / duplicate catalog findings rejected", throws(() => parseAuditResponse(body([ev()], {}, [cf({ provisional: false })]), NOW)) && throws(() => parseAuditResponse(body([ev()], {}, [cf({ group: "x" })]), NOW)) && throws(() => parseAuditResponse(body([ev()], {}, [cf({ status: "resolved" })]), NOW)) && throws(() => parseAuditResponse(body([ev()], {}, [cf(), cf()]), NOW)));
+  const ctr = parseAuditResponse(body([ev()], {}, [cf()], { total: 2000, truncated: true }), NOW);
+  check("catalog truncation is surfaced as complete=false even when events are complete", buildSnapshot(null, ctr, "2026-11-19T12:00:00Z").completeness.complete === false);
+  const k1 = buildSnapshot(null, pc, t1);
+  const k2 = buildSnapshot(k1, parseAuditResponse(body([ev()], {}, [cf({ lastConfirmedDate: "2026-11-19" })]), NOW), t2);
+  check("catalog finding repeat is deduplicated, firstSeenAt kept, current state refreshed", k2.catalogFindings.length === 1 && k2.catalogFindings[0].firstSeenAt === t1 && k2.catalogFindings[0].lastSeenAt === t2 && k2.catalogFindings[0].lastConfirmedDate === "2026-11-19");
+  const k3 = buildSnapshot(k2, parseAuditResponse(body([ev()], {}, []), NOW), t2);
+  check("catalog findings absent from a later fetch are retained (inLatestFetch=false), never deleted", k3.catalogFindings.length === 1 && k3.catalogFindings[0].inLatestFetch === false);
+  const k4 = buildSnapshot(k3, parseAuditResponse(body([ev()], {}, [cf({ firstDetectedDate: "2027-01-10", lastConfirmedDate: "2027-01-12" })]), NOW), t2);
+  check("a new episode on a new date is a distinct catalog finding", k4.catalogFindings.length === 2);
+  check("existing entertainment fields and event ids are unchanged by the catalog additions", k4.events.length === 1 && k4.hidden.length === 0 && k4.completeness.complete === true && k4.completeness.eventsReturned === 1 && k4.schemaVersion === 1);
+  const legacySnap = { schemaVersion: 1, events: [{ eventId: "a", firstSeenAt: t1 }] };
+  const upgraded = buildSnapshot(parsePreviousSnapshot(legacySnap), pc, t2);
+  check("a pre-14.8B snapshot (no catalogFindings) is accepted and upgraded additively", upgraded.events.length === 2 && upgraded.catalogFindings.length === 1);
+  check("malformed previous catalogFindings refuse overwrite", throws(() => parsePreviousSnapshot({ schemaVersion: 1, events: [], catalogFindings: [{}] })) && throws(() => parsePreviousSnapshot({ schemaVersion: 1, events: [], catalogFindings: "x" })));
+  check("secret guard covers catalog findings", throws(() => assertNoSecret(buildSnapshot(null, parseAuditResponse(body([ev()], {}, [cf({ itemName: "leakysecretkey1" })]), NOW), t1), "leakysecretkey1")));
   return failures;
 }
 

@@ -51,6 +51,12 @@ export type AttractionWait = {
    */
   waitSource: "live" | "fallback";
   /**
+   * Phase 14.8B — true only for a CLOSED row forced by an active, maintained TEMPORARY
+   * refurbishment record (plannedClosures.ts). PRESENTATION ONLY ("Refurbishment" instead of
+   * "Closed"); never set for PERMANENT closures, provider-reported closures or early reopenings.
+   */
+  refurbishment?: boolean;
+  /**
    * Optional date-/provider-aware seasonal display name (Phase 14.3, e.g.
    * "Haunted Mansion Holiday"). PRESENTATION ONLY: `name` stays the canonical
    * identity that planner/Lightning/sync matching uses, and this never

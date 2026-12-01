@@ -638,8 +638,29 @@ reason / `unsupported`; exact-name or slug-verified only; drift = missing entity
   a negative day is final only in the resort-local window [15:00, 24:00). Closures are reconciled against
   `plannedClosures.ts` via `isClosureStatusEnforced` (known -> `known_closure`, no closure flag, monitoring continues).
 - Dining is identity-drift only (provider restaurant status is sparse; missing hours/reservations prove nothing).
-- `/api/cron/catalog-lifecycle` is NOT in `vercel.json` (scheduling/snapshot/UI/tracker = 14.8B/C).
+- `/api/cron/catalog-lifecycle` is scheduled daily at `0 23 * * *` UTC (Phase 14.8B, `CATALOG_CRON_SCHEDULE`): 18:00 EST /
+  19:00 EDT (WDW) and 15:00 PST / 16:00 PDT (DLR), inside the final window [15:00, 24:00) at both resorts all year, also for
+  any delivery within that Hobby hour. Early-closing parks (e.g. AK) may read "park not open" → unknown, never closure.
 - Deploy: run `db:migrate` against Production AND Preview before invoking the monitor.
+
+### Refurbishment intelligence & status (Phase 14.8B)
+
+`refurbishmentIntelligence.ts` (pure; DEV: `runDevRefurbishmentIntelligenceCases()` in `refurbishmentIntelligenceDev.ts`).
+`plannedClosures.ts` stays the only closure authority; nothing edits it or invents a reopening date (`reopeningDate: null`).
+- **Display** (`resolveClosureDisplay`, used by `liveWaitApi.ts`; enforcement via `isClosureStatusEnforced` unchanged):
+  PERMANENT enforced → CLOSED, never overridden (the old sanity override no longer applies to it). TEMPORARY enforced →
+  CLOSED with `AttractionWait.refurbishment = true` (badge "Refurbishment", no fallback caption) unless FRESH operating
+  evidence (Queue-Times `is_open`, wait > 0, parseable `last_updated` ≤ 20 min old) → live status for that response only.
+  Stale/missing-timestamp/wait-0/mock rows never override. Consumers pass `refurbishment` to `getWaitBadgeProps` /
+  `getFallbackStatusLabel` (Wait Times, My Plans, Lightning).
+- **Findings** (provisional, audit-only, new `catalog_lifecycle_findings` types): `refurbishment_new` (provider REFURBISHMENT ≥ 7
+  final days/14, no maintained record), `refurbishment_extension` (maintained TEMPORARY end passed, provider closed ≥ 2 final days
+  after it), `early_reopening` (enforced TEMPORARY closure, provider OPERATING ≥ 2 distinct final days/7, no later closed day).
+  Isolated/contradictory/stale/PERMANENT signals are held, never persisted. Enforced known refurbishments raise nothing.
+  Deploy: `db:migrate` widens `catalog_lifecycle_findings_type_chk` (Production AND Preview, before deploy).
+- **Audit/snapshot**: `/api/catalog/lifecycle-audit` adds `catalogFindings` (+ `group`, `provisional`) and `meta.catalog`
+  `{available, limit, returned, total, truncated}`; the snapshot bridge REQUIRES them (unavailable/missing → exit 1, truncated →
+  `complete: false`, exit 2) and retains `catalogFindings` additively (schemaVersion unchanged).
 
 ## Data Audit maintenance tracker (Phase 14.5E-A)
 

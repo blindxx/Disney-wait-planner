@@ -1,8 +1,8 @@
 /**
  * catalogLifecycleMonitor.ts — Phase 14.8A cross-catalog lifecycle monitor (Attractions + Dining).
- * Server-only. NOT scheduled: apps/web/vercel.json is deliberately unchanged in 14.8A (scheduling, snapshot
- * integration and UI are 14.8B/C). The route `/api/cron/catalog-lifecycle` exists for authenticated manual runs
- * and for the later scheduler; it is fail-closed like the other cron routes.
+ * Server-only. Scheduled (Phase 14.8B) by Vercel Cron via `/api/cron/catalog-lifecycle` at CATALOG_CRON_SCHEDULE
+ * (fail-closed like the other cron routes). Phase 14.8B also adds refurbishment/reopening findings
+ * (refurbishmentIntelligence.ts), evaluated by the same per-park transaction.
  *
  * Per run, for each of the six parks (the single maintained park list):
  *  1. FETCH (all parks concurrently, per-park deadline): the shared ThemeParks REST client — `/children`
@@ -50,6 +50,8 @@ import { THEMEPARKS_PARKS } from "./themeParksProviders";
 
 export const CATALOG_PARK_IDS = Object.keys(PARK_LABELS) as ParkId[];
 export const CATALOG_CRON_PATH = "/api/cron/catalog-lifecycle";
+/** Must equal the vercel.json entry. 23:00 UTC = 18:00 EST/19:00 EDT (WDW) and 15:00 PST/16:00 PDT (DLR): inside [15:00, 24:00) all year. */
+export const CATALOG_CRON_SCHEDULE = "0 23 * * *";
 export const CATALOG_PROVIDER_DEADLINE_MS = 20_000;
 export const CATALOG_BUDGET_MS = 45_000;
 const DB_ATTEMPTS = 3;

@@ -13,6 +13,10 @@
       "schedule": "0 6 * * *"
     },
     {
+      "path": "/api/cron/catalog-lifecycle",
+      "schedule": "0 23 * * *"
+    },
+    {
       "path": "/api/cron/lifecycle-snapshot-dispatch",
       "schedule": "0 9 * * *"
     }

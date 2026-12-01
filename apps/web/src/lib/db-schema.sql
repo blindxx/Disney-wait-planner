@@ -392,9 +392,14 @@ CREATE TABLE IF NOT EXISTS catalog_lifecycle_findings (
   opened_at             TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at            TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   PRIMARY KEY (park_id, item_key, finding_type, first_detected_date),
-  CONSTRAINT catalog_lifecycle_findings_type_chk CHECK (finding_type IN ('sustained_closure', 'possible_discontinued', 'provider_silence', 'identity_drift')),
+  CONSTRAINT catalog_lifecycle_findings_type_chk CHECK (finding_type IN ('sustained_closure', 'possible_discontinued', 'provider_silence', 'identity_drift', 'refurbishment_new', 'refurbishment_extension', 'early_reopening')),
   CONSTRAINT catalog_lifecycle_findings_status_chk CHECK (status IN ('open', 'resolved'))
 );
+
+-- Phase 14.8B: widen the finding-type check for an already-migrated 14.8A database (rerunnable).
+ALTER TABLE catalog_lifecycle_findings DROP CONSTRAINT IF EXISTS catalog_lifecycle_findings_type_chk;
+ALTER TABLE catalog_lifecycle_findings ADD CONSTRAINT catalog_lifecycle_findings_type_chk
+  CHECK (finding_type IN ('sustained_closure', 'possible_discontinued', 'provider_silence', 'identity_drift', 'refurbishment_new', 'refurbishment_extension', 'early_reopening'));
 
 CREATE UNIQUE INDEX IF NOT EXISTS catalog_lifecycle_findings_open_uidx
   ON catalog_lifecycle_findings (park_id, item_key, finding_type) WHERE status = 'open';

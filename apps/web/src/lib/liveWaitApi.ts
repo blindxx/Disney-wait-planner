@@ -32,6 +32,7 @@ import {
   isClosureStatusEnforced,
   normalizeAttractionName,
 } from "./plannedClosures";
+import { resolveClosureDisplay } from "./refurbishmentIntelligence";
 import { resolveAttractionDisplayNameAt } from "./seasonalAttractionOverlays";
 import {
   buildVariantWaits,
@@ -82,7 +83,7 @@ export const QUEUE_TIMES_PARK_MAP: Partial<Record<string, number>> = {
   "WDW:ak": 8,          // Queue-Times: Animal Kingdom
 };
 
-// PLANNED_CLOSURES and isClosureStatusEnforced are imported from ./plannedClosures.
+// PLANNED_CLOSURES is imported from ./plannedClosures (enforcement itself: isClosureStatusEnforced).
 
 // ============================================
 // PUBLIC RETURN TYPE
@@ -702,7 +703,8 @@ function normalizeQueueTimesResponse(
 
   // Overlay live values onto mock rides; keep mock where no match exists.
   // Status priority:
-  //   1. Planned closure (status enforced) → "CLOSED" (unless sanity override)
+  //   1. Planned closure (status enforced) → "CLOSED"; TEMPORARY is labelled `refurbishment` and yields only to
+  //      FRESH verified operating evidence; PERMANENT never yields (Phase 14.8B, refurbishmentIntelligence.ts)
   //   2. Planned closure (not enforced)    → fall through to live
   //   3. Live says not open                → "DOWN"   (temporary outage)
   //   4. Live says open                    → "OPERATING" with live wait time
@@ -722,22 +724,21 @@ function normalizeQueueTimesResponse(
     if (PLANNED_CLOSURES.has(closureKey)) {
       const entry = PLANNED_CLOSURES.get(closureKey);
 
-      if (isClosureStatusEnforced(entry?.dateRange, now, entry?.closureType)) {
-        // SANITY OVERRIDE: if live clearly reports the ride is operating
-        // (is_open=true AND wait_time>0), do NOT force CLOSED — live data wins.
-        if (!isClearlyOperatingFromLive(live)) {
-          return { ...mockRide, status: "CLOSED", waitMins: null };
-        }
-        if (process.env.NODE_ENV !== "production") {
-          console.debug("[closure] sanity override: live operating", {
-            key: closureKey,
-            wait: live?.wait_time,
-          });
-        }
-        // Fall through to live status below.
+      // Phase 14.8B: enforcement is unchanged (isClosureStatusEnforced); only the DISPLAY of an enforced
+      // closure is refined (refurbishmentIntelligence.ts). PERMANENT is never overridden. A TEMPORARY
+      // refurbishment is labelled and yields to FRESH verified operating evidence (early reopening); stale,
+      // timestamp-less, wait-0 or missing live rows never override. The maintained record is never modified.
+      const display = resolveClosureDisplay(entry, now, live);
+      if (display.kind === "permanent_closed") {
+        return { ...mockRide, status: "CLOSED", waitMins: null };
       }
-      // Not enforced (UPCOMING, or TEMPORARY past its end date): fall
-      // through to live status below.
+      if (display.kind === "refurbishment") {
+        return { ...mockRide, status: "CLOSED", waitMins: null, refurbishment: true };
+      }
+      if (display.kind === "early_reopening" && process.env.NODE_ENV !== "production") {
+        console.debug("[closure] early reopening: fresh live operating evidence", { key: closureKey, wait: live?.wait_time });
+      }
+      // early_reopening / not enforced (UPCOMING, or TEMPORARY past its end date): fall through to live status.
     }
 
     if (!live) return mockRide; // no match: keep mock values (waitSource "fallback")
@@ -860,28 +861,6 @@ function dedupeByCanonicalIdentity(
 }
 
 // ============================================
-// SANITY OVERRIDE HELPER
-// ============================================
-
-/**
- * Returns true ONLY when live data unambiguously shows the ride is operating:
- *   is_open === true AND wait_time is a positive number.
- *
- * Used to bypass planned-closure enforcement when stale/incorrect closure
- * data would otherwise incorrectly hide an operating attraction.
- * In mock mode live is undefined → returns false → no regression.
- */
-function isClearlyOperatingFromLive(
-  live: { is_open?: boolean; wait_time?: number | null } | undefined,
-): boolean {
-  return (
-    live?.is_open === true &&
-    typeof live.wait_time === "number" &&
-    live.wait_time > 0
-  );
-}
-
-// ============================================
 // FETCH HELPER
 // ============================================
 
@@ -924,14 +903,29 @@ async function fetchLiveData(
 // MOCK FALLBACK
 // ============================================
 
+/**
+ * Phase 14.8B: the maintained-closure presentation for rows that have NO live match (mock/fallback path), so a
+ * provider outage or live-disabled mode keeps "Refurbishment" (and forced CLOSED for PERMANENT) instead of
+ * a generic mock "Closed". No live evidence exists here, so nothing can override. Same resolver as the live path.
+ */
+export function applyMaintainedClosureDisplay(rows: AttractionWait[], now: Date = new Date()): AttractionWait[] {
+  return rows.map((a) => {
+    const entry = PLANNED_CLOSURES.get(`${a.parkId}:${normalizeAttractionName(a.name)}`);
+    const display = resolveClosureDisplay(entry, now, undefined);
+    if (display.kind === "permanent_closed") return { ...a, status: "CLOSED", waitMins: null };
+    if (display.kind === "refurbishment") return { ...a, status: "CLOSED", waitMins: null, refurbishment: true };
+    return a;
+  });
+}
+
 function getMockDataset(resortId: ResortId, parkId: ParkId): WaitDataset {
   return {
-    data: withFallbackDisplayNames(
+    data: applyMaintainedClosureDisplay(withFallbackDisplayNames(
       mockAttractionWaits.filter(
         (a) => a.resortId === resortId && a.parkId === parkId,
       ),
       resortId,
-    ),
+    )),
     dataSource: "mock",
     lastUpdated: null,
   };
@@ -1096,11 +1090,11 @@ export function devGetMockDataset(
   now?: Date,
 ): AttractionWait[] {
   return now
-    ? withFallbackDisplayNames(
+    ? applyMaintainedClosureDisplay(withFallbackDisplayNames(
         mockAttractionWaits.filter((a) => a.resortId === resortId && a.parkId === parkId),
         resortId,
         now,
-      )
+      ), now)
     : getMockDataset(resortId, parkId).data;
 }
 
