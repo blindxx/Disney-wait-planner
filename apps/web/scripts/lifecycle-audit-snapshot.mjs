@@ -5,7 +5,7 @@
 // additive snapshot JSON. Env: DWP_AUDIT_BASE_URL (https origin), DWP_LIFECYCLE_AUDIT_API_KEY
 // (dedicated GitHub Actions secret). Args: --out <file>. The existing --out file (if any) is the previous snapshot.
 //
-// Exit codes: 0 written & complete | 2 written but INCOMPLETE (events truncated; still merged additively)
+// Exit codes: 0 written & complete | 2 written but INCOMPLETE (events or catalog findings truncated; still merged additively)
 // | 1 failure — nothing is written, any existing snapshot file is left untouched.
 
 import { readFileSync, writeFileSync, renameSync, mkdirSync, existsSync } from "node:fs";
@@ -47,9 +47,9 @@ async function main() {
   writeFileSync(`${out}.tmp`, serialized);
   renameSync(`${out}.tmp`, out); // atomic: a partial write can never replace a good snapshot
   const c = snapshot.completeness;
-  console.log(`snapshot written: ${c.eventsInLatestFetch} events fetched, ${c.retainedEvents} retained, ${snapshot.hidden.length} hidden, ${snapshot.flagged.length} flagged, ${snapshot.legacyComebacks.length} legacy comebacks`);
+  console.log(`snapshot written: ${c.eventsInLatestFetch} events fetched, ${c.retainedEvents} retained, ${snapshot.hidden.length} hidden, ${snapshot.flagged.length} flagged, ${snapshot.legacyComebacks.length} legacy comebacks, ${c.catalogFindingsInLatestFetch} catalog findings fetched (${snapshot.catalogFindings.filter((f) => f.status === "open" && f.inLatestFetch).length} open), ${c.retainedCatalogFindings} retained`);
   if (!c.complete) {
-    console.error(`INCOMPLETE: API returned ${c.eventsReturned} of ${c.unreviewedTotal} unreviewed events (limit ${c.eventLimit}). Snapshot marked complete=false.`);
+    console.error(`INCOMPLETE: API returned ${c.eventsReturned} of ${c.unreviewedTotal} unreviewed events and ${c.findingsReturned} of ${c.findingsTotal} catalog findings (limit ${c.eventLimit}/${c.findingLimit}). Snapshot marked complete=false.`);
     return 2;
   }
   return 0;

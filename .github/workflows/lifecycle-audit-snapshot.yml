@@ -94,5 +94,5 @@ jobs:
       - name: Fail loudly when the snapshot is incomplete
         if: steps.snap.outputs.code == '2'
         run: |
-          echo "::error::Snapshot published but INCOMPLETE (events truncated). Review completeness in the snapshot."
+          echo "::error::Snapshot published but INCOMPLETE (events or catalog findings truncated). Review completeness in the snapshot."
           exit 1

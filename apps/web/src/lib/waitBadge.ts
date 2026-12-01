@@ -21,9 +21,10 @@
  *
  * Statuses:
  *   DOWN   → orange  ("Down")
- *   CLOSED → gray    ("Closed")
+ *   CLOSED → gray    ("Closed"; "Refurbishment" for an active maintained TEMPORARY refurbishment)
  */
 
+import { REFURBISHMENT_LABEL } from "./refurbishmentIntelligence";
 import { mockAttractionWaits, type WaitStatus } from "@disney-wait-planner/shared";
 
 // Allow callers that have status typed as `string` (e.g. waitMap in plans/page.tsx)
@@ -68,8 +69,11 @@ const TEXT_COLOR = {
 export function getWaitBadgeProps(args: {
   status: StatusInput;
   waitMins: number | null;
+  /** Phase 14.8B: CLOSED forced by an active maintained TEMPORARY refurbishment → "Refurbishment". */
+  refurbishment?: boolean;
 }): { label: string; style: { backgroundColor: string; color: string } } | null {
   const { status, waitMins } = args;
+  if (status === "CLOSED" && args.refurbishment === true) return { label: REFURBISHMENT_LABEL, style: BADGE_STYLE.gray };
 
   if (status === "DOWN")   return { label: "Down",   style: BADGE_STYLE.orange };
   if (status === "CLOSED") return { label: "Closed", style: BADGE_STYLE.gray   };
@@ -112,7 +116,10 @@ export const FALLBACK_STATUS_LABEL = "Fallback status \u00b7 not live";
 export function getFallbackStatusLabel(args: {
   status: StatusInput;
   waitSource?: "live" | "fallback" | string | null;
+  /** Phase 14.8B: a "Refurbishment" status comes from the maintained closure record, not mock data → no caption. */
+  refurbishment?: boolean;
 }): string | null {
+  if (args.refurbishment === true) return null;
   return args.waitSource === "fallback" && (args.status === "DOWN" || args.status === "CLOSED")
     ? FALLBACK_STATUS_LABEL
     : null;
@@ -133,6 +140,7 @@ export function runDevFallbackStatusLabelCases(): string[] {
   check("missing provenance is never treated as fallback", getFallbackStatusLabel({ status: "DOWN" }) === null && getFallbackStatusLabel({ status: "CLOSED", waitSource: null }) === null);
   const mockClosed = mockAttractionWaits.find((m) => m.status === "CLOSED" && m.waitMins === null);
   check("real mock CLOSED/null-wait row (waitSource fallback) → status label", !!mockClosed && getFallbackStatusLabel({ status: mockClosed.status, waitSource: mockClosed.waitSource }) === FALLBACK_STATUS_LABEL);
+  check("refurbishment badge label, CLOSED only, and no fallback caption", getWaitBadgeProps({ status: "CLOSED", waitMins: null, refurbishment: true })?.label === "Refurbishment" && getWaitBadgeProps({ status: "OPERATING", waitMins: 20, refurbishment: true })?.label === "20 min" && getWaitBadgeProps({ status: "DOWN", waitMins: null, refurbishment: true })?.label === "Down" && getFallbackStatusLabel({ status: "CLOSED", waitSource: "fallback", refurbishment: true }) === null);
   check("badge unchanged by provenance (CLOSED → Closed, DOWN → Down)", getWaitBadgeProps({ status: "CLOSED", waitMins: null })?.label === "Closed" && getWaitBadgeProps({ status: "DOWN", waitMins: null })?.label === "Down");
   return failures;
 }

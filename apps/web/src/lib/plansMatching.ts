@@ -411,6 +411,8 @@ export type WaitEntry = {
   canonicalName: string;
   /** Provenance from AttractionWait.waitSource; optional so other builders need not supply it. */
   waitSource?: "live" | "fallback";
+  /** Phase 14.8B: from AttractionWait.refurbishment (display label only). */
+  refurbishment?: boolean;
 };
 
 /**

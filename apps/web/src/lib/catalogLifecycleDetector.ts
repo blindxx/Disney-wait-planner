@@ -39,6 +39,7 @@
 import type { ParkId, ResortId } from "@disney-wait-planner/shared";
 import { PLANNED_CLOSURES, isClosureStatusEnforced, normalizeAttractionName, type ClosureEntry } from "./plannedClosures";
 import { resortLocalHour } from "./entertainmentLifecycleDetector";
+import { evaluateRefurbishment, isRefurbishmentFindingType } from "./refurbishmentIntelligence";
 import { addDaysToLocalDate, getResortLocalDate } from "./resortTime";
 import type { CatalogDriftFinding, MappedCatalogItem } from "./themeParksCatalogMapping";
 import type { ThemeParksLive, ThemeParksResult } from "./themeParksApi";
@@ -71,7 +72,17 @@ export const PARK_OPEN_MIN_SHARE = 0.4;
 export type CatalogDayClass = "operating" | "down" | "closed" | "known_closure" | "silent" | "unknown";
 export const CATALOG_CLASS_RANK: Record<CatalogDayClass, number> = { unknown: 0, silent: 1, known_closure: 2, closed: 3, down: 4, operating: 5 };
 
-export type CatalogFindingType = "sustained_closure" | "possible_discontinued" | "provider_silence" | "identity_drift";
+export type CatalogFindingType =
+  | "sustained_closure" | "possible_discontinued" | "provider_silence" | "identity_drift"
+  // Phase 14.8B refurbishment/reopening intelligence (rules in refurbishmentIntelligence.ts)
+  | "refurbishment_new" | "refurbishment_extension" | "early_reopening";
+
+/** Audit category of a finding type (Phase 14.8B): lets consumers tell closure, refurbishment, coverage and identity findings apart. */
+export type CatalogFindingGroup = "closure_status" | "refurbishment_reopening" | "provider_coverage" | "identity";
+export const CATALOG_FINDING_GROUP: Record<CatalogFindingType, CatalogFindingGroup> = {
+  sustained_closure: "closure_status", possible_discontinued: "closure_status", provider_silence: "provider_coverage", identity_drift: "identity",
+  refurbishment_new: "refurbishment_reopening", refurbishment_extension: "refurbishment_reopening", early_reopening: "refurbishment_reopening",
+};
 
 export interface CatalogObservation {
   parkId: ParkId;
@@ -244,6 +255,8 @@ export interface CatalogEvaluation {
   confirm: DetectedFinding[];
   /** Open findings whose recovery condition is met. */
   resolve: Array<{ type: CatalogFindingType; evidence: Record<string, unknown> }>;
+  /** Refurbishment signals deliberately not raised (isolated / contradictory / permanent precedence). Never persisted. */
+  held: string[];
 }
 
 const SINGLE_PROVIDER_LIMITATIONS = [
@@ -345,10 +358,19 @@ export function evaluateCatalogItem(input: {
     }
   }
 
-  // recovery for open findings whose condition is no longer met
+  // Phase 14.8B refurbishment/reopening findings (attractions only; own recovery rules)
   const resolve: CatalogEvaluation["resolve"] = [];
+  const held: string[] = [];
+  if (category === "attraction") {
+    const r = evaluateRefurbishment({ today, observations, open, plannedClosure: input.plannedClosure });
+    for (const f of r.confirm) { met.add(f.type); confirm.push(f); }
+    resolve.push(...r.resolve);
+    held.push(...r.held);
+  }
+
+  // recovery for open findings whose condition is no longer met
   for (const [type, ref] of open) {
-    if (met.has(type)) continue;
+    if (met.has(type) || isRefurbishmentFindingType(type)) continue;
     if (type === "identity_drift") {
       const lastDrift = observations.filter((o) => o.driftKind).map((o) => o.localDate).sort().pop() ?? ref.lastConfirmedDate;
       const clean = [...new Set(observations.filter((o) => o.identityChecked && !o.driftKind && o.localDate > lastDrift && o.localDate <= today).map((o) => o.localDate))].sort();
@@ -359,5 +381,5 @@ export function evaluateCatalogItem(input: {
       if (op.length >= RECOVERY_MIN_DAYS) resolve.push({ type, evidence: { recovery: "operating_again", operatingDays: op.length, firstOperatingDate: op[0], lastOperatingDate: op[op.length - 1], afterConfirmedDate: since } });
     }
   }
-  return { confirm, resolve };
+  return { confirm, resolve, held };
 }

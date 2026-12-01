@@ -2585,6 +2585,7 @@ export default function LightningPage() {
         waitMins: a.waitMins,
         canonicalName: a.name,
         waitSource: a.waitSource,
+        refurbishment: a.refurbishment,
       });
     }
     return map;
@@ -3620,7 +3621,7 @@ function ReservationCard({
   // Status overrides minutes: Down/Closed show status label, operating shows "X min".
   const liveBadge = (() => {
     if (!waitEntry) return null;
-    return getWaitBadgeProps({ status: waitEntry.status, waitMins: waitEntry.waitMins });
+    return getWaitBadgeProps({ status: waitEntry.status, waitMins: waitEntry.waitMins, refurbishment: waitEntry.refurbishment });
   })();
 
   const borderColor =
@@ -3848,9 +3849,9 @@ function ReservationCard({
                   {parkLabel}
                 </div>
               )}
-              {getFallbackStatusLabel({ status: waitEntry.status, waitSource: waitEntry.waitSource }) && (
+              {getFallbackStatusLabel({ status: waitEntry.status, waitSource: waitEntry.waitSource, refurbishment: waitEntry.refurbishment }) && (
                 <div style={{ fontSize: "0.7rem", color: "var(--text-faint)", lineHeight: 1.3, marginTop: "0.1rem" }}>
-                  {getFallbackStatusLabel({ status: waitEntry.status, waitSource: waitEntry.waitSource })}
+                  {getFallbackStatusLabel({ status: waitEntry.status, waitSource: waitEntry.waitSource, refurbishment: waitEntry.refurbishment })}
                 </div>
               )}
             </>

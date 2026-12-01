@@ -1870,7 +1870,7 @@ export default function PlansPage() {
   const waitMap = useMemo(() => {
     const source =
       LIVE_ENABLED && liveAttractions.length > 0 ? liveAttractions : mockAttractionWaits;
-    const map = new Map<string, { status: string; waitMins: number | null; canonicalName: string; waitSource: "live" | "fallback" }>();
+    const map = new Map<string, { status: string; waitMins: number | null; canonicalName: string; waitSource: "live" | "fallback"; refurbishment?: boolean }>();
     // Phase 14.3.1: one entry per attraction variant, each with its own provider wait.
     for (const a of expandVariantWaitRows(source)) {
       if (a.resortId !== selectedResort) continue; // resort scope guard
@@ -1879,6 +1879,7 @@ export default function PlansPage() {
         waitMins: a.waitMins,
         canonicalName: a.name,
         waitSource: a.waitSource,
+        refurbishment: a.refurbishment,
       });
     }
     return map;
@@ -7130,7 +7131,7 @@ export default function PlansPage() {
                         {(() => {
                           const w = lookupWait(item.name, waitMap, selectedResort === "DLR" ? ALIASES_DLR : ALIASES_WDW);
                           if (!w) return null;
-                          const badge = getWaitBadgeProps({ status: w.status, waitMins: w.waitMins });
+                          const badge = getWaitBadgeProps({ status: w.status, waitMins: w.waitMins, refurbishment: w.refurbishment });
                           if (!badge) return null;
                           return (
                             <span
@@ -7146,7 +7147,7 @@ export default function PlansPage() {
                         // Provenance caption for a fallback-only DOWN/CLOSED badge
                         // (waitSource, never inferred); live rows show nothing.
                         const w = lookupWait(item.name, waitMap, selectedResort === "DLR" ? ALIASES_DLR : ALIASES_WDW);
-                        const label = w ? getFallbackStatusLabel({ status: w.status, waitSource: w.waitSource }) : null;
+                        const label = w ? getFallbackStatusLabel({ status: w.status, waitSource: w.waitSource, refurbishment: w.refurbishment }) : null;
                         return label ? (
                           <div style={{ fontSize: "11px", lineHeight: 1.3, color: "var(--text-faint)", marginTop: "2px" }}>{label}</div>
                         ) : null;

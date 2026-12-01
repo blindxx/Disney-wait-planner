@@ -422,7 +422,7 @@ const RESPONSIVE_CSS = `
  * Color-coded by wait length for at-a-glance readability.
  */
 function WaitBadge({ attraction }: { attraction: AttractionWait }) {
-  const badge = getWaitBadgeProps({ status: attraction.status, waitMins: attraction.waitMins });
+  const badge = getWaitBadgeProps({ status: attraction.status, waitMins: attraction.waitMins, refurbishment: attraction.refurbishment });
   // Fallback for OPERATING attractions whose waitMins is unexpectedly null
   const { label, style } = badge ?? {
     label: "\u2014",
@@ -491,7 +491,7 @@ function AttractionCard({ attraction }: { attraction: AttractionWait }) {
           live match — never inferred from status/waitMins/timestamp, only
           from the explicit waitSource provenance field (see liveWaitApi.ts).
         */}
-        {getFallbackStatusLabel({ status: attraction.status, waitSource: attraction.waitSource }) ? (
+        {getFallbackStatusLabel({ status: attraction.status, waitSource: attraction.waitSource, refurbishment: attraction.refurbishment }) ? (
           <div
             style={{
               fontSize: "11px",
