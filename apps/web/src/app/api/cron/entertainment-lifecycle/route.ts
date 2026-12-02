@@ -6,7 +6,8 @@
  * within its jitter window AFTER the scheduled minute (1 min default on Pro, always 15 min on Hobby), so each run
  * lands in the resort-local end-of-day window [22:00, 24:00) across DST with margin: WDW 03:00–03:59Z =
  * 22:00–22:59 EST / 23:00–23:59 EDT; DLR 06:00–06:59Z = 22:00–22:59 PST / 23:00–23:59 PDT. A run delivered late
- * (Vercel may catch up a missed occurrence) or past its hour is simply provisional (fail-safe), never wrongly final.
+ * (Vercel may catch up a missed occurrence) is judged by the resort-local time it actually observes: inside a park's window it is
+ * final, outside it provisional (fail-safe), never wrongly final.
  * The `?window=` query is ignored by the handler; it only keeps the two registrations' paths distinct. A park's negative observations only
  * count as final when made in ITS window (the other run's are provisional), so a
  * partial resort-local day is never final negative evidence. Sends

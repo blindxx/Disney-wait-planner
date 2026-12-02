@@ -534,8 +534,8 @@ observation is ever inferred). Modules: `entertainmentLifecycleDetector.ts`
   are final only in ITS window): 03:00 UTC (WDW) and 06:00 UTC
   (Disneyland Resort), as Vercel Schedules (`entertainment-lifecycle-wdw` / `-dlr`, Phase 14.9) — a schedule starts
   within its jitter window (≤ 15 min; Hobby always 15) AFTER the scheduled minute, and each full hour stays inside
-  [22:00, 24:00) local across DST (WDW 22:xx EST / 23:xx EDT; DLR 22:xx PST / 23:xx PDT); a run delayed past its hour
-  (or delivered late) is provisional. Completed-day reconciliation = each date
+  [22:00, 24:00) local across DST (WDW 22:xx EST / 23:xx EDT; DLR 22:xx PST / 23:xx PDT); a run is final or provisional per park according to
+  the resort-local time of the actual observation (`isDayEndWindow`), not whether delivery was late. Completed-day reconciliation = each date
   is finalized by its own in-window run; provisional rows are never promoted later.
 - **Delivery**: `/api/entertainment/{showtimes,all}` attach `lifecycleAutoHidden`
   and `lifecycleRegistryRestored` (bounded, cached, fetched in parallel, fail-open:
@@ -700,12 +700,13 @@ on a legacy `crons` block, a non-GET method, a non-UTC timezone, or a changed ex
 (rename = delete + recreate with no history): `park-hours` `0 2`, `entertainment-lifecycle-wdw` `0 3` (`?window=wdw`),
 `entertainment-lifecycle-dlr` `0 6` (`?window=dlr`), `catalog-lifecycle` `0 23`, `lifecycle-snapshot-dispatch` `0 9` (all `* * *`, UTC).
 - Each is a `path` target with `requestMethod: "GET"` (the default is POST — never omit it) and explicit `timezone: "UTC"`; route
-  handlers, fail-closed `CRON_SECRET` auth and `maxDuration` are untouched. Do not add `timezone` (it would move the run relative
-  to the resort windows, which are UTC-anchored and DST-checked), and do not set `jitter` unless the plan is known: Hobby accepts only 15.
+  handlers, fail-closed `CRON_SECRET` auth and `maxDuration` are untouched. Every schedule MUST keep `timezone: "UTC"` (never remove it, never change it to a
+  resort/local zone: a named zone follows DST and would move the run relative to the UTC-anchored, DST-checked resort windows), and do not set `jitter` unless the plan is known: Hobby accepts only 15.
 - **Timing model:** a run starts within the jitter window AFTER the scheduled minute (≤ 15 min), never before, so every
   [22:00, 24:00) / [15:00, 24:00) resort-local window proof still holds (DEV check covers +15 min on DST dates). A missed occurrence may be
-  delivered late (expiry = jitter + shortest interval, ~1 day for these jobs); lifecycle finality is evaluated from the actual run time, so late
-  runs are provisional, never wrongly final. Failed runs are not retried; handlers stay idempotent (duplicate delivery is possible).
+  delivered late (expiry = jitter + shortest interval, ~1 day for these jobs); lifecycle finality is decided from the actual observation time against each park's
+  resort-local window ([22:00, 24:00) Entertainment, [15:00, 24:00) catalog), not from whether delivery was late: a delayed run that still lands inside the
+  window is final; one outside it is provisional, never wrongly final. Failed runs are not retried; handlers stay idempotent (duplicate delivery is possible).
 - **Environments:** not production-only by configuration. Preview branches and custom environments register the same schedules in the
   INACTIVE state; they never run unless enabled. Never enable one against the Production database or `GITHUB_PROBE_DISPATCH_TOKEN`.
   Production deployments are the only ones whose schedules start active.

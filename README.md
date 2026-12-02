@@ -209,8 +209,8 @@ auth (`Authorization: Bearer`) and `maxDuration` are unchanged:
 Schedule names are permanent identity (renaming deletes the schedule and its history). Differences from Cron Jobs: (1) runs
 start up to the jitter window (≤ 15 min) AFTER the scheduled minute, which keeps each run inside its resort-local
 final window across DST (WDW 03:00–03:15Z = 22:00 EST / 23:00 EDT; DLR 06:00–06:15Z; catalog 23:00–23:15Z); (2) a missed
-occurrence can be delivered late (expiry = jitter + the shortest interval, i.e. up to ~a day for these daily jobs) — a late
-negative observation is simply provisional/`unknown`, never wrongly final, and all handlers are idempotent; (3) failed runs are not retried
+occurrence can be delivered late (expiry = jitter + the shortest interval, i.e. up to ~a day for these daily jobs) — lifecycle finality is decided from the actual
+resort-local time of the observation against each park's window (a delayed run still inside the window is final, one outside it is provisional), never wrongly final, and all handlers are idempotent; (3) failed runs are not retried
 (unchanged); (4) `CRON_SECRET` is captured from the deployment when it becomes current, so rotate it by updating the variable and
 **redeploying** (a value with a trailing newline/invalid header characters fails the build with `INVALID_CRON_SECRET`);
 (5) **environments:** static schedules are NOT production-only by configuration — Preview branches and custom environments
