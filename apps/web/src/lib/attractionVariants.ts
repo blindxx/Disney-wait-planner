@@ -38,6 +38,7 @@ import { mockAttractionWaits } from "@disney-wait-planner/shared";
 import type { AttractionVariantWait, AttractionWait, ParkId, ResortId } from "@disney-wait-planner/shared";
 import type { ParkHours, ParkHoursWindow } from "./parkHours";
 import { getResortLocalDate } from "./resortTime";
+import { getOverlaysForAttraction } from "./seasonalAttractionOverlays";
 
 // ============================================
 // REGISTRY
@@ -331,6 +332,14 @@ const card = (over: Partial<AttractionWait> = {}): AttractionWait => ({
 
 export const DEV_ATTRACTION_VARIANT_CASES: DevAttractionVariantCase[] = [
   { label: "registry: provider ids resolve, scoped by park", ok: () => findVariantByProviderId("DLR", "dca", 5146)?.variant.id === "monsters-after-dark" && findVariantByProviderId("DLR", "dca", 329)?.variant.role === "regular" && !findVariantByProviderId("DLR", "disneyland", 329) && !findVariantByProviderId("WDW", "dca", 329) },
+  // Phase 14.10 registry integrity (limited-run variants)
+  { label: "registry: every group has exactly one regular variant, unique variant ids, positive provider ids unique across ALL groups", ok: () => {
+    const ids = ATTRACTION_VARIANT_GROUPS.flatMap((g) => g.variants.map((v) => `${g.resort}:${g.parkId}:${v.providerId}`));
+    return new Set(ids).size === ids.length && ATTRACTION_VARIANT_GROUPS.every((g) => g.variants.filter((v) => v.role === "regular").length === 1 && new Set(g.variants.map((v) => v.id)).size === g.variants.length && g.variants.every((v) => Number.isInteger(v.providerId) && v.providerId > 0));
+  } },
+  { label: "registry: every group's canonical id exists in the mock catalog for its park; every alternate names planner spellings", ok: () => ATTRACTION_VARIANT_GROUPS.every((g) => mockAttractionWaits.some((m) => m.id === g.canonicalId) && g.variants.filter((v) => v.role === "alternate").every((v) => (v.plannerNames?.length ?? 0) > 0)) },
+  { label: "registry: each alternate variant is paired with a provider-confirmed (timeSpecific) overlay record for the same canonical id", ok: () => ATTRACTION_VARIANT_GROUPS.every((g) => !g.variants.some((v) => v.role === "alternate") || getOverlaysForAttraction(g.canonicalId).some((o) => o.timeSpecific)) },
+  { label: "registry: Hyperspace Mountain and Soarin' Over California are name-aliased overlays, NOT registered variants (no verified separate provider id) — and Space Mountain / Soarin' groups don't exist", ok: () => !findVariantGroup("dl-space-mountain") && !findVariantGroup("dca-soarin") && !findVariantGroup("epcot-soarin") && ATTRACTION_VARIANT_GROUPS.every((g) => g.canonicalId === "dca-guardians") },
   // Open/closed combinations
   { label: "regular open, alt closed → regular", ok: () => sel(row(329, true, 40), row(5146, false, 0)) === "regular" },
   { label: "regular closed, alt open → alt", ok: () => sel(row(329, false, 0), row(5146, true, 25)) === "monsters-after-dark" },

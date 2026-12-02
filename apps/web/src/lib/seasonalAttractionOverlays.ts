@@ -34,6 +34,17 @@
  *   6. "selected row" is whatever freshest-row selection already chose in
  *      liveWaitApi.ts; this module only reads its name
  *
+ * Limited-run versions (Phase 14.10): a limited-run attraction VERSION of the one
+ * physical ride (Hyperspace Mountain over Space Mountain, Soarin' Over California
+ * during its 2026 return) is just another overlay record here — never a new
+ * identity. A record needs an OFFICIAL start date (Disney-owned source); an end
+ * date stays `null` unless a Disney-owned source states it (third-party-reported
+ * dates are noted but never used as data). With an open end the name follows the
+ * selected provider row, so a finished run reverts on its own. Recurrence is never
+ * inferred: a past run is verified history only, and a new run needs a new record.
+ * Only when Queue-Times publishes a version as a SEPARATE simultaneous row is the
+ * attraction also registered in attractionVariants.ts (provider id required).
+ *
  * DEV checks: `runDevSeasonalAttractionOverlayCases()` (run manually).
  */
 
@@ -126,7 +137,19 @@ export const SEASONAL_ATTRACTION_OVERLAYS: SeasonalAttractionOverlay[] = [
     id: "dca-guardians-monsters-after-dark-2026", canonicalId: "dca-guardians", resort: "DLR", parkId: "dca",
     overlayName: "Guardians of the Galaxy – Monsters After Dark", seasonYear: 2026, startDate: null, endDate: null, timeSpecific: true,
     sourceUrl: `${PRESS}/guardians-of-the-galaxy-monsters-after-dark/`, sourcePublishedDate: "2026-08-21", verifiedOn: V,
-    note: 'Halloween Time (Aug. 21–Oct. 31, 2026) overlay that begins "in the late afternoon each day" — no fixed time, so provider-confirmed only. Queue-Times publishes it as a SEPARATE row (id 5146); it is deliberately NOT aliased in liveWaitApi.ts (see report), so this record is inert until that is approved.',
+    note: 'Halloween Time (Aug. 21–Oct. 31, 2026) overlay that begins "in the late afternoon each day" — no fixed time, so provider-confirmed only. Queue-Times publishes it as a SEPARATE simultaneous row (id 5146), registered in attractionVariants.ts (Phase 14.3.1): that registry selects which row supplies the card and keeps each variant\'s own wait for planners. Deliberately NOT aliased in liveWaitApi.ts, so its row can never be freshest-deduped against Mission: BREAKOUT! (329).',
+  },
+  {
+    id: "dl-hyperspace-mountain-2026", canonicalId: "dl-space-mountain", resort: "DLR", parkId: "disneyland",
+    overlayName: "Hyperspace Mountain", seasonYear: 2026, startDate: "2026-04-28", endDate: null,
+    sourceUrl: "https://disneyexperiences.com/disneyland-press/asset/disneyland-resort-2026-calendar/", verifiedOn: "2026-12-02",
+    note: 'Disneyland Press Room (2026 calendar): "For a limited time beginning April 28, 2026, the high-speed Space Mountain overlay, Hyperspace Mountain, will return to Tomorrowland at Disneyland park." No end date on any Disney-owned page found (the attraction page still carries 2023 dates); third-party outlets report the run ended 2026-06-01 — NOT used, end left null, so the name follows the provider row and reverts to Space Mountain when Queue-Times does. Provider identity: no Hyperspace row exists in the 2026-12-02 Queue-Times feed (Space Mountain is id 284), so no provider id is registered; the name alias is name-based (liveWaitApi.ts / plansMatching.ts). Recurrence is not assumed.',
+  },
+  {
+    id: "dca-soarin-over-california-2026", canonicalId: "dca-soarin", resort: "DLR", parkId: "dca",
+    overlayName: "Soarin\u2019 Over California", seasonYear: 2026, startDate: "2026-02-06", endDate: null,
+    sourceUrl: "https://disneyexperiences.com/disneyland-press/release/disney-california-adventure-food-wine-festival-returns-to-disneyland-resort-march-6-april-27-2026/", sourcePublishedDate: "2026-03-06", verifiedOn: "2026-12-02",
+    note: "Disneyland Press Room (Food & Wine release, 2026-03-06): Soarin\u2019 Over California \"returned on Feb. 6\" for the park's 25th anniversary. The Disney attraction page now reads \"currently unavailable\" with Soarin\u2019 Across America (the canonical identity since July 2026) available; no Disney-owned end date was retrievable (third-party outlets report June 30/July 1 — NOT used), so end stays null and the name follows the provider row. Same physical attraction and canonical id (dca-soarin): the pre-existing alias maps already fold Over California into Across America. EPCOT's Soarin\u2019 is a different identity and has no overlay.",
   },
 ];
 
@@ -247,6 +270,10 @@ const LUIGI = "dca-luigis";
 const GOTG = "dca-guardians";
 const LWTL = "epcot-living-with-the-land";
 const JC = "mk-jungle-cruise";
+const SPACE = "dl-space-mountain";
+const SOARIN = "dca-soarin";
+const HYPER = "Hyperspace Mountain";
+const OVER_CA = "Soarin\u2019 Over California";
 const name = (canonicalId: string, today: string, selectedProviderName?: string) =>
   resolveAttractionDisplayName({ canonicalId, today, selectedProviderName });
 
@@ -254,7 +281,7 @@ export const DEV_SEASONAL_ATTRACTION_OVERLAY_CASES: DevSeasonalAttractionOverlay
   { label: "ids unique", ok: () => new Set(SEASONAL_ATTRACTION_OVERLAYS.map((o) => o.id)).size === SEASONAL_ATTRACTION_OVERLAYS.length },
   { label: "all records valid", ok: () => SEASONAL_ATTRACTION_OVERLAYS.every((o) => validateSeasonalAttractionOverlay(o).length === 0) },
   { label: "validator catches bad record", ok: () => validateSeasonalAttractionOverlay({ ...SEASONAL_ATTRACTION_OVERLAYS[0], startDate: "2026-11-02", endDate: "2026-11-01", sourceUrl: "x" }).length >= 2 },
-  { label: "every overlay targets an existing canonical attraction (one identity each)", ok: () => SEASONAL_ATTRACTION_OVERLAYS.every((o) => ["dl-haunted-mansion", "dl-its-a-small-world", "dca-luigis", "dca-maters", "dca-guardians", "epcot-living-with-the-land", "mk-jungle-cruise"].includes(o.canonicalId)) },
+  { label: "every overlay targets an existing canonical attraction (one identity each)", ok: () => SEASONAL_ATTRACTION_OVERLAYS.every((o) => ["dl-haunted-mansion", "dl-its-a-small-world", "dca-luigis", "dca-maters", "dca-guardians", "epcot-living-with-the-land", "mk-jungle-cruise", "dl-space-mountain", "dca-soarin"].includes(o.canonicalId)) },
   // Rule 1 + date boundaries (closed window: Luigi's Halloween 2026-08-21..2026-10-31)
   { label: "day before confirmed start → canonical", ok: () => name(LUIGI, "2026-08-20", "Luigi's Honkin' Haul-O-Ween") === null },
   { label: "confirmed start day → overlay (regardless of provider name)", ok: () => name(LUIGI, "2026-08-21", "Luigi's Rollickin' Roadsters") === "Luigi's Honkin' Haul-O-Ween" },
@@ -290,6 +317,20 @@ export const DEV_SEASONAL_ATTRACTION_OVERLAY_CASES: DevSeasonalAttractionOverlay
   // Rule 6/7
   { label: "regular provider row selected inside window still shows overlay (rule 1 beats row choice)", ok: () => name(LUIGI, "2026-09-15", "Luigi's Rollickin' Roadsters") === "Luigi's Honkin' Haul-O-Ween" },
   { label: "overlay of one attraction never leaks to another", ok: () => name(HM, "2026-09-15", "Luigi's Honkin' Haul-O-Ween") === null && name("dl-space-mountain", "2026-09-15", "Space Mountain") === null },
+  // Phase 14.10: limited-run versions (start-only records; no end date is ever guessed)
+  { label: "Hyperspace: day before official start → canonical even if provider already says Hyperspace", ok: () => name(SPACE, "2026-04-27", HYPER) === null },
+  { label: "Hyperspace: start day + provider Hyperspace → overlay", ok: () => name(SPACE, "2026-04-28", HYPER) === HYPER },
+  { label: "Hyperspace: start day without provider evidence or with Space Mountain → canonical (open end never forces overlay)", ok: () => name(SPACE, "2026-04-28") === null && name(SPACE, "2026-04-28", "Space Mountain") === null },
+  { label: "Hyperspace: unknown end — provider switches to Space Mountain → canonical; back to Hyperspace → overlay (no dates inferred)", ok: () => name(SPACE, "2026-06-02", "Space Mountain") === null && name(SPACE, "2026-06-02", HYPER) === HYPER },
+  { label: "Hyperspace: today (2026-12-02) with provider Space Mountain → canonical", ok: () => name(SPACE, "2026-12-02", "Space Mountain") === null },
+  { label: "Hyperspace: no recurrence assumed — no 2027 record; a 2027 provider row follows the provider, absence stays canonical", ok: () => listOverlaySeasons(SPACE).every((o) => o.seasonYear === 2026) && name(SPACE, "2027-04-28") === null },
+  { label: "Hyperspace overlay never leaks to MK Space Mountain / other attractions", ok: () => name("mk-space-mountain", "2026-06-01", HYPER) === null && name(HM, "2026-06-01", HYPER) === null },
+  { label: "Soarin' Over California: day before official start → canonical", ok: () => name(SOARIN, "2026-02-05", OVER_CA) === null },
+  { label: "Soarin' Over California: start day + provider name (either apostrophe) → overlay", ok: () => name(SOARIN, "2026-02-06", OVER_CA) === OVER_CA && name(SOARIN, "2026-02-06", "Soarin' Over California") === OVER_CA },
+  { label: "Soarin': provider switches to Across America → canonical (end unknown, never date-reverted by guess)", ok: () => name(SOARIN, "2026-07-02", "Soarin\u2019 Across America") === null && name(SOARIN, "2026-07-02", OVER_CA) === OVER_CA },
+  { label: "Soarin': EPCOT Soarin' has no overlay", ok: () => name("epcot-soarin", "2026-03-01", OVER_CA) === null },
+  { label: "Monsters After Dark: time-specific overlay is date-independent (no dates, never date-only)", ok: () => { const o = SEASONAL_ATTRACTION_OVERLAYS.find((x) => x.id === "dca-guardians-monsters-after-dark-2026")!; return o.startDate === null && o.endDate === null && name(GOTG, "2026-12-02", "Guardians of the Galaxy - Monsters After Dark") === "Guardians of the Galaxy – Monsters After Dark" && name(GOTG, "2026-12-02") === null; } },
+  { label: "limited-run records: every record's end date is null or has a Disney-owned source (no third-party dates as data)", ok: () => SEASONAL_ATTRACTION_OVERLAYS.filter((o) => ["dl-hyperspace-mountain-2026", "dca-soarin-over-california-2026"].includes(o.id)).every((o) => o.endDate === null && /^https:\/\/(disneyexperiences\.com|disneyland\.disney\.go\.com)\//.test(o.sourceUrl)) },
   { label: "invalid date → canonical", ok: () => name(LUIGI, "2026-02-31") === null },
   { label: "verified history lookup newest first", ok: () => listOverlaySeasons(LUIGI).length === 2 && listOverlaySeasons(LUIGI)[0].seasonYear === 2026 },
   { label: "resort-local date: late-evening PT is still that PT date", ok: () => resolveAttractionDisplayNameAt("DLR", { canonicalId: LUIGI }, new Date("2026-11-01T06:30:00Z")) === "Luigi's Honkin' Haul-O-Ween" },

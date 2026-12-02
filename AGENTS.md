@@ -294,6 +294,19 @@ behavior). Park hours only revert the DISPLAY NAME (`applyVariantParkHours`),
 never status/wait. Planners get each variant's own record via
 `expandVariantWaitRows`; `lookupWait` never substitutes the regular wait for an
 alternate variant. Extend the registry rather than adding per-ride special cases.
+
+Limited-run versions (Phase 14.10): a limited-run version of one physical ride is a
+`seasonalAttractionOverlays.ts` record (same canonical id), never a new identity.
+Records need an OFFICIAL (Disney-owned) start date; `endDate` stays `null` unless a
+Disney-owned source states it (third-party-reported dates go in `note` only), so the
+name follows the selected provider row and a finished run reverts by itself. Never
+infer recurrence: a past run is history, a new run needs a new record. Name-based
+aliases (`ALIASES_DLR` in `liveWaitApi.ts`, `plansMatching.ts`) fold the version name
+into the canonical identity (Hyperspace Mountain → Space Mountain, Soarin' Over
+California → Soarin' Across America). A version is registered in
+`attractionVariants.ts` ONLY when Queue-Times publishes it as a separate
+simultaneous row with a verified provider id (currently Guardians only); an
+unverified id is never registered or guessed.
 DEV checks: `runDevAttractionVariantCases()`, `runDevVariantNormalizationCases()`,
 `runDevVariantPlannerCases()`.
 

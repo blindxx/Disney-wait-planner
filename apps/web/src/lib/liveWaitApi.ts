@@ -420,6 +420,13 @@ const ALIASES_DLR = new Map<string, string>([
   // pattern as Luigi's above (confirmed distinct Queue-Times ride IDs).
   ["mater's graveyard jambooree",                "mater's junkyard jamboree"],
   ["mater's jingle jamboree",                    "mater's junkyard jamboree"],
+  // Space Mountain (Disneyland Park) — Phase 14.10: the limited-run "Hyperspace
+  // Mountain" Star Wars overlay is the same physical ride (Disneyland Press Room,
+  // 2026 calendar), never a separate identity. Name-based only: no Queue-Times
+  // ride id for it is verified, so nothing is registered in attractionVariants.ts.
+  // If Queue-Times ever publishes it as a separate SIMULTANEOUS row, register that
+  // id as a variant instead of relying on freshest-row dedupe.
+  ["hyperspace mountain",                        "space mountain"],
   // The Many Adventures of Winnie the Pooh (Disneyland Park)
   ["winnie the pooh",                            "the many adventures of winnie the pooh"],
   ["pooh",                                       "the many adventures of winnie the pooh"],
@@ -1796,6 +1803,8 @@ const devVarTs = (minsAgo: number) => new Date(DEV_VAR_NOW.getTime() - minsAgo *
 const DEV_BREAKOUT = "Guardians of the Galaxy - Mission: BREAKOUT!";
 const DEV_MONSTERS = "Guardians of the Galaxy - Monsters After Dark";
 const DEV_MONSTERS_DISPLAY = "Guardians of the Galaxy – Monsters After Dark";
+const DEV_VAR_DEC = new Date("2026-12-02T20:00:00Z"); // outside Halloween Time dates
+const devVarDecTs = (minsAgo: number) => new Date(DEV_VAR_DEC.getTime() - minsAgo * 60_000).toISOString();
 const devVarBody = (...rides: QTRide[]) => devOverlayBody("Avengers Campus", ...rides);
 const devVarCheck = (
   expect: { displayName: string | undefined; status: AttractionWait["status"]; waitMins: number | null; updatedAt: string; selected?: string | undefined },
@@ -1901,6 +1910,111 @@ export const DEV_VARIANT_NORMALIZATION_CASES: Array<{
     resortId: "DLR", parkId: "dca", now: DEV_VAR_NOW,
     body: devVarBody(devQTRide(329, DEV_BREAKOUT, true, 40, devVarTs(2)), devQTRide(5146, DEV_MONSTERS, true, 25, devVarTs(1))),
     check: (result) => result.filter((a) => a.id !== "dca-guardians" && (a.selectedVariantId || a.variantWaits)).length === 0 ? null : "variant fields on a non-registered attraction",
+  },
+  // ── Phase 14.10: limited-run versions ──────────────────────────────────
+  // Hyperspace Mountain has NO verified Queue-Times id: 990001 below is a
+  // synthetic test id for a name-aliased row (never registered anywhere);
+  // 284 (Space Mountain) and 17129 (Soarin' Across America) are the live ids
+  // seen in the 2026-12-02 feed.
+  {
+    description: "Monsters After Dark: outside Halloween dates (2026-12-02) the open Monsters row still supplies the card (time-specific, date-independent); regular's own record stays in variantWaits",
+    resortId: "DLR", parkId: "dca", now: DEV_VAR_DEC,
+    body: devVarBody(devQTRide(329, DEV_BREAKOUT, false, 0, devVarDecTs(2)), devQTRide(5146, DEV_MONSTERS, true, 25, devVarDecTs(1))),
+    check: (result) => {
+      const e = devVarCheck({ displayName: DEV_MONSTERS_DISPLAY, status: "OPERATING", waitMins: 25, updatedAt: devVarDecTs(1), selected: "monsters-after-dark" })(result);
+      if (e) return e;
+      const reg = result.find((r) => r.id === "dca-guardians")?.variantWaits?.find((w) => w.variantId === "regular");
+      return reg?.status === "DOWN" && reg.waitMins === null ? null : `regular variantWait ${JSON.stringify(reg)}`;
+    },
+  },
+  {
+    description: "Monsters After Dark: duplicate Monsters rows resolve to the freshest within the variant (regular closed) — wait/timestamp from one record",
+    resortId: "DLR", parkId: "dca", now: DEV_VAR_NOW,
+    body: { lands: [{ id: 1, name: "Avengers Campus", rides: [devQTRide(5146, DEV_MONSTERS, true, 45, devVarTs(20)), devQTRide(329, DEV_BREAKOUT, false, 0, devVarTs(2))] }], rides: [devQTRide(5146, DEV_MONSTERS, true, 25, devVarTs(1))] },
+    check: devVarCheck({ displayName: DEV_MONSTERS_DISPLAY, status: "OPERATING", waitMins: 25, updatedAt: devVarTs(1), selected: "monsters-after-dark" }),
+  },
+  {
+    description: "Monsters After Dark: both open → regular card keeps ITS wait (never Monsters'); Monsters wait only in its own variantWait",
+    resortId: "DLR", parkId: "dca", now: DEV_VAR_DEC,
+    body: devVarBody(devQTRide(329, DEV_BREAKOUT, true, 40, devVarDecTs(3)), devQTRide(5146, DEV_MONSTERS, true, 25, devVarDecTs(1))),
+    check: (result) => {
+      const e = devVarCheck({ displayName: undefined, status: "OPERATING", waitMins: 40, updatedAt: devVarDecTs(3), selected: "regular" })(result);
+      if (e) return e;
+      const alt = result.find((r) => r.id === "dca-guardians")?.variantWaits?.find((w) => w.variantId === "monsters-after-dark");
+      return alt?.waitMins === 25 ? null : `alt variantWait ${JSON.stringify(alt)}`;
+    },
+  },
+  {
+    description: "Hyperspace Mountain: official start day (2026-04-28) + aliased row → ONE Space Mountain card, overlay name, that row's wait; canonical name unchanged",
+    resortId: "DLR", parkId: "disneyland", now: new Date("2026-04-28T20:00:00Z"),
+    body: devOverlayBody("Tomorrowland", devQTRide(990001, "Hyperspace Mountain", true, 70, "2026-04-28T19:58:00Z")),
+    check: (result) => devOverlayCheck("dl-space-mountain", { displayName: "Hyperspace Mountain", status: "OPERATING", waitMins: 70, updatedAt: "2026-04-28T19:58:00Z" })(result) ?? (result.find((a) => a.id === "dl-space-mountain")?.name === "Space Mountain" && !result.find((a) => a.id === "dl-space-mountain")?.variantWaits ? null : "canonical name changed or variant fields present"),
+  },
+  {
+    description: "Hyperspace Mountain: day BEFORE the official start → canonical display, live status/wait unchanged",
+    resortId: "DLR", parkId: "disneyland", now: new Date("2026-04-27T20:00:00Z"),
+    body: devOverlayBody("Tomorrowland", devQTRide(990001, "Hyperspace Mountain", true, 70, "2026-04-27T19:58:00Z")),
+    check: devOverlayCheck("dl-space-mountain", { displayName: undefined, status: "OPERATING", waitMins: 70, updatedAt: "2026-04-27T19:58:00Z" }),
+  },
+  {
+    description: "Hyperspace Mountain: unknown end — provider back to Space Mountain (284) on 2026-12-02 → canonical display",
+    resortId: "DLR", parkId: "disneyland", now: new Date("2026-12-02T20:00:00Z"),
+    body: devOverlayBody("Tomorrowland", devQTRide(284, "Space Mountain", true, 60, "2026-12-02T19:55:00Z")),
+    check: devOverlayCheck("dl-space-mountain", { displayName: undefined, status: "OPERATING", waitMins: 60, updatedAt: "2026-12-02T19:55:00Z" }),
+  },
+  {
+    description: "Hyperspace Mountain: provider switching with BOTH rows present — fresher open Hyperspace row wins over stale closed Space Mountain row (one card, overlay name)",
+    resortId: "DLR", parkId: "disneyland", now: new Date("2026-05-10T20:00:00Z"),
+    body: devOverlayBody("Tomorrowland", devQTRide(284, "Space Mountain", false, 0, "2026-05-10T18:00:00Z"), devQTRide(990001, "Hyperspace Mountain", true, 70, "2026-05-10T19:58:00Z")),
+    check: devOverlayCheck("dl-space-mountain", { displayName: "Hyperspace Mountain", status: "OPERATING", waitMins: 70, updatedAt: "2026-05-10T19:58:00Z" }),
+  },
+  {
+    description: "Hyperspace Mountain: provider switching — fresher Space Mountain row beats stale Hyperspace row (canonical display, its own wait; stale overlay row never supplies the wait)",
+    resortId: "DLR", parkId: "disneyland", now: new Date("2026-06-02T20:00:00Z"),
+    body: devOverlayBody("Tomorrowland", devQTRide(990001, "Hyperspace Mountain", true, 70, "2026-06-02T18:00:00Z"), devQTRide(284, "Space Mountain", true, 55, "2026-06-02T19:58:00Z")),
+    check: devOverlayCheck("dl-space-mountain", { displayName: undefined, status: "OPERATING", waitMins: 55, updatedAt: "2026-06-02T19:58:00Z" }),
+  },
+  {
+    description: "Hyperspace Mountain: duplicate rows (land + top-level) of the same name keep the freshest only; Hyperspace never creates a second card or touches other Tomorrowland rides",
+    resortId: "DLR", parkId: "disneyland", now: new Date("2026-05-10T20:00:00Z"),
+    body: { lands: [{ id: 1, name: "Tomorrowland", rides: [devQTRide(990001, "Hyperspace Mountain", true, 90, "2026-05-10T19:30:00Z"), devQTRide(317, "Autopia", true, 50, "2026-05-10T19:58:00Z")] }], rides: [devQTRide(990001, "Hyperspace Mountain", true, 70, "2026-05-10T19:58:00Z")] },
+    check: (result) => devOverlayCheck("dl-space-mountain", { displayName: "Hyperspace Mountain", status: "OPERATING", waitMins: 70, updatedAt: "2026-05-10T19:58:00Z" })(result) ?? (result.find((a) => a.id === "dl-autopia")?.waitMins === 50 ? null : "Autopia changed"),
+  },
+  {
+    description: "Hyperspace Mountain: Magic Kingdom Space Mountain (WDW) is never renamed by the Disneyland alias",
+    resortId: "WDW", parkId: "mk", now: new Date("2026-05-10T20:00:00Z"),
+    body: devOverlayBody("Tomorrowland", devQTRide(138, "Space Mountain", true, 55, "2026-05-10T19:58:00Z")),
+    check: devOverlayCheck("mk-space-mountain", { displayName: undefined, status: "OPERATING", waitMins: 55, updatedAt: "2026-05-10T19:58:00Z" }),
+  },
+  {
+    description: "Soarin' Over California: official start day + provider row → ONE dca-soarin card with overlay name and that row's wait",
+    resortId: "DLR", parkId: "dca", now: new Date("2026-02-06T20:00:00Z"),
+    body: devOverlayBody("Grizzly Peak", devQTRide(17129, "Soarin\u2019 Over California", true, 40, "2026-02-06T19:58:00Z")),
+    check: devOverlayCheck("dca-soarin", { displayName: "Soarin\u2019 Over California", status: "OPERATING", waitMins: 40, updatedAt: "2026-02-06T19:58:00Z" }),
+  },
+  {
+    description: "Soarin' Over California: day before official start → canonical display (status/wait still live)",
+    resortId: "DLR", parkId: "dca", now: new Date("2026-02-05T20:00:00Z"),
+    body: devOverlayBody("Grizzly Peak", devQTRide(17129, "Soarin\u2019 Over California", true, 40, "2026-02-05T19:58:00Z")),
+    check: devOverlayCheck("dca-soarin", { displayName: undefined, status: "OPERATING", waitMins: 40, updatedAt: "2026-02-05T19:58:00Z" }),
+  },
+  {
+    description: "Soarin': current feed (2026-12-02, Across America) → canonical display; unknown end never keeps the overlay",
+    resortId: "DLR", parkId: "dca", now: new Date("2026-12-02T20:00:00Z"),
+    body: devOverlayBody("Grizzly Peak", devQTRide(17129, "Soarin\u2019 Across America", true, 30, "2026-12-02T19:55:00Z")),
+    check: devOverlayCheck("dca-soarin", { displayName: undefined, status: "OPERATING", waitMins: 30, updatedAt: "2026-12-02T19:55:00Z" }),
+  },
+  {
+    description: "Soarin': provider switching/duplicates — stale Over California row + fresher Across America row → fresher wait, canonical display, one card",
+    resortId: "DLR", parkId: "dca", now: new Date("2026-07-02T20:00:00Z"),
+    body: devOverlayBody("Grizzly Peak", devQTRide(17129, "Soarin\u2019 Over California", true, 20, "2026-07-02T18:00:00Z"), devQTRide(990002, "Soarin\u2019 Across America", true, 35, "2026-07-02T19:58:00Z")),
+    check: devOverlayCheck("dca-soarin", { displayName: undefined, status: "OPERATING", waitMins: 35, updatedAt: "2026-07-02T19:58:00Z" }),
+  },
+  {
+    description: "Soarin': EPCOT Soarin' Across America (16467) is a separate identity — unaffected by the DCA overlay record",
+    resortId: "WDW", parkId: "epcot", now: new Date("2026-03-10T20:00:00Z"),
+    body: devOverlayBody("World Nature", devQTRide(16467, "Soarin' Across America", true, 25, "2026-03-10T19:58:00Z")),
+    check: devOverlayCheck("epcot-soarin", { displayName: undefined, status: "OPERATING", waitMins: 25, updatedAt: "2026-03-10T19:58:00Z" }),
   },
 ];
 
