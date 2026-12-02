@@ -678,11 +678,13 @@ Integration cleanup only: no new cron, table, tracker, retirement path or Entert
   First gate: `completeness.complete === true`, `generatedAt` within `staleAfterHours` (48), `eventsTruncated` /
   `findingsTruncated` false; otherwise report the gap and do not conclude "no findings". `findingsTotal: 0` means the
   catalog read succeeded with no findings (an unavailable catalog read fails the bridge, it is never "none").
-  `catalogFindings` are PROVISIONAL, single-provider (ThemeParks.wiki) signals grouped by `group`: `refurbishment_new`
+  `catalogFindings` are PROVISIONAL, single-provider (ThemeParks.wiki) signals. Each carries a `findingType` (what to act on) and a coarser `group` (`closure_status`, `provider_coverage`,
+  `identity`, `refurbishment_reopening`); filter refurbishment/reopening work by `findingType`, since all three types below
+  share the group `refurbishment_reopening`: `refurbishment_new`
   (candidate for `plannedClosures.ts` ONLY if it meets the multi-month trip-planning guidance; confirm dates and scope
   against official Disney sources — never take a reopening date from provider data), `refurbishment_extension` (check the
   maintained TEMPORARY end date against an official announcement), `early_reopening` (confirm officially before shortening a
-  closure) and identity drift (entity missing / type / parent change → re-verify the mapping, not a closure). Verified
+  closure) and `identity_drift` (entity missing / type / parent change → re-verify the mapping, not a closure). Verified
   items follow the tracker rules (open/advance an item only with sourced evidence; routine or unconfirmed signals create no
   record); catalog and `plannedClosures.ts` edits land by reviewed PR. Silence/hidden/legacy events are handled as in 14.5E.
 - Operational evidence is limited to what the repo and GitHub expose (snapshot, Actions runs); Vercel cron logs and database
