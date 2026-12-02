@@ -1,6 +1,6 @@
 /**
  * entertainmentLifecycleMonitor.ts — Phase 14.5C scheduled lifecycle monitor.
- * Server-only. Driven by Vercel Cron via /api/cron/entertainment-lifecycle
+ * Server-only. Driven by Vercel Schedules via /api/cron/entertainment-lifecycle
  * (03:00 and 06:00 UTC), independent of page traffic.
  *
  * Per run, for each of the six parks (the single maintained park list):
@@ -99,7 +99,7 @@ import type { ThemeParksHistoryDaily, ThemeParksLive, ThemeParksResult } from ".
 /** Every supported park — derived from the single maintained park list. */
 export const LIFECYCLE_PARK_IDS = Object.keys(PARK_LABELS) as ParkId[];
 
-/** Route path the Vercel crons target (apps/web/vercel.json adds a `?window=` query to keep the two entries distinct). */
+/** Route path the Vercel schedules target (apps/web/vercel.json adds a `?window=` query to keep the two entries distinct). */
 export const LIFECYCLE_CRON_PATH = "/api/cron/entertainment-lifecycle";
 export const LIFECYCLE_PROVIDER_DEADLINE_MS = 20_000;
 export const LIFECYCLE_HISTORY_DEADLINE_MS = 8_000;

@@ -1,6 +1,6 @@
 /**
  * catalogLifecycleMonitor.ts — Phase 14.8A cross-catalog lifecycle monitor (Attractions + Dining).
- * Server-only. Scheduled (Phase 14.8B) by Vercel Cron via `/api/cron/catalog-lifecycle` at CATALOG_CRON_SCHEDULE
+ * Server-only. Scheduled (Phase 14.8B) by a Vercel Schedule via `/api/cron/catalog-lifecycle` at CATALOG_CRON_SCHEDULE
  * (fail-closed like the other cron routes). Phase 14.8B also adds refurbishment/reopening findings
  * (refurbishmentIntelligence.ts), evaluated by the same per-park transaction.
  *

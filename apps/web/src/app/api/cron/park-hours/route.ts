@@ -1,7 +1,7 @@
 /**
  * GET /api/cron/park-hours — Phase 12.10.2B daily park-hours refresh.
  *
- * Invoked by Vercel Cron (apps/web/vercel.json, 02:00 UTC), which sends
+ * Invoked by a Vercel Schedule (schedule `park-hours` in apps/web/vercel.json, 02:00 UTC, GET), which sends
  * `Authorization: Bearer $CRON_SECRET`. Fails CLOSED: with CRON_SECRET unset
  * the route does no work and returns 500; a missing/wrong header returns 401
  * before any provider or database call. See lib/parkHoursRefresh.ts.
