@@ -21,6 +21,10 @@
  * with a single candidate, or an explicit override verified by slug/externalId (seasonal renames keep the same
  * provider entity and slug: "Jingle Cruise" `junglecruise`, "Haunted Mansion Holiday" `hauntedmansion`,
  * `"it's a small world" Holiday`, "Luigi's Joy to the Whirl", "Mater's Jingle Jamboree"). Verified 2026-11-30
+ * (Phase 14.8C re-verified 2026-12-02: Dining entries whose provider name differs from the catalog name ONLY by a
+ * diacritic, a leading "The", or a trailing generic descriptor — "Restaurant", "Ristorante", "Restaurante", a
+ * subtitle or "at the Disneyland Resort" — and that are the single non-lounge RESTAURANT candidate in their park are
+ * mapped with the provider name recorded; anything with two candidates or a distinct name stays unmapped)
  * against `GET /v1/entity/{park}/children` and the ThemeParks MCP. No fuzzy matching. Name drift is
  * informational (seasonal renames are normal); only a missing entity, a changed entityType or a changed
  * parent is identity drift (`verifyCatalogProviderIdentity`).
@@ -66,7 +70,11 @@ const LIVING_WITH_THE_LAND_REASON =
   "ambiguous: provider publishes one record, 'Living with the Land – Glimmering Greenhouses' (slug livingwiththeland), " +
   "which is the greenhouse tour rather than the boat ride Queue-Times lists as 'Living with the Land'; not guessed (verified 2026-11-30)";
 const NO_EXACT_REASON =
-  "no exact-name provider RESTAURANT record in this park's /children (verified 2026-11-30); fuzzy candidates are not accepted";
+  "no provider RESTAURANT record for this venue in this park's /children (re-verified 2026-12-02); fuzzy candidates are not accepted";
+const TROPICAL_HIDEAWAY_REASON =
+  "ambiguous: only 'The Tropical Hideaway Express' (a distinct provider record, no slug) is published; not accepted as the same venue (re-verified 2026-12-02)";
+const SPACE_220_REASON =
+  "ambiguous: provider publishes 'Space 220 Restaurant' (slug space220comingsoon, a pre-opening placeholder slug) and 'Space 220 Lounge'; not guessed (re-verified 2026-12-02)";
 
 // ============================================
 // ATTRACTIONS (one entry per mockAttractionWaits id)
@@ -194,7 +202,7 @@ export const DINING_PROVIDER_MAPPING: DiningProviderMapping[] = [
   { name: "Cafe Orleans", parkId: "disneyland", disposition: "mapped", provider: [{ entityId: "3665b38e-3e56-4c84-ad20-3e39672079a1", providerName: "Cafe Orleans" }] },
   { name: "Plaza Inn", parkId: "disneyland", disposition: "mapped", provider: [{ entityId: "8deb6338-b65f-467c-9dd3-56ed8c02c355", providerName: "Plaza Inn" }] },
   { name: "Lamplight Lounge", parkId: "dca", disposition: "mapped", provider: [{ entityId: "1214912c-de6d-4493-9344-c245357f7af6", providerName: "Lamplight Lounge" }] },
-  { name: "Carnation Cafe", parkId: "disneyland", disposition: "unmapped", reason: NO_EXACT_REASON },
+  { name: "Carnation Cafe", parkId: "disneyland", disposition: "mapped", provider: [{ entityId: "c7ce633e-1f6b-4699-98c9-6772bb196b16", providerName: "Carnation Café" }] },
   { name: "River Belle Terrace", parkId: "disneyland", disposition: "mapped", provider: [{ entityId: "057872ed-3f27-496f-80e2-edd3639ba084", providerName: "River Belle Terrace" }] },
   { name: "Rancho del Zocalo Restaurante", parkId: "disneyland", disposition: "unmapped", reason: NO_EXACT_REASON },
   { name: "Wine Country Trattoria", parkId: "dca", disposition: "mapped", provider: [{ entityId: "048f854a-97d8-4295-8b7f-2575605259c6", providerName: "Wine Country Trattoria" }] },
@@ -203,11 +211,11 @@ export const DINING_PROVIDER_MAPPING: DiningProviderMapping[] = [
   { name: "Award Wieners", parkId: "dca", disposition: "mapped", provider: [{ entityId: "13dbf6c5-2118-4e2a-8609-a3600bf17d1f", providerName: "Award Wieners" }] },
   { name: "Pym Test Kitchen", parkId: "dca", disposition: "mapped", provider: [{ entityId: "bbfe672e-075a-477a-b066-1117cf80030c", providerName: "Pym Test Kitchen" }] },
   { name: "Smokejumpers Grill", parkId: "dca", disposition: "mapped", provider: [{ entityId: "5cd413b8-09da-4860-bdea-a88df9fe6c0d", providerName: "Smokejumpers Grill" }] },
-  { name: "Tropical Hideaway", parkId: "disneyland", disposition: "unmapped", reason: NO_EXACT_REASON },
+  { name: "Tropical Hideaway", parkId: "disneyland", disposition: "unmapped", reason: TROPICAL_HIDEAWAY_REASON },
   { name: "Red Rose Taverne", parkId: "disneyland", disposition: "mapped", provider: [{ entityId: "1db8443f-624c-4d95-967c-1766a52b24ec", providerName: "Red Rose Taverne" }] },
   { name: "Ronto Roasters", parkId: "disneyland", disposition: "mapped", provider: [{ entityId: "1822fb68-5f64-4329-b7e2-d4065f7159ac", providerName: "Ronto Roasters" }] },
   { name: "Docking Bay 7 Food and Cargo", parkId: "disneyland", disposition: "mapped", provider: [{ entityId: "8abfd370-4c29-4154-bb96-41e031b78d29", providerName: "Docking Bay 7 Food and Cargo" }] },
-  { name: "Oga's Cantina", parkId: "disneyland", disposition: "unmapped", reason: NO_EXACT_REASON },
+  { name: "Oga's Cantina", parkId: "disneyland", disposition: "mapped", provider: [{ entityId: "eb29424b-42ed-41a2-891c-d4c9494eab12", providerName: "Oga's Cantina at the Disneyland Resort" }] },
   { name: "Be Our Guest Restaurant", parkId: "mk", disposition: "mapped", provider: [{ entityId: "e847a8bd-7d21-432b-a7a1-f483517a22b5", providerName: "Be Our Guest Restaurant" }] },
   { name: "Cinderella's Royal Table", parkId: "mk", disposition: "mapped", provider: [{ entityId: "55bdcccc-217b-416c-b8b0-4b6a87d16179", providerName: "Cinderella's Royal Table" }] },
   { name: "Liberty Tree Tavern", parkId: "mk", disposition: "mapped", provider: [{ entityId: "ae9a4a79-ccf1-4561-9a95-cf83d3007b98", providerName: "Liberty Tree Tavern" }] },
@@ -216,37 +224,37 @@ export const DINING_PROVIDER_MAPPING: DiningProviderMapping[] = [
   { name: "Jungle Navigation Co. LTD Skipper Canteen", parkId: "mk", disposition: "mapped", provider: [{ entityId: "6ea670b8-3097-4d60-b69c-94e16071da17", providerName: "Jungle Navigation Co. LTD Skipper Canteen" }] },
   { name: "The Plaza Restaurant", parkId: "mk", disposition: "mapped", provider: [{ entityId: "75d43698-162c-47af-a607-e879637dc8e7", providerName: "The Plaza Restaurant" }] },
   { name: "The Diamond Horseshoe", parkId: "mk", disposition: "mapped", provider: [{ entityId: "697473c5-ae17-4c3f-80c7-09a813248013", providerName: "The Diamond Horseshoe" }] },
-  { name: "Cosmic Ray's Starlight Cafe", parkId: "mk", disposition: "unmapped", reason: NO_EXACT_REASON },
+  { name: "Cosmic Ray's Starlight Cafe", parkId: "mk", disposition: "mapped", provider: [{ entityId: "5135ff2e-2f42-4138-bc30-706eb25963e4", providerName: "Cosmic Ray's Starlight Café" }] },
   { name: "Pecos Bill Tall Tale Inn and Cafe", parkId: "mk", disposition: "mapped", provider: [{ entityId: "ab1b9ce7-aada-4b47-9fa0-1b178203d02b", providerName: "Pecos Bill Tall Tale Inn and Cafe" }] },
   { name: "Columbia Harbour House", parkId: "mk", disposition: "mapped", provider: [{ entityId: "5af2c3a9-7697-414f-9642-6cb17a329613", providerName: "Columbia Harbour House" }] },
   { name: "Pinocchio Village Haus", parkId: "mk", disposition: "mapped", provider: [{ entityId: "4bbaa21d-4203-494a-a120-b780dc7570ec", providerName: "Pinocchio Village Haus" }] },
   { name: "The Beak and Barrel", parkId: "mk", disposition: "mapped", provider: [{ entityId: "646a3063-dc41-4671-bc0a-0958b95fb553", providerName: "The Beak and Barrel" }] },
-  { name: "Space 220", parkId: "epcot", disposition: "unmapped", reason: NO_EXACT_REASON },
+  { name: "Space 220", parkId: "epcot", disposition: "unmapped", reason: SPACE_220_REASON },
   { name: "Le Cellier Steakhouse", parkId: "epcot", disposition: "mapped", provider: [{ entityId: "3206e3a6-cbc3-4960-9700-163764bc47d6", providerName: "Le Cellier Steakhouse" }] },
   { name: "Akershus Royal Banquet Hall", parkId: "epcot", disposition: "mapped", provider: [{ entityId: "eb6a60d7-b354-47a1-a091-0beb11b24188", providerName: "Akershus Royal Banquet Hall" }] },
-  { name: "Garden Grill", parkId: "epcot", disposition: "unmapped", reason: NO_EXACT_REASON },
+  { name: "Garden Grill", parkId: "epcot", disposition: "mapped", provider: [{ entityId: "d4179c4c-eb08-4559-aa7c-f9802fda641b", providerName: "Garden Grill Restaurant" }] },
   { name: "Sunshine Seasons", parkId: "epcot", disposition: "unmapped", reason: NO_EXACT_REASON },
   { name: "Rose & Crown Dining Room", parkId: "epcot", disposition: "mapped", provider: [{ entityId: "6ecdbfc8-85c2-436d-893b-6db0f437b74a", providerName: "Rose & Crown Dining Room" }] },
   { name: "Teppan Edo", parkId: "epcot", disposition: "mapped", provider: [{ entityId: "17d51899-7d6d-4cd7-93bb-4064a47d501b", providerName: "Teppan Edo" }] },
-  { name: "Via Napoli", parkId: "epcot", disposition: "unmapped", reason: NO_EXACT_REASON },
-  { name: "Tutto Italia", parkId: "epcot", disposition: "unmapped", reason: NO_EXACT_REASON },
-  { name: "Biergarten", parkId: "epcot", disposition: "unmapped", reason: NO_EXACT_REASON },
+  { name: "Via Napoli", parkId: "epcot", disposition: "mapped", provider: [{ entityId: "b83b6dc9-9573-4e15-ab00-9ed8a2334770", providerName: "Via Napoli Ristorante e Pizzeria" }] },
+  { name: "Tutto Italia", parkId: "epcot", disposition: "mapped", provider: [{ entityId: "e14e439d-d1aa-4f3a-90e9-60c524bd0b5a", providerName: "Tutto Italia Ristorante" }] },
+  { name: "Biergarten", parkId: "epcot", disposition: "mapped", provider: [{ entityId: "c9e1d1f6-021f-43f2-a14b-3e67f65adbc4", providerName: "Biergarten Restaurant" }] },
   { name: "Chefs de France", parkId: "epcot", disposition: "mapped", provider: [{ entityId: "4807262a-ad16-4d43-a0d7-64b24603ef36", providerName: "Chefs de France" }] },
   { name: "La Crêperie de Paris", parkId: "epcot", disposition: "mapped", provider: [{ entityId: "fc64aa10-290f-472e-9fab-4d649f53ab2d", providerName: "La Crêperie de Paris" }] },
   { name: "Monsieur Paul", parkId: "epcot", disposition: "mapped", provider: [{ entityId: "93843fb0-ee5a-49c6-91a8-40a042e93865", providerName: "Monsieur Paul" }] },
-  { name: "San Angel Inn", parkId: "epcot", disposition: "unmapped", reason: NO_EXACT_REASON },
+  { name: "San Angel Inn", parkId: "epcot", disposition: "mapped", provider: [{ entityId: "07263f57-0431-4da2-a8b6-77d2965a6f83", providerName: "San Angel Inn Restaurante" }] },
   { name: "La Hacienda de San Angel", parkId: "epcot", disposition: "mapped", provider: [{ entityId: "5b7cf10a-763b-45ba-9049-87140270826f", providerName: "La Hacienda de San Angel" }] },
-  { name: "Nine Dragons", parkId: "epcot", disposition: "unmapped", reason: NO_EXACT_REASON },
+  { name: "Nine Dragons", parkId: "epcot", disposition: "mapped", provider: [{ entityId: "e8dccc86-cfb4-44c3-9a90-e95b88edbd21", providerName: "Nine Dragons Restaurant" }] },
   { name: "Spice Road Table", parkId: "epcot", disposition: "mapped", provider: [{ entityId: "dbf4a977-a7b5-41db-a9b7-ecad65f9aa0f", providerName: "Spice Road Table" }] },
-  { name: "Regal Eagle Smokehouse", parkId: "epcot", disposition: "unmapped", reason: NO_EXACT_REASON },
+  { name: "Regal Eagle Smokehouse", parkId: "epcot", disposition: "mapped", provider: [{ entityId: "ce284609-9d86-444e-af5a-6c0adb68b0aa", providerName: "Regal Eagle Smokehouse: Craft Drafts & Barbecue" }] },
   { name: "Katsura Grill", parkId: "epcot", disposition: "unmapped", reason: NO_EXACT_REASON },
   { name: "GEO-82", parkId: "epcot", disposition: "mapped", provider: [{ entityId: "95ab66f4-4e47-4f76-875f-45ae70831e2f", providerName: "GEO-82" }] },
   { name: "Shiki-Sai: Sushi Izakaya", parkId: "epcot", disposition: "mapped", provider: [{ entityId: "48e7f9f2-ddc3-4ced-8d11-a5cd968085c2", providerName: "Shiki-Sai: Sushi Izakaya" }] },
   { name: "Takumi-Tei", parkId: "epcot", disposition: "mapped", provider: [{ entityId: "8410885a-115d-4a5f-9cd5-08d0e659a603", providerName: "Takumi-Tei" }] },
   { name: "Coral Reef Restaurant", parkId: "epcot", disposition: "mapped", provider: [{ entityId: "38892221-f69c-4913-97c9-7473c88854fa", providerName: "Coral Reef Restaurant" }] },
   { name: "Sci-Fi Dine-In Theater Restaurant", parkId: "hs", disposition: "mapped", provider: [{ entityId: "d9dbd260-9e34-406d-abb7-19f9d733e577", providerName: "Sci-Fi Dine-In Theater Restaurant" }] },
-  { name: "50's Prime Time Cafe", parkId: "hs", disposition: "unmapped", reason: NO_EXACT_REASON },
-  { name: "Hollywood Brown Derby", parkId: "hs", disposition: "unmapped", reason: NO_EXACT_REASON },
+  { name: "50's Prime Time Cafe", parkId: "hs", disposition: "mapped", provider: [{ entityId: "c600282c-227b-4ffc-b1ee-b5987609ee4f", providerName: "50's Prime Time Café" }] },
+  { name: "Hollywood Brown Derby", parkId: "hs", disposition: "mapped", provider: [{ entityId: "917783a5-da9c-4c55-ac51-0ac1f8253131", providerName: "The Hollywood Brown Derby" }] },
   { name: "Roundup Rodeo BBQ", parkId: "hs", disposition: "mapped", provider: [{ entityId: "7a73a6df-4d33-4648-b3e3-57985f84f0ae", providerName: "Roundup Rodeo BBQ" }] },
   { name: "Backlot Express", parkId: "hs", disposition: "mapped", provider: [{ entityId: "83edcec8-7ff2-495e-9f61-fe596aa92447", providerName: "Backlot Express" }] },
   { name: "Woody's Lunch Box", parkId: "hs", disposition: "mapped", provider: [{ entityId: "07b8c193-a185-4559-a403-4d950c3b386d", providerName: "Woody's Lunch Box" }] },
@@ -254,8 +262,8 @@ export const DINING_PROVIDER_MAPPING: DiningProviderMapping[] = [
   { name: "Ronto Roasters", parkId: "hs", disposition: "mapped", provider: [{ entityId: "4ea1129c-749c-4be8-a0f9-9700740213fc", providerName: "Ronto Roasters" }] },
   { name: "ABC Commissary", parkId: "hs", disposition: "mapped", provider: [{ entityId: "1ae86482-6627-4229-814d-0f1ccebb20d4", providerName: "ABC Commissary" }] },
   { name: "Oga's Cantina", parkId: "hs", disposition: "mapped", provider: [{ entityId: "f020b5e3-d26d-4339-83f9-0f1f858a0e40", providerName: "Oga's Cantina" }] },
-  { name: "Tiffins", parkId: "ak", disposition: "unmapped", reason: NO_EXACT_REASON },
-  { name: "Tusker House", parkId: "ak", disposition: "unmapped", reason: NO_EXACT_REASON },
+  { name: "Tiffins", parkId: "ak", disposition: "mapped", provider: [{ entityId: "e12fb6d6-0985-44e5-bdd3-65ff74433063", providerName: "Tiffins Restaurant" }] },
+  { name: "Tusker House", parkId: "ak", disposition: "mapped", provider: [{ entityId: "d58db4d0-3bad-4655-937b-1cbc9ed0e880", providerName: "Tusker House Restaurant" }] },
   { name: "Yak & Yeti Restaurant", parkId: "ak", disposition: "mapped", provider: [{ entityId: "cea213d9-bf4f-408a-ac61-768e7709ab7d", providerName: "Yak & Yeti™ Restaurant" }] },
   { name: "Satu'li Canteen", parkId: "ak", disposition: "mapped", provider: [{ entityId: "7aa4f221-7b52-445e-bc27-f7baac4530ad", providerName: "Satu'li Canteen" }] },
   { name: "Flame Tree Barbecue", parkId: "ak", disposition: "mapped", provider: [{ entityId: "6730b8bb-f592-40cd-8e6f-e7788f3f175b", providerName: "Flame Tree Barbecue" }] },
@@ -455,6 +463,9 @@ export const DEV_CATALOG_MAPPING_CASES: Array<{ label: string; check: () => bool
   { label: "ambiguity: two exact provider candidates are never picked", check: () => matchCatalogNameToProvider("Test Ride", [kid("a", "Test Ride"), kid("b", "TEST RIDE!")], "ATTRACTION").kind === "ambiguous" },
   { label: "ambiguity: a near-name ('Living with the Land – Glimmering Greenhouses') is not an exact match", check: () => matchCatalogNameToProvider("Living with the Land", [kid("a", "Living with the Land – Glimmering Greenhouses")], "ATTRACTION").kind === "none" },
   { label: "type is part of identity: a RESTAURANT never matches an ATTRACTION name", check: () => matchCatalogNameToProvider("Test Ride", [kid("a", "Test Ride", "RESTAURANT")], "ATTRACTION").kind === "none" },
+  { label: "14.8C: descriptor/diacritic-only dining matches are mapped (Garden Grill, Tusker House, Carnation Cafe, Hollywood Brown Derby) and ambiguous/absent ones stay unmapped", check: () =>
+      (["epcot:Garden Grill", "ak:Tusker House", "disneyland:Carnation Cafe", "hs:Hollywood Brown Derby", "mk:Cosmic Ray's Starlight Cafe"] as const).every((k) => { const [p, n] = k.split(":"); return getCatalogProviderDisposition("dining", { name: n, parkId: p as ParkId }).disposition === "mapped"; }) &&
+      (["epcot:Space 220", "disneyland:Tropical Hideaway", "epcot:Sunshine Seasons", "epcot:Katsura Grill", "disneyland:Rancho del Zocalo Restaurante"] as const).every((k) => { const [p, n] = k.split(":"); return getCatalogProviderDisposition("dining", { name: n, parkId: p as ParkId }).disposition === "unmapped"; }) },
   { label: "Living with the Land is explicitly unmapped with a reason", check: () => { const d = getCatalogProviderDisposition("attraction", { id: "epcot-living-with-the-land" }); return d.disposition === "unmapped" && d.reason.includes("ambiguous"); } },
   { label: "seasonal renames stay mapped (Jungle Cruise ↔ Jingle Cruise, Haunted Mansion Holiday)", check: () => getCatalogProviderDisposition("attraction", { id: "mk-jungle-cruise" }).disposition === "mapped" && getCatalogProviderDisposition("attraction", { id: "dl-haunted-mansion" }).disposition === "mapped" },
   { label: "multi-station railroad maps all three station entities", check: () => { const d = getCatalogProviderDisposition("attraction", { id: "mk-wdw-railroad" }); return d.disposition === "mapped" && d.provider.length === 3; } },

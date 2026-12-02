@@ -89,7 +89,7 @@ ThemeParks.wiki does not replace Queue-Times for attraction waits, and it does n
 - Tom is integrated through a server-side proxy (`/api/tom/ask`) to the Tom Railway API — Tom credentials are never exposed to the browser
 - Attraction naming is resolved deterministically through coordinated canonical-identity paths — one for live data and planned closures, one for My Plans and Lightning Lane — kept in parity so naming differences never cause mismatches or duplicates
 
-Entertainment lifecycle maintenance metadata for the recurring data audit lives in `apps/web/src/data/entertainmentLifecycleRegistry.json` (empty until the audit records verified findings; maintenance-only, no runtime effect). See `AGENTS.md`.
+Entertainment lifecycle maintenance metadata for the recurring data audit lives in `apps/web/src/data/entertainmentLifecycleRegistry.json` (Git-tracked audit records; its `hidden` decisions are applied at runtime by the lifecycle visibility module — see `AGENTS.md`). See `AGENTS.md`.
 The persistent Data Audit finding ledger (one permanent tracker ID per canonical catalog item, append-only history) lives in `apps/web/src/data/dataAuditTracker.json`; it references, and never duplicates, the lifecycle registry. Maintenance-only, no runtime effect. See `AGENTS.md`.
 
 For implementation-level invariants, data flow details, and correctness constraints, see [`AGENTS.md`](./AGENTS.md).
@@ -155,7 +155,7 @@ app code) whenever `db-schema.sql` changes.
 **Daily park-hours refresh** (server-only)
 
 - `CRON_SECRET` — required by `/api/cron/park-hours` (Vercel Cron, 02:00 UTC daily via `apps/web/vercel.json`); the route fails closed (500) when unset. Vercel sends it as `Authorization: Bearer`.
-- `CRON_SECRET` also gates `/api/cron/entertainment-lifecycle` (Phase 14.5C, twice daily at 03:00 and 06:00 UTC so each resort's end-of-day window is observed): the scheduled entertainment lifecycle monitor, which needs `DATABASE_URL` and the lifecycle tables from `pnpm --filter web run db:migrate` (migrate Production **and** Preview before deploying). Read-only audit feed: `GET /api/catalog/lifecycle-audit` with `x-dwp-catalog-api-key` (dedicated `DWP_LIFECYCLE_AUDIT_API_KEY`; legacy `DWP_CATALOG_API_KEY` still accepted on this endpoint only).
+- `CRON_SECRET` also gates `/api/cron/entertainment-lifecycle` (Phase 14.5C, twice daily at 03:00 and 06:00 UTC so each resort's end-of-day window is observed): the scheduled entertainment lifecycle monitor, which needs `DATABASE_URL` and the lifecycle tables from `pnpm --filter web run db:migrate` (migrate Production **and** Preview before deploying). `CRON_SECRET` also gates `/api/cron/catalog-lifecycle` (Phases 14.8A/B, daily `0 23 * * *` UTC, provisional Attractions/Dining findings; needs `db:migrate` on Production **and** Preview first; it never hides or retires anything and never edits `plannedClosures.ts`). Read-only audit feed: `GET /api/catalog/lifecycle-audit` with `x-dwp-catalog-api-key` (dedicated `DWP_LIFECYCLE_AUDIT_API_KEY`; legacy `DWP_CATALOG_API_KEY` still accepted on this endpoint only).
 
 **Lifecycle audit snapshot bridge** (Phase 14.5E-B1; GitHub Actions, read-only)
 
