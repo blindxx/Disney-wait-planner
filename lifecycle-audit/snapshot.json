@@ -1,17 +1,23 @@
 {
   "schemaVersion": 1,
   "note": "Read-only sanitized export of /api/catalog/lifecycle-audit for the monthly Data Audit. Findings only: never a catalog, tracker or visibility decision. Reconcile via a reviewed PR against dataAuditTracker.json / entertainmentLifecycleRegistry.json.",
-  "generatedAt": "2026-12-01T09:01:51.638Z",
-  "fetchedAt": "2026-12-01T09:01:51.725Z",
+  "generatedAt": "2026-12-02T09:01:51.369Z",
+  "fetchedAt": "2026-12-02T09:01:51.459Z",
   "staleAfterHours": 48,
   "completeness": {
     "eventLimit": 1000,
     "eventsReturned": 2,
     "unreviewedTotal": 2,
     "eventsTruncated": false,
+    "findingLimit": 1000,
+    "findingsReturned": 0,
+    "findingsTotal": 0,
+    "findingsTruncated": false,
     "complete": true,
     "retainedEvents": 2,
-    "eventsInLatestFetch": 2
+    "eventsInLatestFetch": 2,
+    "retainedCatalogFindings": 0,
+    "catalogFindingsInLatestFetch": 0
   },
   "hidden": [],
   "legacyComebacks": [],
@@ -20,7 +26,7 @@
       "parkId": "disneyland",
       "showName": "Mickey's Mix Magic",
       "auditFlag": "provider_silence",
-      "silentDays": 15,
+      "silentDays": 16,
       "inactiveDays": 0,
       "status": "visible",
       "silenceFlaggedAt": "2026-11-26T06:26:43.838Z"
@@ -52,7 +58,7 @@
         "provider silence alone cannot hide a show; a secondary history evaluation was requested"
       ],
       "firstSeenAt": "2026-11-27T09:01:49.252Z",
-      "lastSeenAt": "2026-12-01T09:01:51.725Z",
+      "lastSeenAt": "2026-12-02T09:01:51.459Z",
       "inLatestFetch": true
     },
     {
@@ -80,8 +86,10 @@
         "provider silence alone cannot hide a show; a secondary history evaluation was requested"
       ],
       "firstSeenAt": "2026-11-26T09:01:51.873Z",
-      "lastSeenAt": "2026-12-01T09:01:51.725Z",
+      "lastSeenAt": "2026-12-02T09:01:51.459Z",
       "inLatestFetch": true
     }
-  ]
+  ],
+  "catalogNote": "Catalog findings are PROVISIONAL, single-provider (ThemeParks.wiki) audit signals for Attractions/Dining, grouped by category. They never edit plannedClosures.ts, hide or retire a catalog entry; reopening dates are never inferred.",
+  "catalogFindings": []
 }
