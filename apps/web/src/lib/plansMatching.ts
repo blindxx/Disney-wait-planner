@@ -119,6 +119,10 @@ export const ALIASES_DLR: Record<string, string> = {
   web:   "web slingers a spider man adventure",
   grr:   "grizzly river run",
 
+  // ---- Hyperspace Mountain (Disneyland Park) — limited-run overlay of the same
+  // ride (Phase 14.10), parity with liveWaitApi.ts's ALIASES_DLR. ----
+  "hyperspace mountain":         "space mountain",
+
   // ---- Haunted Mansion Holiday (Disneyland Park) — seasonal overlay name
   // parity with liveWaitApi.ts's ALIASES_DLR: same ride, same canonical
   // "Haunted Mansion" identity, not a separate attraction. ----
@@ -512,6 +516,8 @@ export const DEV_PLAN_ALIAS_CASES: Array<{
   { input: "rsr",                    resort: "DLR", expectedKey: "radiator springs racers" },
   { input: "web slinger",            resort: "DLR", expectedKey: "web slingers a spider man adventure" },
   { input: "webslingers",            resort: "DLR", expectedKey: "web slingers a spider man adventure" },
+  { input: "Hyperspace Mountain",       resort: "DLR", expectedKey: "space mountain" }, // Phase 14.10 limited-run overlay
+  { input: "Hyperspace Mountain",       resort: "WDW", expectedKey: "hyperspace mountain" }, // Disneyland-only: never folded at WDW
   { input: "soarin",                    resort: "DLR", expectedKey: "soarin across america" },
   { input: "soarin'",                   resort: "DLR", expectedKey: "soarin across america" }, // apostrophe stripped
   { input: "Soarin' Across America",    resort: "DLR", expectedKey: "soarin across america" }, // stage-1 exact match (new canonical)
@@ -640,6 +646,8 @@ export const DEV_VARIANT_PLANNER_CASES: Array<{ label: string; ok: () => boolean
   { label: "leading \"the\" on Monsters names: own wait when available, never regular's", ok: () => ["the Guardians of the Galaxy \u2013 Monsters After Dark", "The Guardians Monsters After Dark", "the guardians monsters after dark (7pm)"].every((n) => lookupWait(n, devVariantWaitMap(true), ALIASES_DLR)?.waitMins === 25) },
   { label: "leading \"the\" on Monsters names: unavailable (closed/stale/missing → no entry) → no badge", ok: () => ["the Guardians of the Galaxy \u2013 Monsters After Dark", "The Guardians Monsters After Dark"].every((n) => lookupWait(n, devVariantWaitMap(false), ALIASES_DLR) === null) },
   { label: "leading \"the\" on regular names still resolves regular", ok: () => lookupWait("the guardians", devVariantWaitMap(true), ALIASES_DLR)?.waitMins === 40 },
+  { label: "Phase 14.10: Hyperspace Mountain (and 'the'/time-suffixed spellings) resolves to Space Mountain's own record, never to another attraction's wait", ok: () => { const m = devVariantWaitMap(true); m.set(normalizeKey("Space Mountain"), { status: "OPERATING", waitMins: 55, canonicalName: "Space Mountain" }); return ["Hyperspace Mountain", "the Hyperspace Mountain", "hyperspace mountain (rope drop)"].every((n) => lookupWait(n, m, ALIASES_DLR)?.waitMins === 55) && lookupWait("Space Mountain", m, ALIASES_DLR)?.waitMins === 55 && lookupWait("Guardians", m, ALIASES_DLR)?.waitMins === 40; } },
+  { label: "Phase 14.10: Soarin' Over California still folds into the one Soarin' Across America identity (no variant entry, saved plans keep resolving)", ok: () => devResolvePlanAlias("Soarin' Over California", "DLR") === "soarin across america" && findAlternateVariantByPlannerName(normalizeKey, "Soarin' Over California") === undefined && findAlternateVariantByPlannerName(normalizeKey, "Hyperspace Mountain") === undefined },
   { label: "both variants resolve independently in the same map", ok: () => { const m = devVariantWaitMap(true); return lookupWait("Guardians", m, ALIASES_DLR)?.waitMins === 40 && lookupWait("Guardians Monsters After Dark", m, ALIASES_DLR)?.waitMins === 25; } },
 ];
 
