@@ -370,13 +370,17 @@ export function runDevEntertainmentLifecycleDetectorCases(): string[] {
   })());
   check("stale show: seasonal/legacy identities stay exempt even with a mapping", !isLifecycleEligible("disneyland", "Halloween Screams") && evaluateShowLifecycle({ today: TODAY, observations: run("silent", -29, 0), state: null, eligible: false, registryHide: "none", mappingEstablished: true }).state.status === "visible");
 
-  // ---- Vercel cron registration + delayed-cron / DST boundaries ----
-  const crons = (vercelConfig as { crons: Array<{ path: string; schedule: string }> }).crons;
+  // ---- Vercel Schedules registration (Phase 14.9; replaces legacy `crons`) + delayed-run / DST boundaries ----
+  const cfg = vercelConfig as unknown as { crons?: unknown; schedules: Record<string, { path: string; schedule: string; timezone?: string; requestMethod?: string }> };
+  check("schedules: legacy `crons` registration is gone (no duplicate legacy/new invocations)", cfg.crons === undefined);
+  const crons = Object.values(cfg.schedules);
+  check("schedules: every schedule is a GET path target in UTC", crons.length === 5 && crons.every((c) => c.requestMethod === "GET" && c.timezone === "UTC" && c.path.startsWith("/api/cron/")));
   const lc = crons.filter((c) => c.path.startsWith(LIFECYCLE_CRON_PATH));
-  check("cron: exactly two lifecycle crons, distinct paths, schedules 0 3 * * * (WDW) and 0 6 * * * (DLR)", lc.length === 2 && new Set(lc.map((c) => c.path)).size === 2 && lc.some((c) => c.schedule === "0 3 * * *") && lc.some((c) => c.schedule === "0 6 * * *"));
+  check("cron: exactly two lifecycle schedules, distinct paths, schedules 0 3 * * * (WDW) and 0 6 * * * (DLR)", lc.length === 2 && new Set(lc.map((c) => c.path)).size === 2 && lc.some((c) => c.schedule === "0 3 * * *") && lc.some((c) => c.schedule === "0 6 * * *"));
   check("cron: lifecycle paths target the real route (with a window query only); park-hours cron untouched", lc.every((c) => /^\/api\/cron\/entertainment-lifecycle(\?window=(wdw|dlr))?$/.test(c.path)) && crons.some((c) => c.path === "/api/cron/park-hours" && c.schedule === "0 2 * * *"));
   const dstDates = ["2026-01-15", "2026-03-07", "2026-03-08", "2026-03-09", "2026-07-15", "2026-10-31", "2026-11-01", "2026-11-02", "2026-12-15"];
   const hourOk = (resort: "WDW" | "DLR", hour: string, date: string) => Array.from({ length: 60 }, (_, m) => isDayEndWindow(resort, new Date(`${date}T${hour}:${String(m).padStart(2, "0")}:00Z`))).every(Boolean);
+  check("cron: a schedule jitter of up to 15 min after 03:00Z / 06:00Z stays final on every DST-relevant date", dstDates.every((dt) => Array.from({ length: 16 }, (_, m) => isDayEndWindow("WDW", new Date(`${dt}T03:${String(m).padStart(2, "0")}:00Z`)) && isDayEndWindow("DLR", new Date(`${dt}T06:${String(m).padStart(2, "0")}:00Z`))).every(Boolean)));
   check("cron: any minute within the 03:00Z hour is final for WDW and within 06:00Z for DLR on every DST-relevant date", dstDates.every((dt) => hourOk("WDW", "03", dt) && hourOk("DLR", "06", dt)));
   check("cron: the NEXT UTC hour is only provisional in summer (delayed run fails safe) — WDW 04:00Z EDT, DLR 07:00Z PDT", !isDayEndWindow("WDW", new Date("2026-07-15T04:00:00Z")) && !isDayEndWindow("DLR", new Date("2026-07-15T07:00:00Z")) && !isDayEndWindow("WDW", new Date("2026-03-09T04:00:00Z")));
   check("cron: the old 03:30/06:30 schedule's jitter would have crossed midnight in summer (regression guard for the hour choice)", !isDayEndWindow("WDW", new Date("2026-07-15T04:30:00Z")) && !isDayEndWindow("DLR", new Date("2026-07-15T07:30:00Z")));

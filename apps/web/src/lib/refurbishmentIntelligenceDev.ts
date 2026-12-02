@@ -237,10 +237,13 @@ export const DEV_REFURBISHMENT_CASES: Array<{ label: string; check: () => boolea
       return true;
     } },
   { label: "schedule: 22:00 UTC would miss DLR in winter (documents why 23:00 was chosen)", check: () => !isCatalogFinalWindow("DLR", new Date("2027-01-15T22:30:00Z")) },
-  { label: "vercel.json: catalog cron registered once at the shared schedule; existing crons preserved; snapshot dispatch runs after it", check: async () => {
+  { label: "vercel.json: catalog schedule registered once at the shared cron expression; existing schedules preserved; snapshot dispatch runs after it; no legacy crons", check: async () => {
       const raw = await readFileUtf8(["vercel.json", "apps/web/vercel.json"]);
       if (!raw) return false;
-      const crons = (JSON.parse(raw) as { crons: Array<{ path: string; schedule: string }> }).crons;
+      const parsed = JSON.parse(raw) as { crons?: unknown; schedules: Record<string, { path: string; schedule: string; timezone?: string; requestMethod?: string }> };
+      if (parsed.crons !== undefined || !parsed.schedules) return false;
+      const crons = Object.values(parsed.schedules);
+      if (!crons.every((c) => c.requestMethod === "GET" && c.timezone === "UTC")) return false;
       const mine = crons.filter((c) => c.path === CATALOG_CRON_PATH);
       const need = ["/api/cron/park-hours", "/api/cron/entertainment-lifecycle?window=wdw", "/api/cron/entertainment-lifecycle?window=dlr", "/api/cron/lifecycle-snapshot-dispatch"];
       const dispatch = crons.find((c) => c.path === "/api/cron/lifecycle-snapshot-dispatch");

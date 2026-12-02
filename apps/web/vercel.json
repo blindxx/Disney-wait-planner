@@ -1,24 +1,34 @@
 {
-  "crons": [
-    {
+  "schedules": {
+    "park-hours": {
+      "schedule": "0 2 * * *",
+      "timezone": "UTC",
       "path": "/api/cron/park-hours",
-      "schedule": "0 2 * * *"
+      "requestMethod": "GET"
     },
-    {
+    "entertainment-lifecycle-wdw": {
+      "schedule": "0 3 * * *",
+      "timezone": "UTC",
       "path": "/api/cron/entertainment-lifecycle?window=wdw",
-      "schedule": "0 3 * * *"
+      "requestMethod": "GET"
     },
-    {
+    "entertainment-lifecycle-dlr": {
+      "schedule": "0 6 * * *",
+      "timezone": "UTC",
       "path": "/api/cron/entertainment-lifecycle?window=dlr",
-      "schedule": "0 6 * * *"
+      "requestMethod": "GET"
     },
-    {
+    "catalog-lifecycle": {
+      "schedule": "0 23 * * *",
+      "timezone": "UTC",
       "path": "/api/cron/catalog-lifecycle",
-      "schedule": "0 23 * * *"
+      "requestMethod": "GET"
     },
-    {
+    "lifecycle-snapshot-dispatch": {
+      "schedule": "0 9 * * *",
+      "timezone": "UTC",
       "path": "/api/cron/lifecycle-snapshot-dispatch",
-      "schedule": "0 9 * * *"
+      "requestMethod": "GET"
     }
-  ]
+  }
 }

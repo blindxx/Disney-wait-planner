@@ -1,7 +1,7 @@
 /**
  * parkHoursRefresh.ts — Phase 12.10.2B daily refresh of ThemeParks.wiki regular
  * park hours for all six parks, persisted through the existing 12.10.2A store.
- * Server-only. Driven by Vercel Cron via /api/cron/park-hours (02:00 UTC).
+ * Server-only. Driven by a Vercel Schedule via /api/cron/park-hours (02:00 UTC).
  *
  * Nothing new is trusted or stored here: provider data comes ONLY from the
  * shared ThemeParks client via `getParkHours()` (same normalization, 15 min
@@ -209,7 +209,7 @@ export async function runParkHoursRefresh(o: RefreshOptions = {}): Promise<ParkH
   }
 }
 
-/** Vercel Cron sends `Authorization: Bearer $CRON_SECRET`. Missing secret ⇒ fail closed. */
+/** Vercel Schedules (path target; same as legacy Cron) send `Authorization: Bearer $CRON_SECRET`. Missing secret ⇒ fail closed. */
 export function authorizeCronRequest(authorization: string | null, secret: string | undefined): "ok" | "unconfigured" | "unauthorized" {
   if (!secret) return "unconfigured";
   if (!authorization) return "unauthorized";

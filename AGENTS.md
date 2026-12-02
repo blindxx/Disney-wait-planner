@@ -532,9 +532,10 @@ observation is ever inferred). Modules: `entertainmentLifecycleDetector.ts`
   row replaces a provisional one; `active` is always final and never replaced.
   Cron therefore runs twice daily (each run covers all six parks; a park's rows
   are final only in ITS window): 03:00 UTC (WDW) and 06:00 UTC
-  (Disneyland Resort) — Vercel Hobby may fire anywhere within the scheduled hour,
-  and each full hour stays inside [22:00, 24:00) local across DST (WDW 22:xx EST /
-  23:xx EDT; DLR 22:xx PST / 23:xx PDT); a run delayed past its hour is provisional. Completed-day reconciliation = each date
+  (Disneyland Resort), as Vercel Schedules (`entertainment-lifecycle-wdw` / `-dlr`, Phase 14.9) — a schedule starts
+  within its jitter window (≤ 15 min; Hobby always 15) AFTER the scheduled minute, and each full hour stays inside
+  [22:00, 24:00) local across DST (WDW 22:xx EST / 23:xx EDT; DLR 22:xx PST / 23:xx PDT); a run delayed past its hour
+  (or delivered late) is provisional. Completed-day reconciliation = each date
   is finalized by its own in-window run; provisional rows are never promoted later.
 - **Delivery**: `/api/entertainment/{showtimes,all}` attach `lifecycleAutoHidden`
   and `lifecycleRegistryRestored` (bounded, cached, fetched in parallel, fail-open:
@@ -640,7 +641,7 @@ reason / `unsupported`; exact-name or slug-verified only; drift = missing entity
 - Dining is identity-drift only (provider restaurant status is sparse; missing hours/reservations prove nothing).
 - `/api/cron/catalog-lifecycle` is scheduled daily at `0 23 * * *` UTC (Phase 14.8B, `CATALOG_CRON_SCHEDULE`): 18:00 EST /
   19:00 EDT (WDW) and 15:00 PST / 16:00 PDT (DLR), inside the final window [15:00, 24:00) at both resorts all year, also for
-  any delivery within that Hobby hour. Early-closing parks (e.g. AK) may read "park not open" → unknown, never closure.
+  any delivery within the schedule's jitter window (≤ 15 min). Early-closing parks (e.g. AK) may read "park not open" → unknown, never closure.
 - Deploy: run `db:migrate` against Production AND Preview before invoking the monitor.
 
 ### Refurbishment intelligence & status (Phase 14.8B)
@@ -687,8 +688,33 @@ Integration cleanup only: no new cron, table, tracker, retirement path or Entert
   closure) and `identity_drift` (entity missing / type / parent change → re-verify the mapping, not a closure). Verified
   items follow the tracker rules (open/advance an item only with sourced evidence; routine or unconfirmed signals create no
   record); catalog and `plannedClosures.ts` edits land by reviewed PR. Silence/hidden/legacy events are handled as in 14.5E.
-- Operational evidence is limited to what the repo and GitHub expose (snapshot, Actions runs); Vercel cron logs and database
+- Operational evidence is limited to what the repo and GitHub expose (snapshot, Actions runs); Vercel Schedules history/logs and database
   contents need Vercel/DB access (README "Production verification").
+
+## Vercel Schedules (Phase 14.9)
+
+All five scheduled jobs are Vercel **Schedules** (beta; verified against vercel.com/docs/schedules 2026-12-02) declared under
+`schedules` in `apps/web/vercel.json`. There is NO `crons` property any more — never re-add it or keep both (every job would run
+twice); DEV checks (`runDevEntertainmentLifecycleDetectorCases()`, `runDevRefurbishmentIntelligenceCases()`) read the file and fail
+on a legacy `crons` block, a non-GET method, a non-UTC timezone, or a changed expression/path/count. Schedule NAMES are permanent
+(rename = delete + recreate with no history): `park-hours` `0 2`, `entertainment-lifecycle-wdw` `0 3` (`?window=wdw`),
+`entertainment-lifecycle-dlr` `0 6` (`?window=dlr`), `catalog-lifecycle` `0 23`, `lifecycle-snapshot-dispatch` `0 9` (all `* * *`, UTC).
+- Each is a `path` target with `requestMethod: "GET"` (the default is POST — never omit it) and explicit `timezone: "UTC"`; route
+  handlers, fail-closed `CRON_SECRET` auth and `maxDuration` are untouched. Do not add `timezone` (it would move the run relative
+  to the resort windows, which are UTC-anchored and DST-checked), and do not set `jitter` unless the plan is known: Hobby accepts only 15.
+- **Timing model:** a run starts within the jitter window AFTER the scheduled minute (≤ 15 min), never before, so every
+  [22:00, 24:00) / [15:00, 24:00) resort-local window proof still holds (DEV check covers +15 min on DST dates). A missed occurrence may be
+  delivered late (expiry = jitter + shortest interval, ~1 day for these jobs); lifecycle finality is evaluated from the actual run time, so late
+  runs are provisional, never wrongly final. Failed runs are not retried; handlers stay idempotent (duplicate delivery is possible).
+- **Environments:** not production-only by configuration. Preview branches and custom environments register the same schedules in the
+  INACTIVE state; they never run unless enabled. Never enable one against the Production database or `GITHUB_PROBE_DISPATCH_TOKEN`.
+  Production deployments are the only ones whose schedules start active.
+- **Secret:** `CRON_SECRET` is stored per deployment when it becomes current: rotate by editing the variable AND redeploying; rollback restores
+  the rolled-back deployment's schedules and secret. It must contain no trailing newline (`INVALID_CRON_SECRET` build failure).
+- Query strings in a static `path` pass the `vercel.json` schema (`^/`, ≤ 512) and mirror legacy `crons[].path`, but the docs do not describe them for
+  schedules; the handler ignores `window`, so the only dependency is path distinctness. Verify once after cutover (README / PR notes).
+- The snapshot workflow stays `workflow_dispatch`-only (no GitHub `schedule` trigger); the data branch `lifecycle-audit-snapshot` keeps its own
+  `apps/web/vercel.json` (`git.deploymentEnabled` exclusion only, no schedules) — never add schedules to it.
 
 ## Data Audit maintenance tracker (Phase 14.5E-A)
 
@@ -765,10 +791,9 @@ It is a findings export only: not a tracker, registry or catalog, and it never e
   legacy `DWP_CATALOG_API_KEY` (same `x-dwp-catalog-api-key` header; `lifecycleAuditAuth.ts`: blank/unset keys are
   never credentials, both unset → 500, timing-safe); other catalog routes and Ask Tom stay on `DWP_CATALOG_API_KEY`
   only. DEV checks: `runDevLifecycleAuditAuthCases()` (`lifecycleAuditAuthDev.ts`);
-  triggers are `workflow_dispatch` only (no PR or GitHub `schedule` triggers). Vercel Cron is the authoritative
-  scheduler: `/api/cron/lifecycle-snapshot-dispatch` (`0 9 * * *` UTC, after the park-hours and lifecycle crons;
-  `CRON_SECRET`, dispatch via server-only `GITHUB_PROBE_DISPATCH_TOKEN`) dispatches the workflow on `main`; a move to
-  Vercel Schedules is planned after Phase 14.8; `contents: write` is the only permission;
+  triggers are `workflow_dispatch` only (no PR or GitHub `schedule` triggers). Vercel Schedules (Phase 14.9) are the authoritative
+  scheduler: `/api/cron/lifecycle-snapshot-dispatch` (`0 9 * * *` UTC, after the park-hours and lifecycle schedules;
+  `CRON_SECRET`, dispatch via server-only `GITHUB_PROBE_DISPATCH_TOKEN`) dispatches the workflow on `main`; `contents: write` is the only permission;
   the job has no database or production write access. The script prints no response bodies and aborts
   if the key appears in its output.
 - **Sanitization**: shape-based (`sanitizeEvidence`): scalars/bounded arrays only, sensitive-looking keys

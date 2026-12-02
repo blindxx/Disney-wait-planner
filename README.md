@@ -154,12 +154,12 @@ app code) whenever `db-schema.sql` changes.
 
 **Daily park-hours refresh** (server-only)
 
-- `CRON_SECRET` — required by `/api/cron/park-hours` (Vercel Cron, 02:00 UTC daily via `apps/web/vercel.json`); the route fails closed (500) when unset. Vercel sends it as `Authorization: Bearer`.
+- `CRON_SECRET` — required by `/api/cron/park-hours` (Vercel Schedule `park-hours`, 02:00 UTC daily via `apps/web/vercel.json`); the route fails closed (500) when unset. Vercel sends it as `Authorization: Bearer`.
 - `CRON_SECRET` also gates `/api/cron/entertainment-lifecycle` (Phase 14.5C, twice daily at 03:00 and 06:00 UTC so each resort's end-of-day window is observed): the scheduled entertainment lifecycle monitor, which needs `DATABASE_URL` and the lifecycle tables from `pnpm --filter web run db:migrate` (migrate Production **and** Preview before deploying). `CRON_SECRET` also gates `/api/cron/catalog-lifecycle` (Phases 14.8A/B, daily `0 23 * * *` UTC, provisional Attractions/Dining findings; needs `db:migrate` on Production **and** Preview first; it never hides or retires anything and never edits `plannedClosures.ts`). Read-only audit feed: `GET /api/catalog/lifecycle-audit` with `x-dwp-catalog-api-key` (dedicated `DWP_LIFECYCLE_AUDIT_API_KEY`; legacy `DWP_CATALOG_API_KEY` still accepted on this endpoint only).
 
 **Lifecycle audit snapshot bridge** (Phase 14.5E-B1; GitHub Actions, read-only)
 
-`.github/workflows/lifecycle-audit-snapshot.yml` (dispatched daily by Vercel Cron — see "Lifecycle snapshot dispatch" below — plus manual run) reads the protected
+`.github/workflows/lifecycle-audit-snapshot.yml` (dispatched daily by a Vercel Schedule — see "Lifecycle snapshot dispatch" below — plus manual run) reads the protected
 `GET /api/catalog/lifecycle-audit` and publishes a sanitized, additive snapshot to the dedicated
 `lifecycle-audit-snapshot` branch at `lifecycle-audit/snapshot.json` (never `main`; the repo is public, so only
 sanitized findings are exported). One-time setup (no values are committed):
@@ -179,17 +179,53 @@ The ChatGPT audit must check `completeness.complete`, `generatedAt` age (`staleA
 latest run before trusting the snapshot. The job holds no production write access; nothing here changes catalogs,
 the tracker or `audit_status`.
 
-**Lifecycle snapshot dispatch (Phase 14.5E; Vercel Cron is authoritative)**
+**Lifecycle snapshot dispatch (Phase 14.5E; Vercel Schedules are authoritative since Phase 14.9)**
 
-Vercel Cron (`apps/web/vercel.json`, `0 9 * * *` = 09:00 UTC daily; Hobby may fire anywhere within the hour) →
+Vercel Schedule `lifecycle-snapshot-dispatch` (`apps/web/vercel.json`, `0 9 * * *` UTC = 09:00 UTC daily, GET; starts within the jitter window — ≤ 15 min after the scheduled minute) →
 `/api/cron/lifecycle-snapshot-dispatch` → GitHub `workflow_dispatch` of `.github/workflows/lifecycle-audit-snapshot.yml` on `main`.
 The route only dispatches; processing, validation, completeness, concurrency and the writeback to `lifecycle-audit-snapshot` stay in the workflow.
-Timing: 09:00 UTC runs after the 02:00 park-hours and the 03:00 (WDW) / 06:00 (Disneyland Resort) lifecycle monitor crons, so the snapshot sees the completed daily evaluations. Auth: `CRON_SECRET` (fails closed: unset → 500, bad header → 401, before any outbound call). Reuses server-only `GITHUB_PROBE_DISPATCH_TOKEN`; no new credentials.
+Timing: 09:00 UTC runs after the 02:00 park-hours and the 03:00 (WDW) / 06:00 (Disneyland Resort) lifecycle monitor schedules, so the snapshot sees the completed daily evaluations. Auth: `CRON_SECRET` (fails closed: unset → 500, bad header → 401, before any outbound call). Reuses server-only `GITHUB_PROBE_DISPATCH_TOKEN`; no new credentials.
 
-- **200 `dispatch: "accepted"` = GitHub answered 204 only**, not workflow success (502 `failed` otherwise). Confirm in Actions → "Lifecycle audit snapshot" (event `workflow_dispatch`, started within the hour after the cron) and the updated `lifecycle-audit/snapshot.json` (`generatedAt`) on `lifecycle-audit-snapshot`.
-- **Production verification:** after deploy, check Vercel → Cron Jobs for the entry, its log for the 200 body, then the Actions run. Manual: `curl -H "Authorization: Bearer $CRON_SECRET" https://dwpapp.com/api/cron/lifecycle-snapshot-dispatch` (401 without the header).
-- **Scheduling:** Vercel Cron is the only scheduler; the workflow has no GitHub `schedule` trigger. `GITHUB_PROBE_DISPATCH_TOKEN` (fine-grained PAT, this repo only, **Actions: Read and write**; name kept for continuity) must stay set in Production. A migration to Vercel Schedules is planned after Phase 14.8.
+- **200 `dispatch: "accepted"` = GitHub answered 204 only**, not workflow success (502 `failed` otherwise). Confirm in Actions → "Lifecycle audit snapshot" (event `workflow_dispatch`, started within ~15 minutes after 09:00 UTC) and the updated `lifecycle-audit/snapshot.json` (`generatedAt`) on `lifecycle-audit-snapshot`.
+- **Production verification:** after deploy, check Vercel → project → Schedules for the entry, its execution history / function log for the 200 body, then the Actions run. Manual: `curl -H "Authorization: Bearer $CRON_SECRET" https://dwpapp.com/api/cron/lifecycle-snapshot-dispatch` (401 without the header).
+- **Scheduling:** Vercel Schedules are the only scheduler; the workflow has no GitHub `schedule` trigger. `GITHUB_PROBE_DISPATCH_TOKEN` (fine-grained PAT, this repo only, **Actions: Read and write**; name kept for continuity) must stay set in Production.
 - **Manual run:** Actions → "Lifecycle audit snapshot" → Run workflow.
+
+**Vercel Schedules (Phase 14.9; replaces the legacy `crons` registration)**
+
+All five scheduled jobs are Vercel **Schedules** (beta) declared under `schedules` in `apps/web/vercel.json`; the legacy `crons`
+property is gone (keeping both would run every job twice). Each is a `path` target with `requestMethod: "GET"`, `timezone: "UTC"`
+and no `jitter` (Hobby always uses 15 min; Pro/Enterprise default 1 min), so route code, query strings, `CRON_SECRET`
+auth (`Authorization: Bearer`) and `maxDuration` are unchanged:
+
+| Schedule name | Cron (UTC) | Path |
+| --- | --- | --- |
+| `park-hours` | `0 2 * * *` | `/api/cron/park-hours` |
+| `entertainment-lifecycle-wdw` | `0 3 * * *` | `/api/cron/entertainment-lifecycle?window=wdw` |
+| `entertainment-lifecycle-dlr` | `0 6 * * *` | `/api/cron/entertainment-lifecycle?window=dlr` |
+| `catalog-lifecycle` | `0 23 * * *` | `/api/cron/catalog-lifecycle` |
+| `lifecycle-snapshot-dispatch` | `0 9 * * *` | `/api/cron/lifecycle-snapshot-dispatch` |
+
+Schedule names are permanent identity (renaming deletes the schedule and its history). Differences from Cron Jobs: (1) runs
+start up to the jitter window (≤ 15 min) AFTER the scheduled minute, which keeps each run inside its resort-local
+final window across DST (WDW 03:00–03:15Z = 22:00 EST / 23:00 EDT; DLR 06:00–06:15Z; catalog 23:00–23:15Z); (2) a missed
+occurrence can be delivered late (expiry = jitter + the shortest interval, i.e. up to ~a day for these daily jobs) — a late
+negative observation is simply provisional/`unknown`, never wrongly final, and all handlers are idempotent; (3) failed runs are not retried
+(unchanged); (4) `CRON_SECRET` is captured from the deployment when it becomes current, so rotate it by updating the variable and
+**redeploying** (a value with a trailing newline/invalid header characters fails the build with `INVALID_CRON_SECRET`);
+(5) **environments:** static schedules are NOT production-only by configuration — Preview branches and custom environments
+register them too but they start **inactive** and never run unless someone enables them (dashboard/CLI). Do not enable Preview
+schedules against the Production database or `GITHUB_PROBE_DISPATCH_TOKEN`; (6) the `?window=` query only keeps the two
+lifecycle paths distinct (the handler ignores it). Manage/verify in Vercel → project → **Schedules** (run now, enable/disable, execution history)
+or `vercel schedules list|invoke|disable <name>`.
+
+Cutover (no dashboard change needed beforehand): confirm Production has `CRON_SECRET` (and `GITHUB_PROBE_DISPATCH_TOKEN`) set, merge, and let the
+production deployment become current — Vercel then creates the five schedules and stops the removed Cron Jobs together (the
+Cron Jobs tab then lists none). Then, per schedule, **Run Schedule** once from Schedules (or `vercel schedules invoke <name>`) and
+check the execution history/function log for the expected status (200/207 report bodies; `lifecycle-snapshot-dispatch` → `dispatch: "accepted"`), and
+confirm for `entertainment-lifecycle-*` that both run and are not rejected as a duplicate path. Do not re-enable "Cron Jobs" in the dashboard.
+Rollback: Instant Rollback (or promote the previous deployment) restores that deployment's static schedules — i.e. the old `crons` — and its
+`CRON_SECRET`; Schedules created by this deployment are deleted when it is no longer current. Alternatively revert the commit and redeploy.
 
 **Ask Tom** (server-only — never expose these as `NEXT_PUBLIC_*`)
 
