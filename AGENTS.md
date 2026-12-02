@@ -662,6 +662,32 @@ reason / `unsupported`; exact-name or slug-verified only; drift = missing entity
   `{available, limit, returned, total, truncated}`; the snapshot bridge REQUIRES them (unavailable/missing → exit 1, truncated →
   `complete: false`, exit 2) and retains `catalogFindings` additively (schemaVersion unchanged).
 
+### Provider mapping + audit handoff (Phase 14.8C)
+
+Integration cleanup only: no new cron, table, tracker, retirement path or Entertainment rule change.
+- **Mapping re-verified 2026-12-02** against `GET /v1/entity/{park}/children`. In-park Dining entries whose provider
+  name differs from the catalog name ONLY by a diacritic, a leading "The", or a trailing generic descriptor
+  ("Restaurant", "Ristorante", "Restaurante", a subtitle, "at the Disneyland Resort") and that are the single non-lounge
+  RESTAURANT in their park are mapped (14: Cosmic Ray's, Garden Grill, Via Napoli, Tutto Italia, Biergarten, San Angel
+  Inn, Nine Dragons, Regal Eagle Smokehouse, 50's Prime Time Cafe, Hollywood Brown Derby, Tiffins, Tusker House,
+  Carnation Cafe, Oga's Cantina (Disneyland)). Still `unmapped` with a specific reason: Living with the Land (the only
+  provider record is the Glimmering Greenhouses tour), Space 220 (restaurant + lounge, placeholder slug), Tropical
+  Hideaway (only "…Express"), and Rancho del Zocalo, Sunshine Seasons, Katsura Grill (no provider record). Never map by
+  fuzzy match; Experiences stay `unsupported` (manual audit).
+- **Monthly Data Audit consumption.** Read `lifecycle-audit/snapshot.json` on the `lifecycle-audit-snapshot` branch.
+  First gate: `completeness.complete === true`, `generatedAt` within `staleAfterHours` (48), `eventsTruncated` /
+  `findingsTruncated` false; otherwise report the gap and do not conclude "no findings". `findingsTotal: 0` means the
+  catalog read succeeded with no findings (an unavailable catalog read fails the bridge, it is never "none").
+  `catalogFindings` are PROVISIONAL, single-provider (ThemeParks.wiki) signals grouped by `group`: `refurbishment_new`
+  (candidate for `plannedClosures.ts` ONLY if it meets the multi-month trip-planning guidance; confirm dates and scope
+  against official Disney sources — never take a reopening date from provider data), `refurbishment_extension` (check the
+  maintained TEMPORARY end date against an official announcement), `early_reopening` (confirm officially before shortening a
+  closure) and identity drift (entity missing / type / parent change → re-verify the mapping, not a closure). Verified
+  items follow the tracker rules (open/advance an item only with sourced evidence; routine or unconfirmed signals create no
+  record); catalog and `plannedClosures.ts` edits land by reviewed PR. Silence/hidden/legacy events are handled as in 14.5E.
+- Operational evidence is limited to what the repo and GitHub expose (snapshot, Actions runs); Vercel cron logs and database
+  contents need Vercel/DB access (README "Production verification").
+
 ## Data Audit maintenance tracker (Phase 14.5E-A)
 
 `apps/web/src/data/dataAuditTracker.json` is the ONE Git-tracked, validated ledger
