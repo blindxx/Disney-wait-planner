@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
   "note": "Read-only sanitized export of /api/catalog/lifecycle-audit for the monthly Data Audit. Findings only: never a catalog, tracker or visibility decision. Reconcile via a reviewed PR against dataAuditTracker.json / entertainmentLifecycleRegistry.json.",
-  "generatedAt": "2026-12-05T09:11:09.915Z",
-  "fetchedAt": "2026-12-05T09:11:10.014Z",
+  "generatedAt": "2026-12-06T09:11:09.813Z",
+  "fetchedAt": "2026-12-06T09:11:09.842Z",
   "staleAfterHours": 48,
   "completeness": {
     "eventLimit": 1000,
-    "eventsReturned": 2,
-    "unreviewedTotal": 2,
+    "eventsReturned": 3,
+    "unreviewedTotal": 3,
     "eventsTruncated": false,
     "findingLimit": 1000,
     "findingsReturned": 0,
     "findingsTotal": 0,
     "findingsTruncated": false,
     "complete": true,
-    "retainedEvents": 2,
-    "eventsInLatestFetch": 2,
+    "retainedEvents": 3,
+    "eventsInLatestFetch": 3,
     "retainedCatalogFindings": 0,
     "catalogFindingsInLatestFetch": 0
   },
@@ -26,13 +26,41 @@
       "parkId": "disneyland",
       "showName": "Mickey's Mix Magic",
       "auditFlag": "provider_silence",
-      "silentDays": 19,
+      "silentDays": 20,
       "inactiveDays": 0,
       "status": "visible",
       "silenceFlaggedAt": "2026-11-26T06:26:43.838Z"
     }
   ],
   "events": [
+    {
+      "eventId": "ak:silence_flag:2026-12-05:zootopia-better-zoogether",
+      "parkId": "ak",
+      "showName": "Zootopia: Better Zoogether!",
+      "eventType": "silence_flag",
+      "localDate": "2026-12-05",
+      "occurredAt": "2026-12-06T03:14:55.499Z",
+      "evidenceSummary": {
+        "threshold": 10,
+        "windowEnd": "2026-12-05",
+        "silentDays": 10,
+        "dormantDays": 10,
+        "windowStart": "2026-11-06",
+        "inactiveDays": 0,
+        "identityBasis": "performance",
+        "cycleResetDate": "2026-11-25",
+        "identityEstablished": true
+      },
+      "coverageLimitations": [
+        "provider evidence only: ThemeParks.wiki/Queue-Times observations are never independent confirmation",
+        "missing history, empty schedules, unknown/partial data and elapsed time are never counted as inactivity",
+        "an automatic hide is provisional until the scheduled research audit verifies it",
+        "provider silence alone cannot hide a show; a secondary history evaluation was requested"
+      ],
+      "firstSeenAt": "2026-12-06T09:11:09.842Z",
+      "lastSeenAt": "2026-12-06T09:11:09.842Z",
+      "inLatestFetch": true
+    },
     {
       "eventId": "ak:silence_flag:2026-11-26:zootopia-better-zoogether",
       "parkId": "ak",
@@ -58,7 +86,7 @@
         "provider silence alone cannot hide a show; a secondary history evaluation was requested"
       ],
       "firstSeenAt": "2026-11-27T09:01:49.252Z",
-      "lastSeenAt": "2026-12-05T09:11:10.014Z",
+      "lastSeenAt": "2026-12-06T09:11:09.842Z",
       "inLatestFetch": true
     },
     {
@@ -86,7 +114,7 @@
         "provider silence alone cannot hide a show; a secondary history evaluation was requested"
       ],
       "firstSeenAt": "2026-11-26T09:01:51.873Z",
-      "lastSeenAt": "2026-12-05T09:11:10.014Z",
+      "lastSeenAt": "2026-12-06T09:11:09.842Z",
       "inLatestFetch": true
     }
   ],
