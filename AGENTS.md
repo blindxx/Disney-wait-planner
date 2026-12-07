@@ -310,6 +310,20 @@ unverified id is never registered or guessed.
 DEV checks: `runDevAttractionVariantCases()`, `runDevVariantNormalizationCases()`,
 `runDevVariantPlannerCases()`.
 
+Seasonal overlay eligibility (policy):
+- An overlay requires a distinct, officially recognized ALTERNATE ATTRACTION NAME for the one physical ride.
+- Seasonal music, soundtracks, decorations, lighting or theming alone do not qualify.
+- Provider (Queue-Times/ThemeParks) naming supports verification but is not mandatory for an officially
+  confirmed qualifying overlay.
+- A promotional name for a music-only change does not automatically qualify.
+- Explicit exclusions: Muppets Obligatory Holiday Overlay, Cosmic Rewind holiday soundtrack, and Alien
+  Swirling Saucers holiday music. No overlay record or alias exists or may be added for them.
+- Future Data Audits must respect these exclusions unless substantive new evidence changes eligibility.
+- An older open-ended overlay record stops applying from Jan 1 of the season year of a later record with the
+  same canonical id and name (`isSupersededOpenRun`), so confirmed boundaries of the newer run (e.g. Hyperspace
+  Mountain 2027-04-01–2027-05-23) are never overridden by a stale provider name.
+
+
 ## Event-exclusive character meets (Phase 14.4C)
 
 `apps/web/src/lib/eventExclusiveMeets.ts` lists verified, individually

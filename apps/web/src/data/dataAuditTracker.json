@@ -906,6 +906,52 @@
           ]
         }
       ]
+    },
+    {
+      "trackerId": "DA-0015",
+      "type": "attraction",
+      "resort": "DLR",
+      "parkId": "disneyland",
+      "name": "Space Mountain",
+      "topic": "seasonal",
+      "audit": {
+        "status": "pending_implementation",
+        "episode": 1,
+        "lastReviewed": "2026-12-07",
+        "action": "Verify the 2027 Hyperspace Mountain overlay record and resolver boundary on main, then resolve."
+      },
+      "history": [
+        {
+          "date": "2026-12-07",
+          "kind": "opened",
+          "status": "open",
+          "episode": 1,
+          "topic": "seasonal",
+          "summary": "Limited-run Hyperspace Mountain overlay of Space Mountain (canonical dl-space-mountain) officially returns Apr 1 – May 23, 2027; only the 2026 open-ended overlay record existed, which could let a stale provider name show the overlay outside the confirmed 2027 dates.",
+          "evidence": [
+            {
+              "date": "2026-12-01",
+              "note": "Disney Parks Blog (Disneyland Resort 2027 calendar, published 2026-12-01): \"Hyperspace Mountain returns for a limited time, April 1 through May 23, 2027.\"",
+              "url": "https://disneyparksblog.com/dlr/disneyland-2027-calendar-events-and-offers/"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "status_changed",
+          "status": "pending_implementation",
+          "episode": 1,
+          "summary": "Implemented on branch claude/seasonal-data-dec-2026 (not merged; no PR yet): 2027 overlay record with confirmed start and end; an older open-ended record for the same attraction and name no longer applies from Jan 1 of a later season year, so the confirmed 2027 boundaries govern. 2026 record and its unknown end preserved; canonical identity unchanged.",
+          "decision": "Hold as pending_implementation; resolve after the change merges and the record and resolver are verified on main.",
+          "evidence": [
+            {
+              "date": "2026-12-07",
+              "note": "2027 Hyperspace Mountain overlay record and supersede rule.",
+              "ref": "apps/web/src/lib/seasonalAttractionOverlays.ts"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
