@@ -767,7 +767,19 @@ must have exactly one such item (`registry_untracked`).
   finding may be marked `resolved` during final PR preparation (the resolution
   entry cites the PR in `relatedPrs`); the resolution reaches `main` when the
   PR merges. There is no routine requirement for a separate tracker-only
-  closeout PR. Permanent IDs and append-only history always apply.
+  closeout PR or post-merge verification (only when genuinely necessary).
+  Permanent IDs and append-only history always apply.
+- **Closeout workflow (Data Audit findings only).** It applies ONLY to Data Audit
+  maintenance findings that require tracker resolution — never to ordinary features,
+  bug fixes, refactoring or routine implementation. If the PR already exists and
+  verification is complete, resolve applicable findings directly. If implementation is
+  verified but the PR does not exist yet, leave them `pending_implementation`; the final
+  report lists the findings awaiting resolution and asks Scott to confirm once the PR is
+  open and review is complete. A simple confirmation ("good", "go ahead", "ready")
+  authorizes closeout: discover the PR number if not given, resolve the applicable
+  findings with dated evidence and the PR reference, run the tracker DEV and append-only
+  checks, then commit and push to the same branch. Findings needing further
+  investigation stay `open` or `monitoring`.
 - **One item per canonical catalog item** (type + resort/park + name) with an
   opaque, permanent `trackerId` (`DA-0001`; next free id = `nextTrackerId()`).
   Reuse it for every later finding, resolution, rename (`renamed` entry +
