@@ -89,9 +89,9 @@
         "status": "deferred",
         "episode": 1,
         "action": "Follow the lifecycle registry record's nextReviewAction; resolve here only when the registry record is resolved (nextReviewAction none).",
-        "lastReviewed": "2026-11-16",
+        "lastReviewed": "2026-12-07",
         "nextReview": {
-          "date": "2027-05-15"
+          "date": "2027-05-26"
         }
       },
       "history": [
@@ -111,6 +111,31 @@
           ],
           "relatedPrs": [
             "blindxx/Disney-wait-planner#207"
+          ]
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "reviewed",
+          "status": "deferred",
+          "episode": 1,
+          "summary": "Official 2027 calendar (Dec 1, 2026) dates the limited-run return to 2027-05-25. Verified ThemeParks.wiki SHOW 8c7b2829-3061-421b-98d1-a5bef01e78b0 (parented to Disneyland Park) is now mapped so the lifecycle monitor can see the return. Implementation finding done on branch; the ongoing monitoring item remains until the return is established.",
+          "decision": "Keep hidden (registry visibility unchanged: restorable by a verified performance). Next review the day after the return; resolve when a performance is verified.",
+          "evidence": [
+            {
+              "date": "2026-12-01",
+              "note": "\"Just in time for summer – beginning May 25 for a limited time\" (Magic Happens parade, Disneyland park); no end date published.",
+              "url": "https://disneyparksblog.com/dlr/disneyland-2027-calendar-events-and-offers/"
+            },
+            {
+              "date": "2026-12-07",
+              "note": "Provider SHOW mapping (entity lookup: SHOW, Disneyland Park parent).",
+              "ref": "apps/web/src/lib/themeParksEntertainmentMapping.ts"
+            },
+            {
+              "date": "2026-12-07",
+              "note": "Registry record updated: futureReturns 2027-05-25, lastReviewed, nextReviewAction.",
+              "ref": "apps/web/src/data/entertainmentLifecycleRegistry.json#disneyland:magic happens parade"
+            }
           ]
         }
       ]
@@ -165,9 +190,9 @@
         "status": "monitoring",
         "episode": 1,
         "action": "Follow the lifecycle registry record's nextReviewAction; resolve here only when the registry record is resolved (nextReviewAction none).",
-        "lastReviewed": "2026-11-16",
+        "lastReviewed": "2026-12-07",
         "nextReview": {
-          "condition": "21 consecutive inactive days (about 2026-12-03) via the future detector test, or an official end/return notice (registry: monitor)"
+          "condition": "Official end or return notice, or a verified performance (the standard lifecycle monitor restores it automatically); no forced restoration or retirement from provider data alone"
         }
       },
       "history": [
@@ -187,6 +212,26 @@
           ],
           "relatedPrs": [
             "blindxx/Disney-wait-planner#207"
+          ]
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "reviewed",
+          "status": "monitoring",
+          "episode": 1,
+          "summary": "Auto-hide proof of concept succeeded: the standard 21-of-30 rule provisionally auto-hid the show on 2026-12-06 after 21 counted dormant (provider SHOW entities present, status CLOSED, no performances) days, 2026-11-16 to 2026-12-06 (cycle reset 2026-11-12; silence flag 2026-11-25 at 10 days). This is provider-closed evidence only, not confirmation that the show ended; the show is not officially confirmed ended or returning.",
+          "decision": "Retire the Mickey-specific detector reference case; the standard lifecycle rules apply from here. Keep monitoring; do not force restoration or permanent retirement. Resolve on an official end/return notice or a verified performance.",
+          "evidence": [
+            {
+              "date": "2026-12-07",
+              "note": "Snapshot auto_hide event disneyland:auto_hide:2026-12-06:mickey-s-mix-magic (21 dormant:provider_closed days, identity via performance, hiddenAt 2026-12-07T06:14Z) and silence_flag 2026-11-25.",
+              "ref": "lifecycle-audit-snapshot branch: lifecycle-audit/snapshot.json (generatedAt 2026-12-07T09:11:12Z, complete: true)"
+            },
+            {
+              "date": "2026-11-16",
+              "note": "Official Disneyland page still listed the show with \"No performance today\" (no end notice) when last checked.",
+              "url": "https://disneyland.disney.go.com/entertainment/disneyland/mickeys-mix-magic/"
+            }
           ]
         }
       ]
@@ -509,10 +554,11 @@
       "audit": {
         "status": "monitoring",
         "episode": 1,
-        "lastReviewed": "2026-11-19",
-        "action": "Re-check DCA /children when Lunar New Year 2027 dates are announced; add the mapping only after verifying the live record.",
+        "lastReviewed": "2026-12-07",
+        "action": "Re-check DCA /children from the 2027 celebration start (2027-01-22); add the mapping only after verifying the live record.",
         "nextReview": {
-          "condition": "Provider publishes a Mulan's Lunar New Year Procession SHOW (expected with Lunar New Year 2027); verify identity then add the mapping"
+          "date": "2027-01-22",
+          "condition": "Provider publishes a Mulan's Lunar New Year Procession SHOW (expected with the 2027 celebration); verify identity then add the mapping"
         }
       },
       "history": [
@@ -552,6 +598,21 @@
           ],
           "relatedPrs": [
             "blindxx/Disney-wait-planner#220"
+          ]
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "reviewed",
+          "status": "monitoring",
+          "episode": 1,
+          "summary": "Official 2027 calendar confirms the procession returns with the Lunar New Year celebration at Disney California Adventure, January 22–February 21, 2027. No provider SHOW identity is verified; the entry stays intentionally unmapped (no UUID invented).",
+          "decision": "Retain unmapped monitoring status; seasonal association (lunar-new-year-dca) and 2027 festival window already cover visibility.",
+          "evidence": [
+            {
+              "date": "2026-12-01",
+              "note": "\"Lunar New Year (January 22-February 21)\" at Disney California Adventure; \"Mulan's Lunar New Year Procession\" features Chip 'n Dale and the debut of Duffy and ShellieMay.",
+              "url": "https://disneyparksblog.com/dlr/disneyland-2027-calendar-events-and-offers/"
+            }
           ]
         }
       ]
@@ -972,6 +1033,418 @@
           ],
           "relatedPrs": [
             "blindxx/Disney-wait-planner#235"
+          ]
+        }
+      ]
+    },
+    {
+      "trackerId": "DA-0016",
+      "type": "entertainment",
+      "resort": "DLR",
+      "parkId": "disneyland",
+      "name": "Remember… Dreams Come True",
+      "lifecycleRegistry": true,
+      "topic": "lifecycle",
+      "audit": {
+        "status": "monitoring",
+        "episode": 1,
+        "action": "Follow the lifecycle registry record's nextReviewAction; resolve here only when the registry record is resolved (nextReviewAction none).",
+        "lastReviewed": "2026-12-07",
+        "nextReview": {
+          "date": "2027-02-19"
+        }
+      },
+      "history": [
+        {
+          "date": "2026-12-07",
+          "kind": "opened",
+          "status": "open",
+          "episode": 1,
+          "topic": "lifecycle",
+          "summary": "Announced nighttime spectacular missing from the active catalog: a refreshed Remember… Dreams Come True begins 2027-02-19 for a limited time at Disneyland Park (no end date or showtimes published; no provider record).",
+          "evidence": [
+            {
+              "date": "2026-12-01",
+              "note": "\"Beginning February 19 for a limited time, a refreshed version of 'Remember… Dreams Come True' will delight guests with nightly scheduled performances featuring music and projections.\"",
+              "url": "https://disneyparksblog.com/dlr/disneyland-2027-calendar-events-and-offers/"
+            },
+            {
+              "date": "2026-12-01",
+              "note": "Official Disneyland Resort calendar page cited with the announcement.",
+              "url": "https://disneyland.disney.go.com/events-tours/calendar/"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "status_changed",
+          "status": "monitoring",
+          "episode": 1,
+          "summary": "Implementation finding done on branch: active catalog entry (unmapped, no provider id invented) plus a lifecycle registry record (assessment returning, confirmed future start 2027-02-19, hidden until it starts). Ongoing monitoring item: the start date.",
+          "decision": "Monitor to the 2027-02-19 start: confirm it is running, make it visible, verify any provider SHOW before mapping, then resolve with the registry record.",
+          "evidence": [
+            {
+              "date": "2026-12-07",
+              "note": "Active catalog entry and explicit unmapped disposition.",
+              "ref": "apps/web/src/lib/entertainmentSuggestions.ts"
+            },
+            {
+              "date": "2026-12-07",
+              "note": "Lifecycle registry record.",
+              "ref": "apps/web/src/data/entertainmentLifecycleRegistry.json#disneyland:remember… dreams come true"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trackerId": "DA-0017",
+      "type": "entertainment",
+      "resort": "DLR",
+      "parkId": "dca",
+      "name": "The Muppets Take Carthay Circle",
+      "lifecycleRegistry": true,
+      "topic": "lifecycle",
+      "audit": {
+        "status": "monitoring",
+        "episode": 1,
+        "action": "Follow the lifecycle registry record's nextReviewAction; resolve here only when the registry record is resolved (nextReviewAction none).",
+        "lastReviewed": "2026-12-07",
+        "nextReview": {
+          "date": "2027-02-19"
+        }
+      },
+      "history": [
+        {
+          "date": "2026-12-07",
+          "kind": "opened",
+          "status": "open",
+          "episode": 1,
+          "topic": "lifecycle",
+          "summary": "Announced named nighttime projection presentation missing from the active catalog: The Muppets Take Carthay Circle begins 2027-02-19 on the Carthay Circle façade at Disney California Adventure (duration, end date and showtimes not published; no provider record).",
+          "evidence": [
+            {
+              "date": "2026-12-01",
+              "note": "\"Beginning February 19, you may discover 'The Muppets Take Carthay Circle' while walking past Carthay Circle Restaurant at California Adventure\"; a nighttime projection presentation on the building's façade.",
+              "url": "https://disneyparksblog.com/dlr/disneyland-2027-calendar-events-and-offers/"
+            },
+            {
+              "date": "2026-12-01",
+              "note": "Official Disneyland Resort calendar page cited with the announcement.",
+              "url": "https://disneyland.disney.go.com/events-tours/calendar/"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "status_changed",
+          "status": "monitoring",
+          "episode": 1,
+          "summary": "Implementation finding done on branch: active catalog entry (unmapped, no provider id invented) plus a lifecycle registry record (assessment returning, confirmed future start 2027-02-19, hidden until it starts). Ongoing monitoring item: the start date.",
+          "decision": "Monitor to the 2027-02-19 start: confirm it is running, make it visible, verify any provider SHOW before mapping, then resolve with the registry record.",
+          "evidence": [
+            {
+              "date": "2026-12-07",
+              "note": "Active catalog entry and explicit unmapped disposition.",
+              "ref": "apps/web/src/lib/entertainmentSuggestions.ts"
+            },
+            {
+              "date": "2026-12-07",
+              "note": "Lifecycle registry record.",
+              "ref": "apps/web/src/data/entertainmentLifecycleRegistry.json#dca:the muppets take carthay circle"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trackerId": "DA-0018",
+      "type": "entertainment",
+      "resort": "DLR",
+      "parkId": "dca",
+      "name": "World of Color",
+      "topic": "identity",
+      "audit": {
+        "status": "resolved",
+        "episode": 1,
+        "lastReviewed": "2026-12-07",
+        "resolvedOn": "2026-12-07"
+      },
+      "history": [
+        {
+          "date": "2026-12-07",
+          "kind": "opened",
+          "status": "open",
+          "episode": 1,
+          "topic": "identity",
+          "summary": "The classic World of Color returns 2027-02-19 for a limited time as \"an updated take on the classic\" show; its ThemeParks SHOW record (73b3de7c-e39b-4064-9b13-e109e3b684cc, \"World of Color\", parented to DCA) was not mapped to the canonical identity.",
+          "evidence": [
+            {
+              "date": "2026-12-01",
+              "note": "\"an updated take on the classic 'World of Color' nighttime water show will perform at Disney California Adventure park for a limited time beginning February 19.\"",
+              "url": "https://disneyparksblog.com/dlr/disneyland-2027-calendar-events-and-offers/"
+            },
+            {
+              "date": "2026-12-07",
+              "note": "Provider entity lookup: SHOW under DCA.",
+              "url": "https://api.themeparks.wiki/v1/entity/73b3de7c-e39b-4064-9b13-e109e3b684cc"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "status_changed",
+          "status": "pending_implementation",
+          "episode": 1,
+          "summary": "Implemented on branch: the SHOW UUID is added as a third ref on the one canonical World of Color identity; ONE and Season of Light refs and all edition aliases are preserved.",
+          "decision": "Hold as pending_implementation until the PR is open and reviewed. Monitoring note: if the provider shows no World of Color performance between the end of the holiday edition and 2027-02-19, the standard 21-of-30 rule may provisionally auto-hide it and a verified performance restores it; that is not a closure.",
+          "evidence": [
+            {
+              "date": "2026-12-07",
+              "note": "Third SHOW ref on the canonical mapping, with DEV case.",
+              "ref": "apps/web/src/lib/themeParksEntertainmentMapping.ts"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "resolved",
+          "status": "resolved",
+          "episode": 1,
+          "summary": "PR #236 verified: the classic World of Color SHOW 73b3de7c-e39b-4064-9b13-e109e3b684cc is a third ref on the one canonical identity (ONE and Season of Light refs and all edition aliases preserved); mapping DEV cases, registry/tracker validation and the production build pass.",
+          "decision": "Resolved: mapping is implemented and verified. The 2027-02-19 classic return is covered by the standard lifecycle rules (a provisional auto-hide during any provider gap is restored by a verified performance); no further audit action is open.",
+          "evidence": [
+            {
+              "date": "2026-12-07",
+              "note": "Third SHOW ref on the canonical mapping with DEV case.",
+              "ref": "apps/web/src/lib/themeParksEntertainmentMapping.ts"
+            }
+          ],
+          "relatedPrs": [
+            "blindxx/Disney-wait-planner#236"
+          ]
+        }
+      ]
+    },
+    {
+      "trackerId": "DA-0019",
+      "type": "attraction",
+      "resort": "WDW",
+      "parkId": "ak",
+      "name": "Zootopia: Better Zoogether!",
+      "topic": "identity",
+      "audit": {
+        "status": "resolved",
+        "episode": 1,
+        "lastReviewed": "2026-12-07",
+        "resolvedOn": "2026-12-07"
+      },
+      "history": [
+        {
+          "date": "2026-12-07",
+          "kind": "opened",
+          "status": "open",
+          "episode": 1,
+          "topic": "identity",
+          "summary": "Zootopia: Better Zoogether! is a repeating-cycle theater experience published by both providers as an attraction with live waits, but was catalogued as Entertainment, so the 14.5C monitor treated it as a show and raised two provider-silence flags (2026-11-26 after 10 dormant days; 2026-12-05 after a 2026-11-25 cycle reset). Silence is not closure: both providers currently report it operating.",
+          "evidence": [
+            {
+              "date": "2026-12-07",
+              "note": "Queue-Times park 8, ride 14943, Discovery Island: is_open true, wait_time 15, last_updated 2026-12-07T15:25Z.",
+              "url": "https://queue-times.com/en-US/parks/8/rides/14943"
+            },
+            {
+              "date": "2026-12-07",
+              "note": "ThemeParks live: ATTRACTION 1b15c77b-0311-4171-8e59-7f38e6d60754 OPERATING, wait 15 (asOf 2026-12-07T15:29Z).",
+              "url": "https://api.themeparks.wiki/v1/entity/1b15c77b-0311-4171-8e59-7f38e6d60754/live"
+            },
+            {
+              "date": "2026-12-07",
+              "note": "Provider silence flags ak:silence_flag:2026-11-26 and ak:silence_flag:2026-12-05 (audit_status unreviewed; neither hid the show).",
+              "ref": "lifecycle-audit-snapshot branch: lifecycle-audit/snapshot.json (generatedAt 2026-12-07T09:11:12Z, complete: true)"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "status_changed",
+          "status": "pending_implementation",
+          "episode": 1,
+          "summary": "Implemented on branch using the Phase 12 reclassification precedent (Tiki Room, PhilharMagic, Country Bear, Turtle Talk): shared attraction ak-zootopia-better-zoogether (Discovery Island, reclassifiedFromEntertainment) matched to Queue-Times by exact name, ThemeParks ATTRACTION mapped in the catalog mapping, Entertainment catalog entry/mapping/alias removed (alias moved to attraction matching). Historical lifecycle evidence is retained in Postgres/snapshot; saved plans, import/export and sync resolve a stored entertainment type to attraction.",
+          "decision": "Hold as pending_implementation until the PR is open and reviewed; thereafter the attraction catalog monitor covers it.",
+          "evidence": [
+            {
+              "date": "2026-12-07",
+              "note": "Shared attraction entry.",
+              "ref": "packages/shared/src/waitTimes/mock.ts"
+            },
+            {
+              "date": "2026-12-07",
+              "note": "ThemeParks attraction mapping.",
+              "ref": "apps/web/src/lib/themeParksCatalogMapping.ts"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "resolved",
+          "status": "resolved",
+          "episode": 1,
+          "summary": "PR #236 verified: Zootopia: Better Zoogether! is attraction ak-zootopia-better-zoogether (Queue-Times park 8 ride 14943 matched by exact name; ThemeParks ATTRACTION 1b15c77b-0311-4171-8e59-7f38e6d60754 mapped), with a single identity, live wait/status handling (one live card, 15 min, OPERATING in the DEV case) and the Entertainment entry, mapping and alias removed. Planner-metadata/effective-type cases keep stored entertainment-typed items resolving as attraction; the earlier provider-silence flags are historical and not closure evidence.",
+          "decision": "Resolved: reclassification implemented and verified; the attraction catalog monitor covers it from here.",
+          "evidence": [
+            {
+              "date": "2026-12-07",
+              "note": "Shared attraction entry with reclassifiedFromEntertainment.",
+              "ref": "packages/shared/src/waitTimes/mock.ts"
+            },
+            {
+              "date": "2026-12-07",
+              "note": "ThemeParks attraction mapping.",
+              "ref": "apps/web/src/lib/themeParksCatalogMapping.ts"
+            }
+          ],
+          "relatedPrs": [
+            "blindxx/Disney-wait-planner#236"
+          ]
+        }
+      ]
+    },
+    {
+      "trackerId": "DA-0020",
+      "type": "experience",
+      "resort": "WDW",
+      "parkId": "hs",
+      "name": "Once Upon a Studio Theater",
+      "topic": "identity",
+      "audit": {
+        "status": "resolved",
+        "episode": 1,
+        "lastReviewed": "2026-12-07",
+        "resolvedOn": "2026-12-07"
+      },
+      "history": [
+        {
+          "date": "2026-12-07",
+          "kind": "opened",
+          "status": "open",
+          "episode": 1,
+          "topic": "identity",
+          "summary": "Once Upon a Studio Theater (Hollywood Studios, Animation Courtyard) was catalogued as Entertainment but is a non-wait-tracked theater experience: the official page lists no queue, wait or showtimes, and it had no provider entity of its own (unmapped, venue-hosted). Disney and ThemeParks class it as an attraction; DWP's taxonomy puts non-wait-tracked theater experiences in Experiences.",
+          "evidence": [
+            {
+              "date": "2026-12-07",
+              "note": "Official page: a theater showing the Emmy Award-winning short film inside The Magic of Disney Animation building; operating hours listed, no wait time or showtimes.",
+              "url": "https://disneyworld.disney.go.com/attractions/hollywood-studios/once-upon-a-studio/"
+            },
+            {
+              "date": "2026-12-07",
+              "note": "Prior Entertainment mapping was intentionally unmapped (no distinct provider entity).",
+              "ref": "apps/web/src/lib/themeParksEntertainmentMapping.ts"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "status_changed",
+          "status": "pending_implementation",
+          "episode": 1,
+          "summary": "Implemented on branch (EXP.2 Olaf Draws! pattern): Experience catalog entry with reclassifiedFromEntertainment true and the same Hollywood Studios / Animation Courtyard metadata; the \"once upon a studio\" alias moved to the Experience alias map; the Entertainment entry, provider mapping and lifecycle eligibility removed. Historical type:\"entertainment\" items resolve as Experience via the shared effective-type resolver; it is listed in My Plans as an Experience and not in Wait Times or All Entertainment.",
+          "decision": "Hold as pending_implementation until PR #236 is reviewed.",
+          "evidence": [
+            {
+              "date": "2026-12-07",
+              "note": "Experience catalog entry and alias.",
+              "ref": "apps/web/src/lib/experienceSuggestions.ts"
+            }
+          ],
+          "relatedPrs": [
+            "blindxx/Disney-wait-planner#236"
+          ]
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "resolved",
+          "status": "resolved",
+          "episode": 1,
+          "summary": "PR #236 verified: Once Upon a Studio Theater is an Experience (reclassifiedFromEntertainment, Hollywood Studios / Animation Courtyard, alias carried over); the Entertainment entry, mapping and lifecycle eligibility are removed; stored entertainment-typed items resolve as Experience; it appears once in the Experience catalog and not in All Entertainment. DEV cases, tracker validation and the production build pass.",
+          "decision": "Resolved: reclassification implemented and verified.",
+          "evidence": [
+            {
+              "date": "2026-12-07",
+              "note": "Experience catalog entry and alias.",
+              "ref": "apps/web/src/lib/experienceSuggestions.ts"
+            }
+          ],
+          "relatedPrs": [
+            "blindxx/Disney-wait-planner#236"
+          ]
+        }
+      ]
+    },
+    {
+      "trackerId": "DA-0021",
+      "type": "experience",
+      "resort": "WDW",
+      "parkId": "hs",
+      "name": "Walt Disney Presents",
+      "topic": "identity",
+      "audit": {
+        "status": "resolved",
+        "episode": 1,
+        "lastReviewed": "2026-12-07",
+        "resolvedOn": "2026-12-07"
+      },
+      "history": [
+        {
+          "date": "2026-12-07",
+          "kind": "opened",
+          "status": "open",
+          "episode": 1,
+          "topic": "identity",
+          "summary": "Walt Disney Presents (Hollywood Studios, Animation Courtyard) was absent from the Experience catalog: an official self-guided gallery exhibit with an optional documentary screening, a curated plan-worthy experience.",
+          "evidence": [
+            {
+              "date": "2026-12-07",
+              "note": "Official page: \"Walt Disney Presents: Gallery Exhibit & Self-Guided Tour\", located in Animation Courtyard; a documentary follows the tour (screening offerings and times may vary); no wait time, queue or showtimes listed.",
+              "url": "https://disneyworld.disney.go.com/attractions/hollywood-studios/walt-disney-presents/"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "status_changed",
+          "status": "pending_implementation",
+          "episode": 1,
+          "summary": "Implemented on branch: Experience catalog entry (Hollywood Studios / Animation Courtyard). No separate theater identity, wait row or entertainment mapping; not marked reclassified (no Entertainment history). The provider-only Meet Ariel character meet that shares the venue stays out of catalog scope.",
+          "decision": "Hold as pending_implementation until PR #236 is reviewed.",
+          "evidence": [
+            {
+              "date": "2026-12-07",
+              "note": "Experience catalog entry.",
+              "ref": "apps/web/src/lib/experienceSuggestions.ts"
+            }
+          ],
+          "relatedPrs": [
+            "blindxx/Disney-wait-planner#236"
+          ]
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "resolved",
+          "status": "resolved",
+          "episode": 1,
+          "summary": "PR #236 verified: Walt Disney Presents is an Experience (Hollywood Studios / Animation Courtyard) with no wait row, theater identity or entertainment mapping; it resolves only as an Experience and appears once in the catalog query. DEV cases, tracker validation and the production build pass.",
+          "decision": "Resolved: catalog addition implemented and verified.",
+          "evidence": [
+            {
+              "date": "2026-12-07",
+              "note": "Experience catalog entry.",
+              "ref": "apps/web/src/lib/experienceSuggestions.ts"
+            }
+          ],
+          "relatedPrs": [
+            "blindxx/Disney-wait-planner#236"
           ]
         }
       ]

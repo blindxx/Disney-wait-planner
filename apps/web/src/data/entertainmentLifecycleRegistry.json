@@ -100,21 +100,22 @@
       "assessment": "inactive",
       "visibility": {
         "decision": "hidden",
-        "reason": "Daytime parade is not running; official announcement gives a summer 2027 return. Recorded proposal only, not applied at runtime."
+        "reason": "Daytime parade is not running; the official 2027 calendar dates its return to 2027-05-25. Kept hidden until the return is established (a verified performance restores it automatically; the registry is then re-reviewed)."
       },
       "firstFlagged": "2026-11-16",
-      "lastReviewed": "2026-11-16",
+      "lastReviewed": "2026-12-07",
       "providerEvidence": [
         {
           "source": "dwp-runtime",
           "kind": "other",
-          "observedOn": "2026-11-16",
-          "summary": "Not mapped to a ThemeParks entity (NOT_IN_PROVIDER; mapping notes a summer 2027 return)."
+          "observedOn": "2026-12-07",
+          "summary": "Now mapped to the verified ThemeParks.wiki SHOW record 8c7b2829-3061-421b-98d1-a5bef01e78b0 (entity lookup 2026-12-07: SHOW parented to Disneyland Park). No live performance observed; the mapping only lets the lifecycle monitor see the return.",
+          "entityId": "8c7b2829-3061-421b-98d1-a5bef01e78b0"
         }
       ],
       "coverageLimitations": [
-        "No ThemeParks.wiki SHOW entity exists for this entry (unmapped), so provider silence is not evidence either way.",
-        "Last performance (reported Aug 22, 2024) comes from secondary coverage; only the 2027 return is from an official source."
+        "The provider SHOW record is newly mapped: its pre-return silence/CLOSED status is not evidence of discontinuation and the entry is already hidden by this reviewed decision.",
+        "Last performance (reported Aug 22, 2024) comes from secondary coverage; the return date is from an official source."
       ],
       "verificationSources": [
         {
@@ -123,20 +124,28 @@
           "retrievedOn": "2026-11-16",
           "claim": "\"Just in time for summer 2027, the 'Magic Happens' parade will return to Disneyland park.\"",
           "independent": true
+        },
+        {
+          "url": "https://disneyparksblog.com/dlr/disneyland-2027-calendar-events-and-offers/",
+          "title": "Disneyland 2027 Calendar: Events and Offers (Disney Parks Blog, Dec 1, 2026)",
+          "retrievedOn": "2026-12-07",
+          "claim": "\"Just in time for summer – beginning May 25 for a limited time\" the Magic Happens parade returns to Disneyland park.",
+          "independent": true
         }
       ],
       "futureReturns": [
         {
-          "description": "Official announcement: returns to Disneyland park just in time for summer 2027; exact date not published.",
-          "sourceUrl": "https://disneyparksblog.com/dlr/disneyland-entertainment-2027-fireworks-parade-and-more/",
+          "description": "Official 2027 calendar: returns to Disneyland park beginning May 25, 2027 for a limited time (end date not published).",
+          "expectedDate": "2027-05-25",
+          "sourceUrl": "https://disneyparksblog.com/dlr/disneyland-2027-calendar-events-and-offers/",
           "confirmed": true
         }
       ],
       "confirmation": "confirmed",
       "nextReviewAction": {
         "action": "re_review_on_date",
-        "dueBy": "2027-05-15",
-        "note": "Confirm the dated return before summer 2027 and resolve this record."
+        "dueBy": "2027-05-26",
+        "note": "After the 2027-05-25 return: confirm a verified performance (the monitor restores it automatically), then resolve this record."
       }
     },
     {
@@ -192,10 +201,10 @@
       "assessment": "inactive",
       "visibility": {
         "decision": "visible",
-        "reason": "Kept VISIBLE deliberately: not officially confirmed ended, and it is the reference case for the future 21-day inactivity detector test."
+        "reason": "No registry hide: not officially confirmed ended. The standard lifecycle monitor governs visibility; it provisionally auto-hid the show on 2026-12-06 (21 counted provider-closed days) and a verified performance restores it. Neither a forced restoration nor a permanent retirement is recorded."
       },
       "firstFlagged": "2026-11-16",
-      "lastReviewed": "2026-11-16",
+      "lastReviewed": "2026-12-07",
       "providerEvidence": [
         {
           "source": "themeparks",
@@ -210,10 +219,17 @@
           "observedOn": "2026-11-16",
           "summary": "Projection-only SHOW record reports CLOSED with no showtimes today.",
           "entityId": "3178251f-4570-4ebf-ae2f-fb28edc7534f"
+        },
+        {
+          "source": "dwp-runtime",
+          "kind": "status_closed",
+          "observedOn": "2026-12-06",
+          "summary": "Lifecycle monitor auto_hide event: 21 distinct resort-local dates (2026-11-16 to 2026-12-06) classed dormant (provider SHOW entities present, status CLOSED, no performances) in the 2026-11-07..2026-12-06 window; cycle reset 2026-11-12 (last verified performance). Source: lifecycle-audit-snapshot generated 2026-12-07T09:11Z (complete, 4 events, 0 catalog findings). First silence flag 2026-11-25 (10 dormant days)."
         }
       ],
       "coverageLimitations": [
-        "Provider CLOSED/no showtimes could equally be a temporary pause or off-season.",
+        "Provider CLOSED/dormant days and any provider silence or staleness are not confirmation that the show ended: they could equally be a pause or off-season.",
+        "The automatic hide is provisional and provider-only; it is not independent confirmation.",
         "The reported last performance (Nov 12, 2026) comes from a single third-party tracker, not an official notice; Disneyland's own page still lists the show (\"No performance today\")."
       ],
       "verificationSources": [
@@ -236,7 +252,101 @@
       "confirmation": "provisional",
       "nextReviewAction": {
         "action": "monitor",
-        "note": "Re-check after 21 consecutive inactive days (about Dec 3, 2026) via the future detector test; resolve on an official end or return notice."
+        "note": "Proof of concept achieved (auto-hide 2026-12-06 under the standard 21-of-30 rule). Standard rules continue: a verified performance un-hides it and resets the cycle. Resolve on an official end or return notice; do not force restoration or retirement from provider data alone."
+      }
+    },
+    {
+      "parkId": "disneyland",
+      "name": "Remember… Dreams Come True",
+      "category": "limited",
+      "assessment": "returning",
+      "visibility": {
+        "decision": "hidden",
+        "reason": "Announced, not yet running: begins 2027-02-19. Hidden until it starts; flip to visible in the 2027-02-19 review (unmapped, so no provider performance can restore it automatically)."
+      },
+      "firstFlagged": "2026-12-07",
+      "lastReviewed": "2026-12-07",
+      "providerEvidence": [
+        {
+          "source": "dwp-runtime",
+          "kind": "other",
+          "observedOn": "2026-12-07",
+          "summary": "Not mapped to a ThemeParks entity (no provider record; none invented), so provider silence says nothing about this show."
+        }
+      ],
+      "coverageLimitations": [
+        "No ThemeParks.wiki SHOW entity is mapped, so provider evidence is not available either way.",
+        "No end date or showtimes are published; none are implied."
+      ],
+      "verificationSources": [
+        {
+          "url": "https://disneyparksblog.com/dlr/disneyland-2027-calendar-events-and-offers/",
+          "title": "Disneyland 2027 Calendar: Events and Offers (Disney Parks Blog, Dec 1, 2026)",
+          "retrievedOn": "2026-12-07",
+          "claim": "\"Beginning February 19 for a limited time, a refreshed version of 'Remember… Dreams Come True' will delight guests with nightly scheduled performances featuring music and projections.\"",
+          "independent": true
+        }
+      ],
+      "futureReturns": [
+        {
+          "description": "Official 2027 calendar: nighttime spectacular at Disneyland Park beginning February 19, 2027, for a limited time (no end date or showtimes published).",
+          "expectedDate": "2027-02-19",
+          "sourceUrl": "https://disneyparksblog.com/dlr/disneyland-2027-calendar-events-and-offers/",
+          "confirmed": true
+        }
+      ],
+      "confirmation": "confirmed",
+      "nextReviewAction": {
+        "action": "re_review_on_date",
+        "dueBy": "2027-02-19",
+        "note": "On 2027-02-19: confirm it is running, set visibility to visible, add a provider mapping only after verifying a live SHOW record, then resolve this record."
+      }
+    },
+    {
+      "parkId": "dca",
+      "name": "The Muppets Take Carthay Circle",
+      "category": "regular",
+      "assessment": "returning",
+      "visibility": {
+        "decision": "hidden",
+        "reason": "Announced, not yet running: begins 2027-02-19. Hidden until it starts; flip to visible in the 2027-02-19 review (unmapped, so no provider performance can restore it automatically)."
+      },
+      "firstFlagged": "2026-12-07",
+      "lastReviewed": "2026-12-07",
+      "providerEvidence": [
+        {
+          "source": "dwp-runtime",
+          "kind": "other",
+          "observedOn": "2026-12-07",
+          "summary": "Not mapped to a ThemeParks entity (no provider record; none invented), so provider silence says nothing about this show."
+        }
+      ],
+      "coverageLimitations": [
+        "No ThemeParks.wiki SHOW entity is mapped, so provider evidence is not available either way.",
+        "Duration, end date and showtimes are not published; none are implied."
+      ],
+      "verificationSources": [
+        {
+          "url": "https://disneyparksblog.com/dlr/disneyland-2027-calendar-events-and-offers/",
+          "title": "Disneyland 2027 Calendar: Events and Offers (Disney Parks Blog, Dec 1, 2026)",
+          "retrievedOn": "2026-12-07",
+          "claim": "\"Beginning February 19, you may discover 'The Muppets Take Carthay Circle' while walking past Carthay Circle Restaurant at California Adventure\" — a nighttime projection presentation on the building's façade.",
+          "independent": true
+        }
+      ],
+      "futureReturns": [
+        {
+          "description": "Official 2027 calendar: new nighttime projection presentation on the Carthay Circle façade beginning February 19, 2027 (duration, end date and showtimes not published).",
+          "expectedDate": "2027-02-19",
+          "sourceUrl": "https://disneyparksblog.com/dlr/disneyland-2027-calendar-events-and-offers/",
+          "confirmed": true
+        }
+      ],
+      "confirmation": "confirmed",
+      "nextReviewAction": {
+        "action": "re_review_on_date",
+        "dueBy": "2027-02-19",
+        "note": "On 2027-02-19: confirm it is running, set visibility to visible, add a provider mapping only after verifying a live SHOW record, then resolve this record."
       }
     }
   ]

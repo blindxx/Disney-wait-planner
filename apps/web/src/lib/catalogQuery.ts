@@ -404,7 +404,7 @@ export const DEV_CATALOG_QUERY_CASES: Array<{
     },
   },
   {
-    description: "type=experience + park=Hollywood Studios includes Savi's, Droid Depot, Olaf Draws!",
+    description: "type=experience + park=Hollywood Studios includes Savi's, Droid Depot, Olaf Draws!, Once Upon a Studio Theater, Walt Disney Presents",
     filters: { type: "experience", park: "Hollywood Studios" },
     expected: {
       ok: true,
@@ -428,6 +428,22 @@ export const DEV_CATALOG_QUERY_CASES: Array<{
         {
           type: "experience",
           canonicalName: "Olaf Draws!",
+          resort: "WDW",
+          park: "Hollywood Studios",
+          land: "Animation Courtyard",
+          lifecycle: "active",
+        },
+        {
+          type: "experience",
+          canonicalName: "Once Upon a Studio Theater",
+          resort: "WDW",
+          park: "Hollywood Studios",
+          land: "Animation Courtyard",
+          lifecycle: "active",
+        },
+        {
+          type: "experience",
+          canonicalName: "Walt Disney Presents",
           resort: "WDW",
           park: "Hollywood Studios",
           land: "Animation Courtyard",

@@ -25,8 +25,8 @@
  *
  * Catalog refresh note: "The Magic of Disney Animation" (Hollywood
  * Studios) is an umbrella location/collection, not itself an entry here —
- * of its individually plan-worthy pieces, only Once Upon a Studio Theater
- * remains catalogued here. Olaf Draws! was cataloged here through EXP.1 as
+ * of its individually plan-worthy pieces, none remain catalogued here (Once Upon
+ * a Studio Theater moved to the Experience catalog in Dec 2026). Olaf Draws! was cataloged here through EXP.1 as
  * a deliberate scope exception (not a conventional show, but guests plan
  * around it the same way) — EXP.2 moved it to the Experience catalog
  * (experienceSuggestions.ts) instead, alongside Savi's Workshop and Droid
@@ -123,12 +123,12 @@ export const ENTERTAINMENT_PLACES: EntertainmentPlace[] = [
   // Parade", "Paint the Night", "Main Street Electrical Parade", and
   // "Mickey's Mix Magic" are not running today, but
   // are retained as current/plan-worthy — each has an official announced
-  // return (Magic Happens: summer 2027) or a well-established recurring
+  // return (Magic Happens: 2027-05-25) or a well-established recurring
   // revival pattern (Paint the Night, MSEP) with no evidence of permanent
   // discontinuation. Mickey's Mix Magic has
-  // uncertain current status (no confirmed recent run, but also no
-  // confirmed end) — kept per "don't guess-remove from schedule absence
-  // alone"; flag for re-verification in a future catalog pass. By contrast,
+  // uncertain current status (no confirmed end): the standard lifecycle monitor
+  // auto-hid it provisionally on 2026-12-06 and a verified performance restores
+  // it (never removed from schedule absence alone). By contrast,
   // "Together Forever — A Pixar Nighttime Spectacular" (Disneyland Park) and
   // "Better Together: A Pixar Pals Celebration!" (DCA) are LEGACY-only (see
   // LEGACY_ENTERTAINMENT_PLACES below) — both were one-off Pixar
@@ -179,6 +179,14 @@ export const ENTERTAINMENT_PLACES: EntertainmentPlace[] = [
   // the Lunar New Year celebration only). A discrete scheduled performance. The provider has no SHOW record out of season (verified
   // 2026-11-19), so it is intentionally unmapped until one is published; association lives in SEASONAL_ENTERTAINMENT_EVENTS.
   { name: "Mulan's Lunar New Year Procession", resort: "DLR", location: "Disney California Adventure", parkId: "dca", land: "Hollywood Land", availabilityType: "seasonal" },
+  // Dec 2026: announced 2027 Disneyland Resort entertainment (official Disney Parks Blog, Dec 1, 2026). NEITHER is running yet:
+  // both begin Feb 19, 2027 and are unmapped (no provider record exists; no UUID invented). Not-yet-running status is carried by their
+  // lifecycle registry records (assessment "returning" + confirmed futureReturns, visibility hidden until a verified performance), so no
+  // current operation, end date or showtime is implied. "Remember… Dreams Come True" is announced "for a limited time" (no end date);
+  // The Muppets Take Carthay Circle is a dedicated, named nighttime projection presentation (duration not announced, so it is not
+  // labelled limited or seasonal — the Tree of Life Awakenings precedent for a named nighttime projection).
+  { name: "Remember… Dreams Come True", resort: "DLR", location: "Disneyland Park", parkId: "disneyland", land: "Main Street, U.S.A.", availabilityType: "limited" },
+  { name: "The Muppets Take Carthay Circle", resort: "DLR", location: "Disney California Adventure", parkId: "dca", land: "Buena Vista Street", availabilityType: "regular" },
   // Phase 14.6A: Fantasy Faire's Royal Theatre stage show (official disneyland.com page; provider SHOW verified 2026-11-19).
   { name: "Storytelling at Royal Theatre", resort: "DLR", location: "Disneyland Park", parkId: "disneyland", land: "Fantasyland", availabilityType: "regular" },
 
@@ -232,17 +240,15 @@ export const ENTERTAINMENT_PLACES: EntertainmentPlace[] = [
   { name: "Jingle Bell, Jingle BAM!", resort: "WDW", location: "Hollywood Studios", parkId: "hs", land: "Hollywood Boulevard", availabilityType: "seasonal", availabilityTheme: "christmas" },
   // ---- Hollywood Studios — The Magic of Disney Animation collection ----
   // The Magic of Disney Animation itself is an umbrella location, not an
-  // individual plan-worthy entry. Of its individually plan-worthy pieces,
-  // only Once Upon a Studio Theater is catalogued here — Olaf Draws! moved
-  // to the Experience catalog in EXP.2 (see module doc comment above). Off
-  // the Page! (character meets) and Drawn to Wonderland (play area) are
-  // deliberately excluded — out of catalog scope.
-  { name: "Once Upon a Studio Theater", resort: "WDW", location: "Hollywood Studios", parkId: "hs", land: "Animation Courtyard", availabilityType: "regular" },
+  // individual plan-worthy entry. Its individually plan-worthy pieces (Olaf
+  // Draws! in EXP.2; Once Upon a Studio Theater in Dec 2026) live in the
+  // Experience catalog — no entries remain here. Off the Page! (character
+  // meets) and Drawn to Wonderland (play area) are deliberately excluded —
+  // out of catalog scope.
 
   // ---- Animal Kingdom ----
   { name: "Festival of the Lion King", resort: "WDW", location: "Animal Kingdom", parkId: "ak", land: "Africa", availabilityType: "regular" },
   { name: "Finding Nemo: The Big Blue... and Beyond!", resort: "WDW", location: "Animal Kingdom", parkId: "ak", land: "Asia", availabilityType: "regular" },
-  { name: "Zootopia: Better Zoogether!", resort: "WDW", location: "Animal Kingdom", parkId: "ak", land: "Discovery Island", availabilityType: "regular" },
   // Phase 14.6A: Anandapur Theater bird show (official disneyworld.com page: Asia; "may not run daily"). Provider SHOW verified 2026-11-19.
   { name: "Feathered Friends in Flight!", resort: "WDW", location: "Animal Kingdom", parkId: "ak", land: "Asia", availabilityType: "regular" },
   // Phase 14.6A: nighttime projection show on the Tree of Life, "offered seasonally" after dusk (official disneyworld.com page; holiday
@@ -382,8 +388,6 @@ const ENTERTAINMENT_ALIASES: Record<string, string> = {
   "little mermaid musical adventure": "the little mermaid a musical adventure",
   "mickey mouse clubhouse live": "disney jr mickey mouse clubhouse live",
   "mickey mouse clubhouse": "disney jr mickey mouse clubhouse live",
-  "once upon a studio": "once upon a studio theater",
-  "better zoogether": "zootopia better zoogether",
   // World of Color's specific edition (e.g. "– ONE", "Happiness!") rotates
   // over time; the canonical entry stays the durable "World of Color"
   // umbrella name so saved/imported plans keep resolving as editions

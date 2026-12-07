@@ -190,7 +190,10 @@ export const ATTRACTION_PROVIDER_MAPPING: AttractionProviderMapping[] = [
   { id: "ak-kilimanjaro", parkId: "ak", disposition: "mapped", provider: [{ entityId: "32e01181-9a5f-4936-8a77-0dace1de836c", providerName: "Kilimanjaro Safaris" }] },
   { id: "ak-expedition-everest", parkId: "ak", disposition: "mapped", provider: [{ entityId: "64a6915f-a835-4226-ba5c-8389fc4cade3", providerName: "Expedition Everest - Legend of the Forbidden Mountain" }] },
   { id: "ak-kali-river", parkId: "ak", disposition: "mapped", provider: [{ entityId: "d58d9262-ec95-4161-80a0-07ca43b2f5f3", providerName: "Kali River Rapids" }] },
-  { id: "ak-wildlife-express", parkId: "ak", disposition: "mapped", provider: [{ entityId: "4f391f0e-52be-4f9d-99d6-b3ae0373b43c", providerName: "Wildlife Express Train" }] },];
+  { id: "ak-wildlife-express", parkId: "ak", disposition: "mapped", provider: [{ entityId: "4f391f0e-52be-4f9d-99d6-b3ae0373b43c", providerName: "Wildlife Express Train" }] },
+  // Dec 2026 reclassification from Entertainment (verified 2026-12-07: ATTRACTION under Animal Kingdom).
+  { id: "ak-zootopia-better-zoogether", parkId: "ak", disposition: "mapped", provider: [{ entityId: "1b15c77b-0311-4171-8e59-7f38e6d60754", providerName: "Zootopia: Better Zoogether!" }] },
+];
 
 // ============================================
 // DINING (one entry per in-park DINING_PLACES entry; non-park dining is `unsupported` by rule)

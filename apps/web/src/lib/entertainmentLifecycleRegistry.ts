@@ -427,15 +427,22 @@ export function runDevEntertainmentLifecycleRegistryCases(): string[] {
     getUnresolvedLifecycleRecords().every((r) => ENTERTAINMENT_LIFECYCLE_REGISTRY.records.includes(r)));
   // Phase 14.5B baseline (asserts decisions, not just validity, so edits are deliberate)
   const rec = (n: string) => ENTERTAINMENT_LIFECYCLE_REGISTRY.records.find((r) => r.name === n);
-  check("shipped 14.5B: five baseline records, all active-catalog identities",
-    ENTERTAINMENT_LIFECYCLE_REGISTRY.records.length === 5 && ENTERTAINMENT_LIFECYCLE_REGISTRY.records.every(isEligibleForInactivityDetection));
+  check("shipped: five 14.5B baseline records plus the two Dec 2026 announced-not-yet-running records, all active-catalog identities",
+    ENTERTAINMENT_LIFECYCLE_REGISTRY.records.length === 7 && ENTERTAINMENT_LIFECYCLE_REGISTRY.records.every(isEligibleForInactivityDetection));
   check("shipped 14.5B: Paint the Night / Wondrous Journeys / Magic Happens / MSEP inactive + proposed hidden + confirmed",
     ["Paint the Night", "Wondrous Journeys", "Magic Happens Parade", "Main Street Electrical Parade"].every((n) => {
       const r = rec(n); return !!r && r.assessment === "inactive" && r.visibility.decision === "hidden" && r.confirmation === "confirmed";
     }));
-  check("shipped 14.5B: Magic Happens carries its confirmed summer 2027 return",
-    rec("Magic Happens Parade")?.futureReturns.some((f) => f.confirmed) === true);
-  check("shipped 14.5B: Mickey's Mix Magic stays VISIBLE and provisional (21-day detector reference case)",
+  check("shipped Dec 2026: Magic Happens carries its confirmed dated return (2027-05-25) and stays hidden until it is established",
+    rec("Magic Happens Parade")?.futureReturns.some((f) => f.confirmed && f.expectedDate === "2027-05-25") === true &&
+    rec("Magic Happens Parade")?.visibility.decision === "hidden" && rec("Magic Happens Parade")?.assessment === "inactive");
+  check("shipped Dec 2026: Remember… Dreams Come True and The Muppets Take Carthay Circle are confirmed, hidden, returning on 2027-02-19 with no end date or invented provider id",
+    ["Remember… Dreams Come True", "The Muppets Take Carthay Circle"].every((n) => {
+      const r = rec(n); return !!r && r.assessment === "returning" && r.visibility.decision === "hidden" && r.confirmation === "confirmed" &&
+        r.futureReturns.length === 1 && r.futureReturns[0].expectedDate === "2027-02-19" && r.futureReturns[0].confirmed &&
+        r.nextReviewAction.action === "re_review_on_date" && r.nextReviewAction.dueBy === "2027-02-19" && r.providerEvidence.every((e) => e.entityId === undefined);
+    }));
+  check("shipped: Mickey's Mix Magic has no registry hide (visible decision) and stays provisional under the standard lifecycle rules (auto-hid 2026-12-06)",
     rec("Mickey's Mix Magic")?.visibility.decision === "visible" && rec("Mickey's Mix Magic")?.confirmation === "provisional" &&
     rec("Mickey's Mix Magic")?.nextReviewAction.action === "monitor");
   check("shipped 14.5B: Paint the Night / Wondrous Journeys firstFlagged is the audit date, performance dates kept in evidence",

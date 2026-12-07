@@ -856,6 +856,19 @@ const AK_RIDES: RideDef[] = [
     land: "Africa",
     waitMins: 10,
   },
+
+  // ---- Discovery Island ----
+  // Dec 2026 reclassification (Phase 12 precedent: Tiki Room, PhilharMagic, Country Bear, Turtle Talk): a repeating-cycle theater
+  // experience, not a discrete scheduled show. Queue-Times park 8, ride 14943 (matched by exact name; wait/status are provider data).
+  // ThemeParks ATTRACTION 1b15c77b-0311-4171-8e59-7f38e6d60754 lives in themeParksCatalogMapping.ts.
+  {
+    id: "ak-zootopia-better-zoogether",
+    name: "Zootopia: Better Zoogether!",
+    land: "Discovery Island",
+    // Structural entry: no curated wait (unknown, not a fake default) until live data overlays one.
+    waitMins: null,
+    reclassifiedFromEntertainment: true,
+  },
 ];
 
 // ---------------------------------------------------------------------------
@@ -871,7 +884,7 @@ const AK_RIDES: RideDef[] = [
  * WDW — Magic Kingdom:                 23 rides
  * WDW — EPCOT:                         10 rides
  * WDW — Hollywood Studios:              9 rides
- * WDW — Animal Kingdom:                 6 rides
+ * WDW — Animal Kingdom:                 7 rides
  */
 export const mockAttractionWaits: AttractionWait[] = [
   ...DISNEYLAND_RIDES.map((r, i) => toAttractionWait(r, "disneyland", "DLR", i)),

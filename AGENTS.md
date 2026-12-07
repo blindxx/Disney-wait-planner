@@ -481,10 +481,17 @@ Rules (enforced by `validateEntertainmentLifecycleRegistry`):
 - Records are never invented: each needs real source URLs/dates. Phase 14.5B
   populated the baseline (Disneyland: Paint the Night, Wondrous Journeys,
   Magic Happens Parade, Main Street Electrical Parade — inactive, hidden
-  proposed; Mickey's Mix Magic — monitored, kept visible for the future 21-day
-  detector test). Seasonal
+  proposed; Mickey's Mix Magic — monitored, no registry hide, governed by the
+  standard lifecycle rules). Seasonal
   entries such as "Disney on Broadway Concert Series" (associated with the
   Festival of the Arts) never get records.
+- Announced-but-not-yet-running shows (Dec 2026: Remember… Dreams Come True and
+  The Muppets Take Carthay Circle, both beginning 2027-02-19) are active catalog
+  entries with NO provider mapping (none invented) plus a record with assessment
+  `returning`, a confirmed `futureReturns.expectedDate`, and a `hidden` decision, so
+  they are not shown as operating before the start. An unmapped show cannot be restored
+  by a verified performance: the start-date review (`re_review_on_date`) flips the
+  decision to `visible`. Never state an end date or showtimes the source omits.
 
 **How the recurring audit reads it.** Read the file from `main`
 (`apps/web/src/data/entertainmentLifecycleRegistry.json`). Unresolved records
@@ -945,6 +952,27 @@ effective park only when a performance is CONFIRMED that date. Past/invalid date
   throughout operating hours; **Entertainment** = a discrete scheduled
   performance where showtime is the useful planning constraint. An entry
   lives in exactly one active catalog — no duplicate active identities.
+- Classification summary: wait-tracked rides and theater attractions that run
+  on a repeating cycle with a live wait (Tiki Room, PhilharMagic, Country Bear,
+  Turtle Talk, Zootopia: Better Zoogether!) → **Attraction**; scheduled or
+  dedicated performances (shows, parades, fireworks, named nighttime
+  projections) → **Entertainment**; workshops, non-wait-tracked theater
+  experiences and curated self-guided exhibitions (Savi's Workshop, Droid
+  Depot, Olaf Draws!, Once Upon a Studio Theater, Walt Disney Presents) →
+  **Experience**. Provider (Disney, ThemeParks.wiki, Queue-Times)
+  classifications inform DWP's classification but never dictate it: e.g.
+  both Disney and ThemeParks class Once Upon a Studio Theater as an attraction,
+  yet DWP lists it as an Experience because it has no wait row or showtimes.
+  Reclassify one identity at a time on evidence (never by provider type or
+  blanket rule); existing exclusions stand (character meets, roaming
+  entertainment, umbrella locations, Muppets/Cosmic Rewind/Alien Swirling
+  Saucers overlays). A reclassified identity carries
+  `reclassifiedFromEntertainment: true` (Attraction: shared mock; Experience:
+  `experienceSuggestions.ts`) so historical saved/imported/synced items with a
+  stored `type: "entertainment"` still resolve through the shared
+  `resolvePlannerItemEffectiveType`; its Entertainment catalog entry, provider
+  mapping and lifecycle eligibility are removed (the Entertainment alias moves
+  to the new catalog's alias map).
 - Character meets and roaming entertainment stay excluded from the curated
   Entertainment catalog unless explicitly approved as exceptions.
 - Provider-discovered content may be preserved (e.g. the `providerOnly`
