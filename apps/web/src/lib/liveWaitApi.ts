@@ -1963,6 +1963,13 @@ export const DEV_VARIANT_NORMALIZATION_CASES: Array<{
     check: devOverlayCheck("dl-space-mountain", { displayName: undefined, status: "OPERATING", waitMins: 60, updatedAt: "2026-12-02T19:55:00Z" }),
   },
   {
+    description: "Hyperspace Mountain 2027: official window (2027-04-01..05-23) → overlay name; stale aliased row before the start (2027-03-15) and after the end (2027-06-15) → canonical display, live status/wait unchanged",
+    resortId: "DLR", parkId: "disneyland", now: new Date("2027-04-15T20:00:00Z"),
+    body: devOverlayBody("Tomorrowland", devQTRide(990001, "Hyperspace Mountain", true, 70, "2027-04-15T19:58:00Z")),
+    check: (result) => devOverlayCheck("dl-space-mountain", { displayName: "Hyperspace Mountain", status: "OPERATING", waitMins: 70, updatedAt: "2027-04-15T19:58:00Z" })(result)
+      ?? [["2027-03-15", "2027-03-15T19:58:00Z"], ["2027-06-15", "2027-06-15T19:58:00Z"]].map(([d, u]) => devOverlayCheck("dl-space-mountain", { displayName: undefined, status: "OPERATING", waitMins: 70, updatedAt: u })(devNormalizeQueueTimesResponse(devOverlayBody("Tomorrowland", devQTRide(990001, "Hyperspace Mountain", true, 70, u)), "DLR", "disneyland", new Date(`${d}T20:00:00Z`)))).find((x) => x) ?? null,
+  },
+  {
     description: "Hyperspace Mountain: provider switching with BOTH rows present — fresher open Hyperspace row wins over stale closed Space Mountain row (one card, overlay name)",
     resortId: "DLR", parkId: "disneyland", now: new Date("2026-05-10T20:00:00Z"),
     body: devOverlayBody("Tomorrowland", devQTRide(284, "Space Mountain", false, 0, "2026-05-10T18:00:00Z"), devQTRide(990001, "Hyperspace Mountain", true, 70, "2026-05-10T19:58:00Z")),

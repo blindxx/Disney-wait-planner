@@ -419,11 +419,11 @@ export const DEV_SEASONAL_ENTERTAINMENT_CASES: DevSeasonalEntertainmentCase[] = 
   // Regular seasonal events (continuous windows)
   { label: "Halloween Time window (Oct 31, Disneyland): season boost", ok: () => rank(SCREAMS, "DLR", "2026-10-31", "disneyland") === "season" },
   { label: "after Halloween Time (Nov 20): Screams demoted, Believe boosted", ok: () => rank(SCREAMS, "DLR", "2026-11-20", "disneyland") === "off-season" && rank(BELIEVE, "DLR", "2026-11-20", "disneyland") === "season" },
-  { label: "cross-year season: Holidays DLR boosts on 2027-01-04, unannounced-2027 date after it stays neutral", ok: () => rank(BELIEVE, "DLR", "2027-01-04", "disneyland") === "season" && rank(BELIEVE, "DLR", "2027-01-10", "disneyland") === "neutral" },
+  { label: "cross-year season: Holidays DLR boosts on 2027-01-04, gap after it is off-season until the announced 2027 season (cross-year 2027 → Jan 2028 resolves in season, unannounced 2028 date neutral)", ok: () => rank(BELIEVE, "DLR", "2027-01-04", "disneyland") === "season" && rank(BELIEVE, "DLR", "2027-01-10", "disneyland") === "off-season" && rank(BELIEVE, "DLR", "2027-11-20", "disneyland") === "season" && rank(BELIEVE, "DLR", "2028-01-06", "disneyland") === "season" && rank(BELIEVE, "DLR", "2028-01-07", "disneyland") === "neutral" },
   { label: "regular/limited entertainment never reordered", ok: () => rank("Fantasmic!", "DLR", "2026-11-20", "disneyland") === "neutral" && rank("Happily Ever After", "WDW", "2026-11-08", "mk") === "neutral" },
   // Unknown / historical / undated
   { label: "unannounced future season (2027-11-20) stays neutral, not confirmed", ok: () => sameAsCatalog("WDW", "2027-11-20", "mk") && rank(MERRIEST, "WDW", "2027-11-20", "mk") === "neutral" },
-  { label: "unannounced 2027 Halloween (2027-10-15, DLR) stays neutral", ok: () => sameAsCatalog("DLR", "2027-10-15", "disneyland") },
+  { label: "announced 2027 Halloween Time (2027-10-15, DLR Disneyland) is season; unannounced 2028 Halloween stays neutral", ok: () => rank(SCREAMS, "DLR", "2027-10-15", "disneyland") === "season" && sameAsCatalog("DLR", "2028-10-15", "disneyland") },
   { label: "historical date (Oct 27) is not boosted or demoted", ok: () => sameAsCatalog("WDW", "2026-10-27", "mk") },
   { label: "historical year (2025) is not boosted or demoted", ok: () => sameAsCatalog("DLR", "2025-10-31", "dca") },
   { label: "same-day (today) is not historical", ok: () => rank(HOCUS, "WDW", "2026-10-29", "mk") === "party-night" },
@@ -486,8 +486,8 @@ export const DEV_SEASONAL_ENTERTAINMENT_CASES: DevSeasonalEntertainmentCase[] = 
     SEASONAL_ENTERTAINMENT_EVENTS["Mulan's Lunar New Year Procession"]?.length === 1 &&
     SEASONAL_ENTERTAINMENT_EVENTS["Mulan's Lunar New Year Procession"][0].eventId === "lunar-new-year-dca" &&
     SEASONAL_ENTERTAINMENT_EVENTS["Mulan's Lunar New Year Procession"][0].kind === "season" },
-  { label: "14.6A: Mulan's procession is neutral for an unannounced 2027 Lunar New Year date (never demoted/boosted without a season record)", ok: () =>
-    rank("Mulan's Lunar New Year Procession", "DLR", "2027-02-10", "dca") === "neutral" },
+  { label: "14.6A: Mulan's procession is season on announced 2027 Lunar New Year dates and neutral for an unannounced 2028 date (never demoted/boosted without a season record)", ok: () =>
+    rank("Mulan's Lunar New Year Procession", "DLR", "2027-02-10", "dca") === "season" && rank("Mulan's Lunar New Year Procession", "DLR", "2028-02-10", "dca") === "neutral" },
   // Phase 14.4B: Frightfully Fun Parade — confirmed absent from the 2026 Oogie Boogie Bash season
   { label: "14.4B: Frightfully Fun Parade is confirmed off-season on an OBB night (Oct 31, DCA) — absent for 2026", ok: () => rank("Frightfully Fun Parade", "DLR", "2026-10-31", "dca") === "off-season" },
   { label: "14.4B: Frightfully Fun Parade off-season throughout 2026 (today, Nov, Dec) incl. unresolved park", ok: () =>
@@ -495,8 +495,8 @@ export const DEV_SEASONAL_ENTERTAINMENT_CASES: DevSeasonalEntertainmentCase[] = 
     rank("Frightfully Fun Parade", "DLR", "2026-10-31", null) === "off-season" },
   { label: "14.4B: Frightfully Fun Parade absence is DCA-park-bound (Disneyland day neutral) and DLR-resort-bound (WDW neutral)", ok: () =>
     rank("Frightfully Fun Parade", "DLR", "2026-10-31", "disneyland") === "neutral" && rank("Frightfully Fun Parade", "WDW", "2026-10-31", "mk") === "neutral" },
-  { label: "14.4B: Frightfully Fun Parade future seasons stay unknown/neutral — not permanently cancelled", ok: () =>
-    ["2027-10-30", "2027-10-31", "2028-10-31"].every((d) => rank("Frightfully Fun Parade", "DLR", d, "dca") === "neutral") },
+  { label: "14.4B: Frightfully Fun Parade seasons beyond announced ones stay unknown/neutral — not permanently cancelled (2027 Halloween Time/Oogie nights announced; 2028 neutral)", ok: () =>
+    rank("Frightfully Fun Parade", "DLR", "2027-10-30", "dca") === "off-season" && rank("Frightfully Fun Parade", "DLR", "2027-10-31", "dca") === "party-night" && rank("Frightfully Fun Parade", "DLR", "2028-10-31", "dca") === "neutral" },
   { label: "14.4B: Frightfully Fun Parade past 2026 dates are historical (no reordering)", ok: () => rank("Frightfully Fun Parade", "DLR", "2026-10-20", "dca") === "neutral" },
   { label: "14.4B: Frightfully Fun Parade demoted, never removed — still suggestible/resolvable for old plans", ok: () => {
     const p = part("DLR", "2026-10-31", "dca");
@@ -541,10 +541,10 @@ export const DEV_SEASONAL_ENTERTAINMENT_CASES: DevSeasonalEntertainmentCase[] = 
     rank("Frozen Holiday Surprise", "WDW", "2027-01-07", "mk") === "neutral" &&
     rank("Frozen Holiday Surprise", "WDW", "2027-11-20", "mk") === "neutral" &&
     rank("Frozen Holiday Surprise", "WDW", "2026-11-21", "epcot") === "neutral" },
-  { label: "14.4B: Plaza de la Familia Storytellers — season through Nov 2 2026, off-season after, unknown 2027", ok: () => {
+  { label: "14.4B: Plaza de la Familia Storytellers — season through Nov 2 2026, off-season after, 2027 season through Nov 2, unknown 2028", ok: () => {
     const n = "The Storytellers of Plaza de la Familia Celebrate The Musical World of Coco!";
     return rank(n, "DLR", "2026-10-29", "dca") === "season" && rank(n, "DLR", "2026-11-03", "dca") === "off-season" &&
-      rank(n, "DLR", "2026-11-03", "disneyland") === "neutral" && rank(n, "DLR", "2027-09-01", "dca") === "neutral";
+      rank(n, "DLR", "2026-11-03", "disneyland") === "neutral" && rank(n, "DLR", "2027-09-01", "dca") === "season" && rank(n, "DLR", "2027-11-03", "dca") === "off-season" && rank(n, "DLR", "2028-09-01", "dca") === "neutral";
   } },
   { label: "14.4B: provider-only festival rows are 'season' kind with a continuous park-admission event in the row's park", ok: () => {
     const seasonRows = SEASONAL_PROVIDER_ONLY_EVENTS.filter((r) => r.associations.every((a) => a.kind === "season"));
@@ -560,19 +560,19 @@ export const DEV_SEASONAL_ENTERTAINMENT_CASES: DevSeasonalEntertainmentCase[] = 
     return rank(n, "WDW", "2026-11-12", "epcot") === "season" && rank(n, "WDW", "2026-11-16", "epcot") === "season" &&
       rank(n, "WDW", "2026-11-17", "epcot") === "off-season" && rank(n, "WDW", "2026-11-21", "epcot") === "off-season" && rank(n, "WDW", "2027-09-15", "epcot") === "neutral";
   } },
-  { label: "14.4B: DCA Food & Wine acts off-season in Nov 2026, unknown in 2027; Toy Drummers season Nov 13 – Jan 6, unknown after", ok: () => {
+  { label: "14.4B: DCA Food & Wine acts off-season in Nov 2026, in season Mar 5 – Apr 26 2027, unknown in 2028; Toy Drummers season Nov 13 – Jan 6, off-season in the 2027 gap, season again from Nov 12 2027", ok: () => {
     const chefs = "4b7f57a0-c841-43d1-8abb-d13a3b7f2597", kitties = "2fdd02e8-3835-4ef8-bd07-4c3332fb84fa", drummers = "e9c263c4-80dc-4431-bfc9-581a0ff1f578";
-    return prank("dca", chefs, "DLR", "2026-11-10") === "off-season" && prank("dca", kitties, "DLR", "2026-11-10") === "off-season" && prank("dca", chefs, "DLR", "2027-03-15") === "neutral" &&
-      prank("dca", drummers, "DLR", "2026-11-12") === "off-season" && prank("dca", drummers, "DLR", "2026-11-13") === "season" && prank("dca", drummers, "DLR", "2027-01-06") === "season" && prank("dca", drummers, "DLR", "2027-01-07") === "neutral";
+    return prank("dca", chefs, "DLR", "2026-11-10") === "off-season" && prank("dca", kitties, "DLR", "2026-11-10") === "off-season" && prank("dca", chefs, "DLR", "2027-03-15") === "season" && prank("dca", chefs, "DLR", "2027-05-01") === "off-season" && prank("dca", chefs, "DLR", "2028-03-15") === "neutral" &&
+      prank("dca", drummers, "DLR", "2026-11-12") === "off-season" && prank("dca", drummers, "DLR", "2026-11-13") === "season" && prank("dca", drummers, "DLR", "2027-01-06") === "season" && prank("dca", drummers, "DLR", "2027-01-07") === "off-season" && prank("dca", drummers, "DLR", "2027-11-20") === "season";
   } },
   // ---- Holidays at the Disneyland Resort 2026 refresh ----
   { label: "DLR holidays 2026: new curated shows (both parks) carry holidays-dlr season associations and resolve in the catalog", ok: () =>
     ["Wintertime Enchantment", "\"it's a small world\" Holiday Clock Parade and Projection Show", "Disney Holiday Dance Party", "Mirabel's Gifts of the Season", "A Musical Christmas with Mariachi Alegría de Disneyland & Miguel!"]
       .every((n) => ENTERTAINMENT_PLACES.some((p) => p.name === n && p.resort === "DLR" && p.availabilityType === "seasonal" && p.availabilityTheme === "christmas") &&
         SEASONAL_ENTERTAINMENT_EVENTS[n]?.length === 1 && SEASONAL_ENTERTAINMENT_EVENTS[n][0].eventId === "holidays-dlr" && SEASONAL_ENTERTAINMENT_EVENTS[n][0].kind === "season") },
-  { label: "DLR holidays 2026: new shows demoted Nov 10 (before Nov 13), boosted Nov 20, unknown after Jan 6 2027, wrong-park context neutral", ok: () =>
+  { label: "DLR holidays 2026: new shows demoted Nov 10 (before Nov 13), boosted Nov 20, off-season after Jan 6 2027 until the announced 2027 season, wrong-park context neutral", ok: () =>
     rank("Wintertime Enchantment", "DLR", "2026-11-10", "disneyland") === "off-season" && rank("Wintertime Enchantment", "DLR", "2026-11-20", "disneyland") === "season" &&
-    rank("Mirabel's Gifts of the Season", "DLR", "2026-11-20", "dca") === "season" && rank("Mirabel's Gifts of the Season", "DLR", "2027-01-07", "dca") === "neutral" &&
+    rank("Mirabel's Gifts of the Season", "DLR", "2026-11-20", "dca") === "season" && rank("Mirabel's Gifts of the Season", "DLR", "2027-01-07", "dca") === "off-season" && rank("Mirabel's Gifts of the Season", "DLR", "2027-11-20", "dca") === "season" &&
     rank("Disney Holiday Dance Party", "DLR", "2026-11-12", "disneyland") === "off-season" },
   { label: "DLR holidays 2026: provider-only lighting ceremonies are holidays-dlr season rows (BVS tree lighting, small world lighting); Santa meets, bands and Toy Drummers stay as audited", ok: () =>
     prank("dca", "17f94015-f97b-44cd-b127-6a2fb6cac85d", "DLR", "2026-11-20") === "season" && prank("dca", "17f94015-f97b-44cd-b127-6a2fb6cac85d", "DLR", "2026-11-10") === "off-season" &&

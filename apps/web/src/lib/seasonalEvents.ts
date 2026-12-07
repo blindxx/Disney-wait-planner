@@ -300,6 +300,27 @@ export const DEV_SEASONAL_EVENT_CASES: DevSeasonalEventCase[] = [
       validateSeasonalEvent({ ...c, parentEventId: "nope" }).length === 1 &&
       validateSeasonalEvent({ ...c, parentEventId: "mnsshp" }).length >= 1;
   } },
+  { label: "Dec 2026: 2027 Disneyland Resort seasons (dates per Disney Parks Blog 2027 calendar)", ok: () => {
+    const want: [string, string, string][] = [
+      ["lunar-new-year-dca", "2027-01-22", "2027-02-21"], ["dca-food-and-wine", "2027-03-05", "2027-04-26"],
+      ["halloween-time-dlr", "2027-08-20", "2027-10-31"], ["plaza-de-la-familia", "2027-08-20", "2027-11-02"],
+      ["holidays-dlr", "2027-11-12", "2028-01-06"], ["oogie-boogie-bash", "2027-08-17", "2027-10-31"],
+    ];
+    return want.every(([id, st, en]) => { const r = seasonOf(id, 2027); return r.startDate === st && r.endDate === en && validateSeasonalEventSeason(r).length === 0; });
+  } },
+  { label: "Dec 2026: Oogie Boogie Bash 2027 has exactly 33 unique sorted in-window select nights; select-night semantics", ok: () => {
+    const n = seasonOf("oogie-boogie-bash", 2027).eventNights!;
+    const perMonth = (m: string) => n.filter((d) => d.startsWith(m)).length;
+    return n.length === 33 && new Set(n).size === 33 && [...n].sort().join() === n.join() && perMonth("2027-08") === 7 && perMonth("2027-09") === 13 && perMonth("2027-10") === 13 &&
+      n[0] === "2027-08-17" && n[32] === "2027-10-31" && stateOf("oogie-boogie-bash", 2027, "2027-08-17") === "scheduled" &&
+      stateOf("oogie-boogie-bash", 2027, "2027-08-18") === "not_scheduled" && stateOf("oogie-boogie-bash", 2027, "2027-10-31") === "scheduled";
+  } },
+  { label: "Dec 2026: Holidays DLR cross-year 2027 season (Jan 2028 belongs to 2027) + 2026 season preserved", ok: () => {
+    const h = seasonOf("holidays-dlr", 2027);
+    return h.endDate === "2028-01-06" && validateSeasonalEventSeason(h).length === 0 && seasonOf("holidays-dlr", 2026).endDate === "2027-01-06" &&
+      listSeasonalEventSeasons("holidays-dlr").map((x) => x.seasonYear).join() === "2027,2026";
+  } },
+  { label: "Dec 2026: 2026 DLR seasons unchanged", ok: () => seasonOf("oogie-boogie-bash", 2026).eventNights!.length === 33 && seasonOf("halloween-time-dlr", 2026).startDate === "2026-08-21" && seasonOf("lunar-new-year-dca", 2026).startDate === "2026-01-23" && seasonOf("dca-food-and-wine", 2026).endDate === "2026-04-27" && seasonOf("plaza-de-la-familia", 2026).endDate === "2026-11-02" },
   { label: "validator catches bad record", ok: () => validateSeasonalEventSeason({ eventId: "mvmcp", seasonYear: 2025, startDate: "2026-11-08", endDate: "2026-11-07", eventNights: ["2026-11-09", "2026-11-08"], sourceUrl: "http://x", verifiedOn: "nope" }).length >= 5 },
 ];
 

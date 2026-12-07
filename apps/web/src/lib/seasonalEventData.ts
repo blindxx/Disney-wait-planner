@@ -224,6 +224,38 @@ export const SEASONAL_EVENT_SEASONS: SeasonalEventSeasonRecord[] = [
     sourceUrl: `${DPB}/wdw/epcot-international-flower-and-garden-festival-dates-and-details/`, sourcePublishedDate: "2026-09-10", verifiedOn: "2026-10-29",
     note: "Source text gives month/day only; year follows from its September 2026 publication and 2027 title.",
   },
+  // ── 2027 Disneyland Resort seasons (Disney Parks Blog 2027 calendar, 2026-12-01) ──
+  {
+    eventId: "lunar-new-year-dca", seasonYear: 2027, startDate: "2027-01-22", endDate: "2027-02-21",
+    sourceUrl: `${DPB}/dlr/disneyland-2027-calendar-events-and-offers/`, sourcePublishedDate: "2026-12-01", verifiedOn: "2026-12-07",
+  },
+  {
+    eventId: "dca-food-and-wine", seasonYear: 2027, startDate: "2027-03-05", endDate: "2027-04-26",
+    sourceUrl: `${DPB}/dlr/disneyland-2027-calendar-events-and-offers/`, sourcePublishedDate: "2026-12-01", verifiedOn: "2026-12-07",
+  },
+  {
+    eventId: "oogie-boogie-bash", seasonYear: 2027, startDate: "2027-08-17", endDate: "2027-10-31",
+    eventNights: [
+      "2027-08-17", "2027-08-19", "2027-08-22", "2027-08-24", "2027-08-26", "2027-08-29", "2027-08-31",
+      "2027-09-02", "2027-09-05", "2027-09-07", "2027-09-09", "2027-09-12", "2027-09-14", "2027-09-16", "2027-09-19", "2027-09-21", "2027-09-23", "2027-09-26", "2027-09-28", "2027-09-30",
+      "2027-10-03", "2027-10-05", "2027-10-07", "2027-10-10", "2027-10-12", "2027-10-14", "2027-10-17", "2027-10-19", "2027-10-21", "2027-10-24", "2027-10-26", "2027-10-28", "2027-10-31",
+    ],
+    sourceUrl: `${DPB}/dlr/disneyland-2027-calendar-events-and-offers/`, sourcePublishedDate: "2026-12-01", verifiedOn: "2026-12-07",
+    note: "33 select nights (7 Aug, 13 Sep, 13 Oct), matching the source's \"33 select nights\".",
+  },
+  {
+    eventId: "halloween-time-dlr", seasonYear: 2027, startDate: "2027-08-20", endDate: "2027-10-31",
+    sourceUrl: `${DPB}/dlr/disneyland-2027-calendar-events-and-offers/`, sourcePublishedDate: "2026-12-01", verifiedOn: "2026-12-07",
+  },
+  {
+    eventId: "plaza-de-la-familia", seasonYear: 2027, startDate: "2027-08-20", endDate: "2027-11-02",
+    sourceUrl: `${DPB}/dlr/disneyland-2027-calendar-events-and-offers/`, sourcePublishedDate: "2026-12-01", verifiedOn: "2026-12-07",
+  },
+  {
+    eventId: "holidays-dlr", seasonYear: 2027, startDate: "2027-11-12", endDate: "2028-01-06",
+    sourceUrl: `${DPB}/dlr/disneyland-2027-calendar-events-and-offers/`, sourcePublishedDate: "2026-12-01", verifiedOn: "2026-12-07",
+    note: "Cross-year season; January 2028 dates belong to the 2027 season.",
+  },
   // ── 2025 season (verified records only) ──────────────────────────────
   {
     eventId: "epcot-food-and-wine", seasonYear: 2025, startDate: "2025-08-28", endDate: "2025-11-22",
