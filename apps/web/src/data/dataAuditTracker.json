@@ -1268,6 +1268,109 @@
           ]
         }
       ]
+    },
+    {
+      "trackerId": "DA-0020",
+      "type": "experience",
+      "resort": "WDW",
+      "parkId": "hs",
+      "name": "Once Upon a Studio Theater",
+      "topic": "identity",
+      "audit": {
+        "status": "pending_implementation",
+        "episode": 1,
+        "action": "Resolve after PR #236 review; confirm no duplicate Entertainment listing and that historical entertainment-typed plan items resolve as Experience.",
+        "lastReviewed": "2026-12-07"
+      },
+      "history": [
+        {
+          "date": "2026-12-07",
+          "kind": "opened",
+          "status": "open",
+          "episode": 1,
+          "topic": "identity",
+          "summary": "Once Upon a Studio Theater (Hollywood Studios, Animation Courtyard) was catalogued as Entertainment but is a non-wait-tracked theater experience: the official page lists no queue, wait or showtimes, and it had no provider entity of its own (unmapped, venue-hosted). Disney and ThemeParks class it as an attraction; DWP's taxonomy puts non-wait-tracked theater experiences in Experiences.",
+          "evidence": [
+            {
+              "date": "2026-12-07",
+              "note": "Official page: a theater showing the Emmy Award-winning short film inside The Magic of Disney Animation building; operating hours listed, no wait time or showtimes.",
+              "url": "https://disneyworld.disney.go.com/attractions/hollywood-studios/once-upon-a-studio/"
+            },
+            {
+              "date": "2026-12-07",
+              "note": "Prior Entertainment mapping was intentionally unmapped (no distinct provider entity).",
+              "ref": "apps/web/src/lib/themeParksEntertainmentMapping.ts"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "status_changed",
+          "status": "pending_implementation",
+          "episode": 1,
+          "summary": "Implemented on branch (EXP.2 Olaf Draws! pattern): Experience catalog entry with reclassifiedFromEntertainment true and the same Hollywood Studios / Animation Courtyard metadata; the \"once upon a studio\" alias moved to the Experience alias map; the Entertainment entry, provider mapping and lifecycle eligibility removed. Historical type:\"entertainment\" items resolve as Experience via the shared effective-type resolver; it is listed in My Plans as an Experience and not in Wait Times or All Entertainment.",
+          "decision": "Hold as pending_implementation until PR #236 is reviewed.",
+          "evidence": [
+            {
+              "date": "2026-12-07",
+              "note": "Experience catalog entry and alias.",
+              "ref": "apps/web/src/lib/experienceSuggestions.ts"
+            }
+          ],
+          "relatedPrs": [
+            "blindxx/Disney-wait-planner#236"
+          ]
+        }
+      ]
+    },
+    {
+      "trackerId": "DA-0021",
+      "type": "experience",
+      "resort": "WDW",
+      "parkId": "hs",
+      "name": "Walt Disney Presents",
+      "topic": "identity",
+      "audit": {
+        "status": "pending_implementation",
+        "episode": 1,
+        "action": "Resolve after PR #236 review; confirm it appears only as an Experience (no wait row, entertainment mapping or theater identity).",
+        "lastReviewed": "2026-12-07"
+      },
+      "history": [
+        {
+          "date": "2026-12-07",
+          "kind": "opened",
+          "status": "open",
+          "episode": 1,
+          "topic": "identity",
+          "summary": "Walt Disney Presents (Hollywood Studios, Animation Courtyard) was absent from the Experience catalog: an official self-guided gallery exhibit with an optional documentary screening, a curated plan-worthy experience.",
+          "evidence": [
+            {
+              "date": "2026-12-07",
+              "note": "Official page: \"Walt Disney Presents: Gallery Exhibit & Self-Guided Tour\", located in Animation Courtyard; a documentary follows the tour (screening offerings and times may vary); no wait time, queue or showtimes listed.",
+              "url": "https://disneyworld.disney.go.com/attractions/hollywood-studios/walt-disney-presents/"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "status_changed",
+          "status": "pending_implementation",
+          "episode": 1,
+          "summary": "Implemented on branch: Experience catalog entry (Hollywood Studios / Animation Courtyard). No separate theater identity, wait row or entertainment mapping; not marked reclassified (no Entertainment history). The provider-only Meet Ariel character meet that shares the venue stays out of catalog scope.",
+          "decision": "Hold as pending_implementation until PR #236 is reviewed.",
+          "evidence": [
+            {
+              "date": "2026-12-07",
+              "note": "Experience catalog entry.",
+              "ref": "apps/web/src/lib/experienceSuggestions.ts"
+            }
+          ],
+          "relatedPrs": [
+            "blindxx/Disney-wait-planner#236"
+          ]
+        }
+      ]
     }
   ]
 }

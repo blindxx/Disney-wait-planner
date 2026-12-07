@@ -29,7 +29,8 @@
  *   Jamboree, Mickey's PhilharMagic, Turtle Talk with Crush and (Dec 2026)
  *   Zootopia: Better Zoogether! were
  *   reclassified to the Attractions catalog (Phase 12 boundary) and carry no
- *   mapping here. No attraction-level ThemeParks mapping exists yet.
+ *   mapping here. Attraction-level ThemeParks identity lives in
+ *   `themeParksCatalogMapping.ts` (explicit, park-qualified; Phase 14.8A), not here.
  * - No runtime fuzzy/name-based remapping: lookups are exact-key against this
  *   table. Provider drift (entity gone, moved park, changed type, renamed)
  *   surfaces as a finding from `verifyEntertainmentMapping`; it never
@@ -249,7 +250,6 @@ export const THEMEPARKS_ENTERTAINMENT_MAPPING: EntertainmentProviderMapping[] = 
   mapped("Disney Villains: Unfairly Ever After", "hs", show("69cb35f2-c58e-4b44-88c9-ea0cc720e075", "Disney Villains: Unfairly Ever After")),
   mapped("The Little Mermaid – A Musical Adventure", "hs", show("a7763ca6-bca3-4e78-b75c-22886aa06bec", "The Little Mermaid – A Musical Adventure")),
   mapped("Disney Jr. Mickey Mouse Clubhouse Live!", "hs", show("1bbce25c-36eb-4d16-9216-4a1bbd46932b", "Disney Jr. Mickey Mouse Clubhouse Live!")),
-  unmapped("Once Upon a Studio Theater", "hs", `${NOT_IN_PROVIDER}; no distinct provider entity (venue-hosted)`),
   // Disney Jollywood Nights (party) shows: provider names carry an "at Disney Jollywood Nights" suffix (naming variant → name_drift warning only).
   mapped("Disney Holidays in Hollywood", "hs", show("f13be6e2-40fd-46d2-895f-eef97bf65d3b", "Disney Holidays in Hollywood at Disney Jollywood Nights")),
   mapped("What’s This? Tim Burton’s The Nightmare Before Christmas Sing-Along", "hs", show("50b2b97f-415d-447f-9198-cebf57755858", "What’s This? Tim Burton’s The Nightmare Before Christmas Sing-Along at Disney Jollywood Nights")),
@@ -881,7 +881,6 @@ export function runDevThemeParksEntertainmentMappingCases(): string[] {
       ["Remember… Dreams Come True", "disneyland"], ["The Muppets Take Carthay Circle", "dca"],
       ["Frightfully Fun Parade", "dca"],
       ["Candlelight Processional", "epcot"], ["JOYFUL! A Celebration of the Season", "epcot"],
-      ["Once Upon a Studio Theater", "hs"],
     ];
     check("14.4B preserved: genuinely unmapped entries stay unmapped with a reason (never invented)",
       stillUnmapped.every(([n, p]) => { const m = getEntertainmentProviderMapping(n, p); return m?.disposition === "unmapped" && m.reason.trim() !== ""; }));

@@ -25,6 +25,10 @@
  * single shared resolver responsible for that narrow, explicit historical-
  * compatibility override (never broad string matching).
  *
+ * Dec 2026: Once Upon a Studio Theater moved here from Entertainment (same
+ * override, same carried-over "once upon a studio" alias), and Walt Disney
+ * Presents (curated self-guided exhibit) was added as a new entry.
+ *
  * Mirrors the active+legacy/resolver/context pattern established by
  * diningSuggestions.ts/entertainmentSuggestions.ts exactly: `EXPERIENCE_PLACES`
  * is the ACTIVE/current catalog, `LEGACY_EXPERIENCE_PLACES` (currently empty —
@@ -106,6 +110,13 @@ export const EXPERIENCE_PLACES: ExperiencePlace[] = [
   { name: "Droid Depot", resort: "DLR", location: "Disneyland Park", parkId: "disneyland", land: "Star Wars: Galaxy’s Edge", reclassifiedFromEntertainment: true },
   { name: "Droid Depot", resort: "WDW", location: "Hollywood Studios", parkId: "hs", land: "Star Wars: Galaxy’s Edge", reclassifiedFromEntertainment: true },
   { name: "Olaf Draws!", resort: "WDW", location: "Hollywood Studios", parkId: "hs", land: "Animation Courtyard", reclassifiedFromEntertainment: true },
+  // Dec 2026 reclassification (EXP.2 Olaf Draws! pattern): a non-wait-tracked theater experience (official page: short film
+  // screening in the Magic of Disney Animation building; no queue/wait/showtimes published). Providers class it as an attraction,
+  // but DWP treats it as an Experience. Metadata and the "once upon a studio" alias are carried over unchanged from Entertainment.
+  { name: "Once Upon a Studio Theater", resort: "WDW", location: "Hollywood Studios", parkId: "hs", land: "Animation Courtyard", reclassifiedFromEntertainment: true },
+  // Dec 2026 addition: curated self-guided gallery exhibit with an optional documentary screening (official page, Animation
+  // Courtyard). No separate theater identity, wait row or entertainment mapping; never marked reclassified (new to the catalog).
+  { name: "Walt Disney Presents", resort: "WDW", location: "Hollywood Studios", parkId: "hs", land: "Animation Courtyard" },
 ];
 
 const EXPERIENCE_KEYS: Set<string> = new Set(
@@ -207,6 +218,8 @@ const EXPERIENCE_ALIASES: Record<string, string> = {
   "build droid": "droid depot",
   "custom droid": "droid depot",
   "astromech droid": "droid depot",
+  // Dec 2026: carried over unchanged from ENTERTAINMENT_ALIASES (Once Upon a Studio Theater reclassification).
+  "once upon a studio": "once upon a studio theater",
 };
 
 /**
@@ -433,6 +446,24 @@ export const DEV_RECLASSIFIED_FROM_ENTERTAINMENT_CASES: Array<{
     name: "Olaf Draws!",
     resort: "WDW",
     expected: true,
+  },
+  {
+    description: "Once Upon a Studio Theater canonical name is marked reclassified (Dec 2026)",
+    name: "Once Upon a Studio Theater",
+    resort: "WDW",
+    expected: true,
+  },
+  {
+    description: "Once Upon a Studio Theater's carried-over 'once upon a studio' alias resolves to the same marked identity",
+    name: "once upon a studio",
+    resort: "WDW",
+    expected: true,
+  },
+  {
+    description: "Walt Disney Presents is an Experience but is NEVER marked reclassified (new addition, no Entertainment history)",
+    name: "Walt Disney Presents",
+    resort: "WDW",
+    expected: false,
   },
   {
     description: "Bibbidi Bobbidi Boutique is NEVER marked reclassified",

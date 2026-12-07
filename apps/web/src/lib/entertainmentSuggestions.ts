@@ -25,8 +25,8 @@
  *
  * Catalog refresh note: "The Magic of Disney Animation" (Hollywood
  * Studios) is an umbrella location/collection, not itself an entry here —
- * of its individually plan-worthy pieces, only Once Upon a Studio Theater
- * remains catalogued here. Olaf Draws! was cataloged here through EXP.1 as
+ * of its individually plan-worthy pieces, none remain catalogued here (Once Upon
+ * a Studio Theater moved to the Experience catalog in Dec 2026). Olaf Draws! was cataloged here through EXP.1 as
  * a deliberate scope exception (not a conventional show, but guests plan
  * around it the same way) — EXP.2 moved it to the Experience catalog
  * (experienceSuggestions.ts) instead, alongside Savi's Workshop and Droid
@@ -240,12 +240,11 @@ export const ENTERTAINMENT_PLACES: EntertainmentPlace[] = [
   { name: "Jingle Bell, Jingle BAM!", resort: "WDW", location: "Hollywood Studios", parkId: "hs", land: "Hollywood Boulevard", availabilityType: "seasonal", availabilityTheme: "christmas" },
   // ---- Hollywood Studios — The Magic of Disney Animation collection ----
   // The Magic of Disney Animation itself is an umbrella location, not an
-  // individual plan-worthy entry. Of its individually plan-worthy pieces,
-  // only Once Upon a Studio Theater is catalogued here — Olaf Draws! moved
-  // to the Experience catalog in EXP.2 (see module doc comment above). Off
-  // the Page! (character meets) and Drawn to Wonderland (play area) are
-  // deliberately excluded — out of catalog scope.
-  { name: "Once Upon a Studio Theater", resort: "WDW", location: "Hollywood Studios", parkId: "hs", land: "Animation Courtyard", availabilityType: "regular" },
+  // individual plan-worthy entry. Its individually plan-worthy pieces (Olaf
+  // Draws! in EXP.2; Once Upon a Studio Theater in Dec 2026) live in the
+  // Experience catalog — no entries remain here. Off the Page! (character
+  // meets) and Drawn to Wonderland (play area) are deliberately excluded —
+  // out of catalog scope.
 
   // ---- Animal Kingdom ----
   { name: "Festival of the Lion King", resort: "WDW", location: "Animal Kingdom", parkId: "ak", land: "Africa", availabilityType: "regular" },
@@ -389,7 +388,6 @@ const ENTERTAINMENT_ALIASES: Record<string, string> = {
   "little mermaid musical adventure": "the little mermaid a musical adventure",
   "mickey mouse clubhouse live": "disney jr mickey mouse clubhouse live",
   "mickey mouse clubhouse": "disney jr mickey mouse clubhouse live",
-  "once upon a studio": "once upon a studio theater",
   // World of Color's specific edition (e.g. "– ONE", "Happiness!") rotates
   // over time; the canonical entry stays the durable "World of Color"
   // umbrella name so saved/imported plans keep resolving as editions

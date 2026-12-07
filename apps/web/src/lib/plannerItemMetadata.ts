@@ -526,6 +526,36 @@ export const DEV_PLANNER_ITEM_METADATA_CASES: Array<{
       parkId: "hs", land: "Animation Courtyard", lifecycle: "active",
     },
   },
+  {
+    description: "Dec 2026 active experience, WDW (Once Upon a Studio Theater, Hollywood Studios/Animation Courtyard) — reclassified from Entertainment",
+    name: "Once Upon a Studio Theater",
+    type: "experience",
+    resort: "WDW",
+    expected: {
+      type: "experience", resortId: "WDW", canonicalName: "Once Upon a Studio Theater",
+      parkId: "hs", land: "Animation Courtyard", lifecycle: "active",
+    },
+  },
+  {
+    description: "historical 'Once Upon a Studio' shorthand resolves to the canonical experience (WDW)",
+    name: "Once Upon a Studio",
+    type: "experience",
+    resort: "WDW",
+    expected: {
+      type: "experience", resortId: "WDW", canonicalName: "Once Upon a Studio Theater",
+      parkId: "hs", land: "Animation Courtyard", lifecycle: "active",
+    },
+  },
+  {
+    description: "Dec 2026 active experience, WDW (Walt Disney Presents, Hollywood Studios/Animation Courtyard)",
+    name: "Walt Disney Presents",
+    type: "experience",
+    resort: "WDW",
+    expected: {
+      type: "experience", resortId: "WDW", canonicalName: "Walt Disney Presents",
+      parkId: "hs", land: "Animation Courtyard", lifecycle: "active",
+    },
+  },
   // ---- Unknown/custom — no invented metadata ----
   {
     description: "unknown/custom attraction name",
@@ -777,6 +807,33 @@ export const DEV_RESOLVE_PLANNER_ITEM_EFFECTIVE_TYPE_CASES: Array<{
     description: "historical Olaf Draws! + explicit entertainment + no resort hint at all -> experience",
     rawType: "entertainment",
     name: "Olaf Draws!",
+    expected: "experience",
+  },
+  {
+    description: "Dec 2026 historical Once Upon a Studio Theater + explicit entertainment (WDW hint) -> experience",
+    rawType: "entertainment",
+    name: "Once Upon a Studio Theater",
+    resort: "WDW",
+    expected: "experience",
+  },
+  {
+    description: "Dec 2026 historical Once Upon a Studio Theater + explicit entertainment + DLR hint (WDW-only) -> experience regardless",
+    rawType: "entertainment",
+    name: "Once Upon a Studio Theater",
+    resort: "DLR",
+    expected: "experience",
+  },
+  {
+    description: "Dec 2026 historical 'Once Upon a Studio' alias + explicit entertainment, no resort -> experience",
+    rawType: "entertainment",
+    name: "Once Upon a Studio",
+    expected: "experience",
+  },
+  {
+    description: "Dec 2026 Walt Disney Presents with no stored type infers experience",
+    rawType: undefined,
+    name: "Walt Disney Presents",
+    resort: "WDW",
     expected: "experience",
   },
   // Savi's Workshop and Droid Depot exist identically-named at BOTH resorts,

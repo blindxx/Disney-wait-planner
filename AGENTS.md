@@ -952,6 +952,27 @@ effective park only when a performance is CONFIRMED that date. Past/invalid date
   throughout operating hours; **Entertainment** = a discrete scheduled
   performance where showtime is the useful planning constraint. An entry
   lives in exactly one active catalog — no duplicate active identities.
+- Classification summary: wait-tracked rides and theater attractions that run
+  on a repeating cycle with a live wait (Tiki Room, PhilharMagic, Country Bear,
+  Turtle Talk, Zootopia: Better Zoogether!) → **Attraction**; scheduled or
+  dedicated performances (shows, parades, fireworks, named nighttime
+  projections) → **Entertainment**; workshops, non-wait-tracked theater
+  experiences and curated self-guided exhibitions (Savi's Workshop, Droid
+  Depot, Olaf Draws!, Once Upon a Studio Theater, Walt Disney Presents) →
+  **Experience**. Provider (Disney, ThemeParks.wiki, Queue-Times)
+  classifications inform DWP's classification but never dictate it: e.g.
+  both Disney and ThemeParks class Once Upon a Studio Theater as an attraction,
+  yet DWP lists it as an Experience because it has no wait row or showtimes.
+  Reclassify one identity at a time on evidence (never by provider type or
+  blanket rule); existing exclusions stand (character meets, roaming
+  entertainment, umbrella locations, Muppets/Cosmic Rewind/Alien Swirling
+  Saucers overlays). A reclassified identity carries
+  `reclassifiedFromEntertainment: true` (Attraction: shared mock; Experience:
+  `experienceSuggestions.ts`) so historical saved/imported/synced items with a
+  stored `type: "entertainment"` still resolve through the shared
+  `resolvePlannerItemEffectiveType`; its Entertainment catalog entry, provider
+  mapping and lifecycle eligibility are removed (the Entertainment alias moves
+  to the new catalog's alias map).
 - Character meets and roaming entertainment stay excluded from the curated
   Entertainment catalog unless explicitly approved as exceptions.
 - Provider-discovered content may be preserved (e.g. the `providerOnly`

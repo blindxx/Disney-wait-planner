@@ -812,7 +812,10 @@ export function runDevEntertainmentAllCases(): string[] {
     const cur = full.entries.filter((e) => e.source === "curated");
     check("14.4B inventory: every active curated HS entry is listed exactly once", cur.length === hsPlaces.length && new Set(cur.map((e) => e.name)).size === hsPlaces.length && hsPlaces.every((p) => cur.some((e) => e.name === p.name)));
     check("14.4B inventory: ids unique and provider-only still listed beside curated", new Set(full.entries.map((e) => e.id)).size === full.entries.length && full.entries.some((e) => e.source === "provider_only" && e.name === "Provider Street Band"));
-    const studio = byName(full, "Once Upon a Studio Theater")!;
+    // Dec 2026: Once Upon a Studio Theater moved to Experiences, so the unmapped-curated fixture is Disneyland's unmapped Wondrous Journeys.
+    const dlFull = buildParkAllEntertainment("disneyland", live([]), NOW);
+    const studio = byName(dlFull, "Wondrous Journeys")!;
+    check("Dec 2026: Once Upon a Studio Theater / Walt Disney Presents are Experiences, never listed in All Entertainment (listed nowhere in HS entries)", !full.entries.some((e) => /once upon a studio|walt disney presents/i.test(e.name)));
     check("14.4B unmapped: listed with status 'unmapped' and a truthful non-blank message", !!studio && studio.source === "curated" && studio.showtime.status === "unmapped" && allEntryViewAt(studio, NOW).collapsedText === "Showtimes not tracked");
     check("14.4B unmapped: 'not tracked' is distinct from 'none posted' and 'unavailable'", studio.showtime.message !== SHOWTIME_STATUS_MESSAGES.none_posted && studio.showtime.message !== SHOWTIME_STATUS_MESSAGES.unavailable);
     const glisten = byName(full, "Glisten!")!;
@@ -821,9 +824,10 @@ export function runDevEntertainmentAllCases(): string[] {
     const f = byName(full, "Fantasmic!")!;
     check("14.4B live-backed curated entry unchanged (upcoming times from provider)", allEntryViewAt(f, NOW).status === "upcoming" && allEntryViewAt(f, NOW).collapsedText === "7:30 PM • 9:00 PM");
     check("14.4B filters: Operating-only excludes unmapped/dormant entries", filterAllEntertainment(full.entries, { operatingOnly: true }).map((e) => e.name).sort().join() === ["Fantasmic!", "Provider Street Band"].sort().join());
-    check("14.4B filters: land filter keeps an unmapped curated entry under its catalog land", filterAllEntertainment(full.entries, { land: "Animation Courtyard" }).some((e) => e.name === "Once Upon a Studio Theater") && allEntertainmentLands(full.entries).includes("Animation Courtyard"));
+    check("14.4B filters: land filter keeps an unmapped curated entry under its catalog land", filterAllEntertainment(dlFull.entries, { land: "Main Street, U.S.A." }).some((e) => e.name === "Wondrous Journeys") && allEntertainmentLands(dlFull.entries).includes("Main Street, U.S.A."));
     const sorted = sortAllEntertainment(full.entries, NOW).map((e) => e.name);
-    check("14.4B sorting: upcoming first, then unknown (unavailable) before unmapped", sorted[0] === "Fantasmic!" && sorted.indexOf("Glisten!") < sorted.indexOf("Once Upon a Studio Theater"));
+    const dlSorted = sortAllEntertainment(dlFull.entries, NOW).map((e) => e.name);
+    check("14.4B sorting: upcoming first, then unknown (unavailable) before unmapped", sorted[0] === "Fantasmic!" && dlSorted.indexOf("Fantasmic!") < dlSorted.indexOf("Wondrous Journeys"));
     check("14.4B empty states: valid-empty live still lists curated entries, none with fabricated times", (() => {
       const e = buildParkAllEntertainment("hs", live([]), NOW);
       return e.error === null && e.entries.length === hsPlaces.length && e.entries.every((x) => x.showtime.performances.length === 0 && (x.showtime.status === "unavailable" || x.showtime.status === "unmapped"));
