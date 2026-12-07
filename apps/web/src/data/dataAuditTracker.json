@@ -369,7 +369,7 @@
           "evidence": [
             {
               "date": "2026-11-19",
-              "note": "Official page: offered seasonally after dusk, ~every 10 minutes; holiday edition Nov 13, 2026\u2013Jan 3, 2027.",
+              "note": "Official page: offered seasonally after dusk, ~every 10 minutes; holiday edition Nov 13, 2026–Jan 3, 2027.",
               "url": "https://disneyworld.disney.go.com/en_ca/entertainment/animal-kingdom/tree-of-life-nighttime-awakenings/"
             },
             {
@@ -580,12 +580,12 @@
           "evidence": [
             {
               "date": "2026-11-19",
-              "note": "Official 2026 lineup: acts in 2\u20134 day blocks (Mar 5 \u2013 Jun 1) with gaps (e.g. none Mar 10\u201312), so performances are not nightly.",
+              "note": "Official 2026 lineup: acts in 2–4 day blocks (Mar 5 – Jun 1) with gaps (e.g. none Mar 10–12), so performances are not nightly.",
               "url": "https://disneyparksblog.com/wdw/garden-rocks-concert-series-lineup-schedule-and-more/"
             },
             {
               "date": "2026-11-19",
-              "note": "Official 2027 post: festival Mar 10 \u2013 May 31, 2027; Garden Rocks lineup and dining-package dates still to be announced \u2014 no 2027 schedule is recorded.",
+              "note": "Official 2027 post: festival Mar 10 – May 31, 2027; Garden Rocks lineup and dining-package dates still to be announced — no 2027 schedule is recorded.",
               "url": "https://disneyparksblog.com/wdw/epcot-international-flower-and-garden-festival-dates-and-details/"
             },
             {
@@ -679,7 +679,7 @@
           "evidence": [
             {
               "date": "2026-11-19",
-              "note": "Official 2026 full concert schedule: an act for every date Aug 27 \u2013 Nov 16, 2026; \"multiple show times each night\" but no times published.",
+              "note": "Official 2026 full concert schedule: an act for every date Aug 27 – Nov 16, 2026; \"multiple show times each night\" but no times published.",
               "url": "https://disneyparksblog.com/wdw/eat-to-the-beat-lineup-full-concert-schedule/"
             },
             {
@@ -769,16 +769,16 @@
           "status": "open",
           "episode": 1,
           "topic": "seasonal",
-          "summary": "Curated seasonal show (Festival of the Holidays, unmapped \u2014 no provider SHOW) had no dated schedule; Disney published the 2026 narrator lineup and nightly times.",
+          "summary": "Curated seasonal show (Festival of the Holidays, unmapped — no provider SHOW) had no dated schedule; Disney published the 2026 narrator lineup and nightly times.",
           "evidence": [
             {
               "date": "2026-11-19",
-              "note": "Official 2026 narrator lineup: one narrator for every date Nov 27 \u2013 Dec 30; performances nightly at 4:45, 6:30 and 8:00 p.m. EST at America Gardens Theatre.",
+              "note": "Official 2026 narrator lineup: one narrator for every date Nov 27 – Dec 30; performances nightly at 4:45, 6:30 and 8:00 p.m. EST at America Gardens Theatre.",
               "url": "https://disneyparksblog.com/wdw/epcot-holiday-traditions-and-candlelight-processional-narrators-announced/"
             },
             {
               "date": "2026-11-19",
-              "note": "Festival dates Nov 27 \u2013 Dec 30, 2026 (already in the seasonal registry).",
+              "note": "Festival dates Nov 27 – Dec 30, 2026 (already in the seasonal registry).",
               "url": "https://disneyparksblog.com/wdw/epcot-festival-of-the-holidays-dates-details/"
             }
           ]
@@ -848,16 +848,16 @@
           "status": "open",
           "episode": 1,
           "topic": "seasonal",
-          "summary": "Curated seasonal show (Festival of the Arts, unmapped \u2014 no provider SHOW) had festival dates only; Disney published the 2027 dated performer pairings and nightly times.",
+          "summary": "Curated seasonal show (Festival of the Arts, unmapped — no provider SHOW) had festival dates only; Disney published the 2027 dated performer pairings and nightly times.",
           "evidence": [
             {
               "date": "2026-11-19",
-              "note": "Official schedule: six dated pairings plus a Feb 27 \u2013 Mar 1 finale (all 46 dates of Jan 15 \u2013 Mar 1, 2027); \"Each night will feature three performances\" at 5:15, 6:30 and 7:45 p.m.; finale details still to come.",
+              "note": "Official schedule: six dated pairings plus a Feb 27 – Mar 1 finale (all 46 dates of Jan 15 – Mar 1, 2027); \"Each night will feature three performances\" at 5:15, 6:30 and 7:45 p.m.; finale details still to come.",
               "url": "https://disneyparksblog.com/disney-experiences/epcot-festival-of-the-arts-2027-disney-on-broadway-concert-series-schedule/"
             },
             {
               "date": "2026-11-19",
-              "note": "Festival dates Jan 15 \u2013 Mar 1, 2027 (already in the seasonal registry).",
+              "note": "Festival dates Jan 15 – Mar 1, 2027 (already in the seasonal registry).",
               "url": "https://disneyparksblog.com/wdw/epcot-international-festival-of-the-arts-dates-and-offerings/"
             }
           ]
@@ -867,7 +867,7 @@
           "kind": "status_changed",
           "status": "pending_implementation",
           "episode": 1,
-          "summary": "Phase 14.6B implemented on branch (not yet merged): complete 2027 official schedule record (dates, performers; times for pairing nights only \u2014 the finale nights are recorded date-only until Disney publishes them).",
+          "summary": "Phase 14.6B implemented on branch (not yet merged): complete 2027 official schedule record (dates, performers; times for pairing nights only — the finale nights are recorded date-only until Disney publishes them).",
           "decision": "Hold as pending_implementation; resolve only after the branch merges and the catalog entry, association, mapping and published schedule are verified on main.",
           "evidence": [
             {
@@ -927,7 +927,7 @@
           "status": "open",
           "episode": 1,
           "topic": "seasonal",
-          "summary": "Limited-run Hyperspace Mountain overlay of Space Mountain (canonical dl-space-mountain) officially returns Apr 1 \u2013 May 23, 2027; only the 2026 open-ended overlay record existed, which could let a stale provider name show the overlay outside the confirmed 2027 dates.",
+          "summary": "Limited-run Hyperspace Mountain overlay of Space Mountain (canonical dl-space-mountain) officially returns Apr 1 – May 23, 2027; only the 2026 open-ended overlay record existed, which could let a stale provider name show the overlay outside the confirmed 2027 dates.",
           "evidence": [
             {
               "date": "2026-12-01",
@@ -956,7 +956,7 @@
           "kind": "resolved",
           "status": "resolved",
           "episode": 1,
-          "summary": "Implemented and verified in PR #235: 2027 Hyperspace Mountain overlay record (2027-04-01\u20132027-05-23, Disney Parks Blog 2027 calendar) on canonical dl-space-mountain, with the older open-ended 2026 record superseded from Jan 1 of the 2027 season year so a stale provider name cannot override the confirmed 2027 boundaries. Seasonal, overlay and tracker DEV cases, the append-only check and the production build pass; canonical identity, aliases, waits, status and dedupe unchanged.",
+          "summary": "Implemented and verified in PR #235: 2027 Hyperspace Mountain overlay record (2027-04-01–2027-05-23, Disney Parks Blog 2027 calendar) on canonical dl-space-mountain, with the older open-ended 2026 record superseded from Jan 1 of the 2027 season year so a stale provider name cannot override the confirmed 2027 boundaries. Seasonal, overlay and tracker DEV cases, the append-only check and the production build pass; canonical identity, aliases, waits, status and dedupe unchanged.",
           "decision": "Resolved: verified implementation is part of PR #235; no further audit action is open. A future run needs a new record (recurrence is never inferred).",
           "evidence": [
             {
