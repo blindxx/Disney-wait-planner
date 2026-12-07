@@ -393,6 +393,9 @@ export const ALIASES_WDW: Record<string, string> = {
   "walt disneys enchanted tiki room": "enchanted tiki room",
   "tiki room":                        "enchanted tiki room", // historical Entertainment-era shorthand
 
+  // ---- Dec 2026: Zootopia: Better Zoogether! (AK Discovery Island; moved from Entertainment aliases) ----
+  "better zoogether":                 "zootopia better zoogether",
+
   // ---- Walt Disney's Carousel of Progress (MK Tomorrowland) ----
   // "cop" is a single token — stage-2 can't reach it without an alias.
   "cop":                              "walt disneys carousel of progress",
@@ -524,6 +527,8 @@ export const DEV_PLAN_ALIAS_CASES: Array<{
   { input: "Soarin' Over California",   resort: "DLR", expectedKey: "soarin across america" }, // back-compat
   { input: "Soarin' Around the World",  resort: "DLR", expectedKey: "soarin across america" }, // back-compat
   // Phase 12 reclassified attractions (Entertainment → Attraction)
+  { input: "Zootopia: Better Zoogether!", resort: "WDW", expectedKey: "zootopia better zoogether" }, // Dec 2026 reclassification (exact canonical)
+  { input: "Better Zoogether",             resort: "WDW", expectedKey: "zootopia better zoogether" }, // historical Entertainment-era shorthand
   { input: "Walt Disney's Enchanted Tiki Room", resort: "DLR", expectedKey: "enchanted tiki room" },
   { input: "Walt Disney's Enchanted Tiki Room", resort: "WDW", expectedKey: "enchanted tiki room" },
   { input: "country bear jamboree",  resort: "WDW", expectedKey: "country bear musical jamboree" },

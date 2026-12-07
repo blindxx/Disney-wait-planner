@@ -481,10 +481,17 @@ Rules (enforced by `validateEntertainmentLifecycleRegistry`):
 - Records are never invented: each needs real source URLs/dates. Phase 14.5B
   populated the baseline (Disneyland: Paint the Night, Wondrous Journeys,
   Magic Happens Parade, Main Street Electrical Parade — inactive, hidden
-  proposed; Mickey's Mix Magic — monitored, kept visible for the future 21-day
-  detector test). Seasonal
+  proposed; Mickey's Mix Magic — monitored, no registry hide, governed by the
+  standard lifecycle rules). Seasonal
   entries such as "Disney on Broadway Concert Series" (associated with the
   Festival of the Arts) never get records.
+- Announced-but-not-yet-running shows (Dec 2026: Remember… Dreams Come True and
+  The Muppets Take Carthay Circle, both beginning 2027-02-19) are active catalog
+  entries with NO provider mapping (none invented) plus a record with assessment
+  `returning`, a confirmed `futureReturns.expectedDate`, and a `hidden` decision, so
+  they are not shown as operating before the start. An unmapped show cannot be restored
+  by a verified performance: the start-date review (`re_review_on_date`) flips the
+  decision to `visible`. Never state an end date or showtimes the source omits.
 
 **How the recurring audit reads it.** Read the file from `main`
 (`apps/web/src/data/entertainmentLifecycleRegistry.json`). Unresolved records

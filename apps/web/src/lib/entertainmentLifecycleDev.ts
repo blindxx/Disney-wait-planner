@@ -98,9 +98,9 @@ function mkEntry(parkId: ParkId, name: string, kind: "active" | "inactive" | "si
   }
 }
 const MMM = "Mickey's Mix Magic";
-/** Park-wide fixture: every eligible catalog show of the park, with `overrides` per name; others "active" (coverage). */
+/** Park-wide fixture: every eligible catalog show of the park, with `overrides` per name; others "active" (coverage), except registry-hidden shows that have not returned (no verified performance → "unknown"). */
 function mkPark(parkId: ParkId, overrides: Record<string, Parameters<typeof mkEntry>[2]>, extra: Partial<ParkEntertainmentShowtimes> = {}, date = TODAY): ParkEntertainmentShowtimes {
-  const entries = getEntertainmentForPark(parkId).map((p) => mkEntry(parkId, p.name, overrides[p.name] ?? (getEntertainmentProviderMapping(p.name, parkId)?.disposition === "mapped" ? "active" : "unmapped")));
+  const entries = getEntertainmentForPark(parkId).map((p) => mkEntry(parkId, p.name, overrides[p.name] ?? (getEntertainmentProviderMapping(p.name, parkId)?.disposition === "mapped" ? (registryHideKind(parkId, p.name) !== "none" ? "unknown" : "active") : "unmapped")));
   return { parkId, resort: parkId === "disneyland" || parkId === "dca" ? "DLR" : "WDW", localDate: date, asOf: `${date}T03:30:00Z`, fetchedLocalDate: date, stale: false, meta: { origin: "network", fetchedAt: 0 }, error: null, entries, ...extra } as ParkEntertainmentShowtimes;
 }
 
@@ -425,15 +425,15 @@ export function runDevEntertainmentLifecycleVisibilityCases(): string[] {
   // ---- baseline: registry hides applied, Mickey's Mix Magic stays visible ----
   const base = getLifecycleHiddenNames("disneyland");
   check("baseline: the four reviewed registry hides are hidden", ["Paint the Night", "Wondrous Journeys", "Magic Happens Parade", "Main Street Electrical Parade"].every((n) => base.has(n)));
-  check("baseline: Mickey's Mix Magic remains visible (detection reference case)", !base.has(MMM) && base.size === 4);
-  check("baseline: other parks have no registry hides", LIFECYCLE_PARK_IDS.filter((p) => p !== "disneyland").every((p) => getLifecycleHiddenNames(p).size === 0));
-  check("registry-hidden names stay hidden when the auto list is unknown (fail open for auto, registry preserved)", getLifecycleHiddenNames("disneyland", undefined).has("Paint the Night") && getLifecycleHiddenNames("disneyland", null).size === 4);
+  check("baseline: Mickey's Mix Magic has no registry hide (standard lifecycle rules govern it); Dec 2026 adds Remember… Dreams Come True (announced, not yet running)", !base.has(MMM) && base.size === 5 && base.has("Remember… Dreams Come True"));
+  check("baseline: only DCA's announced-not-yet-running Muppets Take Carthay Circle is registry-hidden outside Disneyland", LIFECYCLE_PARK_IDS.filter((p) => p !== "disneyland" && p !== "dca").every((p) => getLifecycleHiddenNames(p).size === 0) && getLifecycleHiddenNames("dca").size === 1 && getLifecycleHiddenNames("dca").has("The Muppets Take Carthay Circle"));
+  check("registry-hidden names stay hidden when the auto list is unknown (fail open for auto, registry preserved)", getLifecycleHiddenNames("disneyland", undefined).has("Paint the Night") && getLifecycleHiddenNames("disneyland", null).size === 5);
 
   // ---- auto-hidden names ----
   const withAuto = getLifecycleHiddenNames("disneyland", [MMM]);
   check("persisted auto-hidden show is hidden", withAuto.has(MMM));
   check("auto-hidden names for ineligible identities are ignored (legacy, seasonal, unknown, wrong park)",
-    getLifecycleHiddenNames("disneyland", [getLegacyEntertainmentPlaces().find((p) => p.parkId === "disneyland")?.name ?? "x", "Halloween Screams", "No Such Show", "World of Color"]).size === 4);
+    getLifecycleHiddenNames("disneyland", [getLegacyEntertainmentPlaces().find((p) => p.parkId === "disneyland")?.name ?? "x", "Halloween Screams", "No Such Show", "World of Color"]).size === 5);
   check("verified current performance un-hides an auto-hidden show immediately", !getLifecycleHiddenNames("disneyland", [MMM], new Set([MMM])).has(MMM));
   const withAssessment = (name: string, assessment: "inactive" | "suspended" | "discontinued" | "returning") =>
     ({ schemaVersion: 1, records: ENTERTAINMENT_LIFECYCLE_REGISTRY.records.map((r) => (r.name === name ? { ...r, assessment } : r)) }) as EntertainmentLifecycleRegistry;

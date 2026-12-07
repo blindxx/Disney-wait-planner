@@ -26,7 +26,8 @@
  *   park-qualified, unambiguous identity to watch; it never changes the legacy
  *   catalog or the active mapping.
  * - Attractions are out of scope: Enchanted Tiki Room, Country Bear Musical
- *   Jamboree, Mickey's PhilharMagic and Turtle Talk with Crush were
+ *   Jamboree, Mickey's PhilharMagic, Turtle Talk with Crush and (Dec 2026)
+ *   Zootopia: Better Zoogether! were
  *   reclassified to the Attractions catalog (Phase 12 boundary) and carry no
  *   mapping here. No attraction-level ThemeParks mapping exists yet.
  * - No runtime fuzzy/name-based remapping: lookups are exact-key against this
@@ -142,7 +143,11 @@ export const THEMEPARKS_ENTERTAINMENT_MAPPING: EntertainmentProviderMapping[] = 
   // ---- Disneyland Park ----
   mapped("Fantasmic!", "disneyland", show("8c36ff0b-3a32-4d7b-9388-0516c19277db", "Fantasmic!")),
   unmapped("Wondrous Journeys", "disneyland", NOT_IN_PROVIDER),
-  unmapped("Magic Happens Parade", "disneyland", `${NOT_IN_PROVIDER}; returns summer 2027`),
+  // Dec 2026: provider SHOW verified 2026-12-07 (ThemeParks entity lookup: SHOW parented to Disneyland Park). Official return beginning 2027-05-25;
+  // the lifecycle registry keeps it hidden until a verified performance restores it.
+  mapped("Magic Happens Parade", "disneyland", show("8c7b2829-3061-421b-98d1-a5bef01e78b0", "\"Magic Happens\" Parade")),
+  // Dec 2026: announced Feb 19, 2027 nighttime spectacular (limited time). No provider SHOW record verified; never guessed.
+  unmapped("Remember… Dreams Come True", "disneyland", `${NOT_IN_PROVIDER}; begins 2027-02-19 (official announcement)`),
   unmapped("Paint the Night", "disneyland", NOT_IN_PROVIDER),
   mapped(
     "Halloween Screams", "disneyland",
@@ -181,11 +186,15 @@ export const THEMEPARKS_ENTERTAINMENT_MAPPING: EntertainmentProviderMapping[] = 
     "World of Color", "dca",
     show("e46d8982-4991-4b9e-8e4a-b519d3ca6060", "World of Color – ONE"),
     show("895a5be5-80ec-498e-a2a6-ec42b8ff96f2", "World of Color - Season of Light"),
+    // Dec 2026: the classic edition's SHOW record (verified 2026-12-07; "World of Color", SHOW under DCA). Classic version returns 2027-02-19.
+    show("73b3de7c-e39b-4064-9b13-e109e3b684cc", "World of Color"),
   ),
+  // Dec 2026: announced Feb 19, 2027 nighttime projection on the Carthay Circle façade. No provider SHOW record verified; never guessed.
+  unmapped("The Muppets Take Carthay Circle", "dca", `${NOT_IN_PROVIDER}; begins 2027-02-19 (official announcement)`),
   // Phase 14.4B: provider SHOW parented to DCA (verified 2026-11-10); Plaza de la Familia festival show.
   mapped("The Storytellers of Plaza de la Familia Celebrate The Musical World of Coco!", "dca", show("0ee981af-9e3b-4c36-80a2-a7f00fa4841f", "The Storytellers of Plaza de la Familia Celebrate The Musical World of Coco!")),
   // Phase 14.6A: no provider SHOW record out of season (DCA children verified 2026-11-19: 54 SHOWs, none match). Never guessed; map when published.
-  unmapped("Mulan's Lunar New Year Procession", "dca", `${NOT_IN_PROVIDER}; Lunar New Year festival only (2026 run Jan 23–Feb 22; 2027 not yet published)`),
+  unmapped("Mulan's Lunar New Year Procession", "dca", `${NOT_IN_PROVIDER}; Lunar New Year festival only (2026 run Jan 23–Feb 22; 2027 run Jan 22–Feb 21 officially announced 2026-12-01, provider SHOW still unpublished)`),
   unmapped("Frightfully Fun Parade", "dca", `${NOT_IN_PROVIDER}; replaced for 2026 by Madame Leota's Swinging Wake`),
   // Phase 14.4B: provider lists a DCA-parented SHOW (distinct UUID from the Hollywood Studios one; verified 2026-11-10).
   mapped("Disney Jr. Mickey Mouse Clubhouse Live!", "dca", show("8c0a4fdb-69e0-4e4e-ab80-d8247edabe3a", "Disney Jr. Mickey Mouse Clubhouse Live!")),
@@ -250,7 +259,6 @@ export const THEMEPARKS_ENTERTAINMENT_MAPPING: EntertainmentProviderMapping[] = 
   // ---- Animal Kingdom ----
   mapped("Festival of the Lion King", "ak", show("3a4e0f49-f9ff-4481-a95b-d4952cdf6097", "Festival of the Lion King")),
   mapped("Finding Nemo: The Big Blue... and Beyond!", "ak", show("95712b31-ceed-4f7d-be3e-3d5e6badac5c", "Finding Nemo: The Big Blue... and Beyond!")),
-  mapped("Zootopia: Better Zoogether!", "ak", attraction("1b15c77b-0311-4171-8e59-7f38e6d60754", "Zootopia: Better Zoogether!")),
   // Phase 14.6A: provider SHOW records parented to Animal Kingdom (verified 2026-11-19); previously provider-only (location rows removed).
   mapped("Feathered Friends in Flight!", "ak", show("d8214ba6-22a7-4a92-8977-bae3779d5c4c", "Feathered Friends in Flight!")),
   mapped("Tree of Life Awakenings", "ak", show("2a55aee6-c87a-4bda-a3d4-b022693a62a3", "Tree of Life Awakenings")),
@@ -868,8 +876,9 @@ export function runDevThemeParksEntertainmentMappingCases(): string[] {
       ids("Disney Jr. Mickey Mouse Clubhouse Live!", "dca") === "8c0a4fdb-69e0-4e4e-ab80-d8247edabe3a" &&
       ids("Disney Jr. Mickey Mouse Clubhouse Live!", "dca") !== ids("Disney Jr. Mickey Mouse Clubhouse Live!", "hs"));
     const stillUnmapped: Array<[string, ParkId]> = [
-      ["Wondrous Journeys", "disneyland"], ["Paint the Night", "disneyland"], ["Magic Happens Parade", "disneyland"],
+      ["Wondrous Journeys", "disneyland"], ["Paint the Night", "disneyland"],
       ["Main Street Electrical Parade", "disneyland"],
+      ["Remember… Dreams Come True", "disneyland"], ["The Muppets Take Carthay Circle", "dca"],
       ["Frightfully Fun Parade", "dca"],
       ["Candlelight Processional", "epcot"], ["JOYFUL! A Celebration of the Season", "epcot"],
       ["Once Upon a Studio Theater", "hs"],
@@ -951,9 +960,19 @@ export function runDevThemeParksEntertainmentMappingCases(): string[] {
     check("DLR holidays: all nine curated holiday shows (both parks) map to their verified SHOW record",
       expected.every(([n, p, id]) => ids(n, p) === id && resolveDwpEntertainmentFromThemeParksId(id)?.parkId === p));
     check("DLR holidays: World of Color keeps ONE canonical identity with the ONE and Season of Light editions",
-      ids("World of Color", "dca") === "e46d8982-4991-4b9e-8e4a-b519d3ca6060,895a5be5-80ec-498e-a2a6-ec42b8ff96f2" &&
+      ids("World of Color", "dca") === "e46d8982-4991-4b9e-8e4a-b519d3ca6060,895a5be5-80ec-498e-a2a6-ec42b8ff96f2,73b3de7c-e39b-4064-9b13-e109e3b684cc" &&
       resolveDwpEntertainmentFromThemeParksId("895a5be5-80ec-498e-a2a6-ec42b8ff96f2")?.dwpName === "World of Color" &&
+      resolveDwpEntertainmentFromThemeParksId("73b3de7c-e39b-4064-9b13-e109e3b684cc")?.dwpName === "World of Color" &&
       ENTERTAINMENT_PLACES.filter((p) => /world of color/i.test(p.name)).length === 1);
+    check("Dec 2026: Magic Happens Parade maps to its verified SHOW record (return 2027-05-25); Remember… and Muppets Carthay Circle stay unmapped (no invented UUID); Mulan's stays unmapped",
+      ids("Magic Happens Parade", "disneyland") === "8c7b2829-3061-421b-98d1-a5bef01e78b0" &&
+      resolveDwpEntertainmentFromThemeParksId("8c7b2829-3061-421b-98d1-a5bef01e78b0")?.dwpName === "Magic Happens Parade" &&
+      ids("Remember… Dreams Come True", "disneyland") === "" && ids("The Muppets Take Carthay Circle", "dca") === "" &&
+      ids("Mulan's Lunar New Year Procession", "dca") === "");
+    check("Dec 2026: Zootopia: Better Zoogether! is no longer an Entertainment catalog or mapping identity (reclassified to Attractions)",
+      !ENTERTAINMENT_PLACES.some((p) => /zootopia/i.test(p.name)) &&
+      getThemeParksEntertainmentRefs("Zootopia: Better Zoogether!", "ak").length === 0 &&
+      resolveDwpEntertainmentFromThemeParksId("1b15c77b-0311-4171-8e59-7f38e6d60754") === null);
     const providerOnly = [
       "e9c263c4-80dc-4431-bfc9-581a0ff1f578", // Holiday Toy Drummers
       "17f94015-f97b-44cd-b127-6a2fb6cac85d", // Buena Vista Street Holiday Tree Lighting

@@ -1570,6 +1570,8 @@ const DEV_PHASE12_ATTRACTIONS: Array<{ resortId: ResortId; parkId: ParkId; id: s
   { resortId: "WDW", parkId: "mk", id: "mk-mickeys-philharmagic", qtName: "Mickey's PhilharMagic", land: "Fantasyland" },
   { resortId: "WDW", parkId: "epcot", id: "epcot-turtle-talk-with-crush", qtName: "Turtle Talk With Crush", land: "World Nature" },
   { resortId: "DLR", parkId: "dca", id: "dca-turtle-talk-with-crush", qtName: "Turtle Talk with Crush", land: "Hollywood Land" },
+  // Dec 2026: Queue-Times park 8 ride 14943 (observed 2026-12-07, open, wait 15, Discovery Island).
+  { resortId: "WDW", parkId: "ak", id: "ak-zootopia-better-zoogether", qtName: "Zootopia: Better Zoogether!", land: "Discovery Island" },
 ];
 
 // Phase 12 taxonomy cleanup: each reclassified/added attraction resolves to

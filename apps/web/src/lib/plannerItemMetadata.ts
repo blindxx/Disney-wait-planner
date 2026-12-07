@@ -604,6 +604,13 @@ export const DEV_PLANNER_ITEM_METADATA_CASES: Array<{
     resort: "DLR",
     expected: { type: "attraction", resortId: "DLR", canonicalName: "Enchanted Tiki Room", parkId: "disneyland", land: "Adventureland", lifecycle: "active" },
   },
+  {
+    description: "Dec 2026 reclassified Zootopia: Better Zoogether! (WDW) with stale entertainment type -> attraction + park/land",
+    name: "Zootopia: Better Zoogether!",
+    type: "entertainment",
+    resort: "WDW",
+    expected: { type: "attraction", resortId: "WDW", canonicalName: "Zootopia: Better Zoogether!", parkId: "ak", land: "Discovery Island", lifecycle: "active" },
+  },
 ];
 
 /**
@@ -895,6 +902,19 @@ export const DEV_RESOLVE_PLANNER_ITEM_EFFECTIVE_TYPE_CASES: Array<{
     rawType: "entertainment",
     name: "Turtle Talk with Crush",
     resort: "DLR",
+    expected: "attraction",
+  },
+  {
+    description: "Dec 2026 reclassified Zootopia: Better Zoogether! + stored entertainment (WDW) -> attraction",
+    rawType: "entertainment",
+    name: "Zootopia: Better Zoogether!",
+    resort: "WDW",
+    expected: "attraction",
+  },
+  {
+    description: "Dec 2026 reclassified Zootopia: Better Zoogether! + stored entertainment, no resort hint -> attraction",
+    rawType: "entertainment",
+    name: "Zootopia: Better Zoogether!",
     expected: "attraction",
   },
   {
