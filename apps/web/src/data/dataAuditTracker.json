@@ -1165,10 +1165,10 @@
       "name": "World of Color",
       "topic": "identity",
       "audit": {
-        "status": "pending_implementation",
+        "status": "resolved",
         "episode": 1,
-        "action": "Resolve after the PR is open and reviewed; then watch the 2027-02-19 classic return under the standard lifecycle rules.",
-        "lastReviewed": "2026-12-07"
+        "lastReviewed": "2026-12-07",
+        "resolvedOn": "2026-12-07"
       },
       "history": [
         {
@@ -1205,6 +1205,24 @@
               "ref": "apps/web/src/lib/themeParksEntertainmentMapping.ts"
             }
           ]
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "resolved",
+          "status": "resolved",
+          "episode": 1,
+          "summary": "PR #236 verified: the classic World of Color SHOW 73b3de7c-e39b-4064-9b13-e109e3b684cc is a third ref on the one canonical identity (ONE and Season of Light refs and all edition aliases preserved); mapping DEV cases, registry/tracker validation and the production build pass.",
+          "decision": "Resolved: mapping is implemented and verified. The 2027-02-19 classic return is covered by the standard lifecycle rules (a provisional auto-hide during any provider gap is restored by a verified performance); no further audit action is open.",
+          "evidence": [
+            {
+              "date": "2026-12-07",
+              "note": "Third SHOW ref on the canonical mapping with DEV case.",
+              "ref": "apps/web/src/lib/themeParksEntertainmentMapping.ts"
+            }
+          ],
+          "relatedPrs": [
+            "blindxx/Disney-wait-planner#236"
+          ]
         }
       ]
     },
@@ -1216,10 +1234,10 @@
       "name": "Zootopia: Better Zoogether!",
       "topic": "identity",
       "audit": {
-        "status": "pending_implementation",
+        "status": "resolved",
         "episode": 1,
-        "action": "Resolve after the PR is open and reviewed; confirm normal live wait/status handling and no new lifecycle silence flags.",
-        "lastReviewed": "2026-12-07"
+        "lastReviewed": "2026-12-07",
+        "resolvedOn": "2026-12-07"
       },
       "history": [
         {
@@ -1266,6 +1284,29 @@
               "ref": "apps/web/src/lib/themeParksCatalogMapping.ts"
             }
           ]
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "resolved",
+          "status": "resolved",
+          "episode": 1,
+          "summary": "PR #236 verified: Zootopia: Better Zoogether! is attraction ak-zootopia-better-zoogether (Queue-Times park 8 ride 14943 matched by exact name; ThemeParks ATTRACTION 1b15c77b-0311-4171-8e59-7f38e6d60754 mapped), with a single identity, live wait/status handling (one live card, 15 min, OPERATING in the DEV case) and the Entertainment entry, mapping and alias removed. Planner-metadata/effective-type cases keep stored entertainment-typed items resolving as attraction; the earlier provider-silence flags are historical and not closure evidence.",
+          "decision": "Resolved: reclassification implemented and verified; the attraction catalog monitor covers it from here.",
+          "evidence": [
+            {
+              "date": "2026-12-07",
+              "note": "Shared attraction entry with reclassifiedFromEntertainment.",
+              "ref": "packages/shared/src/waitTimes/mock.ts"
+            },
+            {
+              "date": "2026-12-07",
+              "note": "ThemeParks attraction mapping.",
+              "ref": "apps/web/src/lib/themeParksCatalogMapping.ts"
+            }
+          ],
+          "relatedPrs": [
+            "blindxx/Disney-wait-planner#236"
+          ]
         }
       ]
     },
@@ -1277,10 +1318,10 @@
       "name": "Once Upon a Studio Theater",
       "topic": "identity",
       "audit": {
-        "status": "pending_implementation",
+        "status": "resolved",
         "episode": 1,
-        "action": "Resolve after PR #236 review; confirm no duplicate Entertainment listing and that historical entertainment-typed plan items resolve as Experience.",
-        "lastReviewed": "2026-12-07"
+        "lastReviewed": "2026-12-07",
+        "resolvedOn": "2026-12-07"
       },
       "history": [
         {
@@ -1320,6 +1361,24 @@
           "relatedPrs": [
             "blindxx/Disney-wait-planner#236"
           ]
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "resolved",
+          "status": "resolved",
+          "episode": 1,
+          "summary": "PR #236 verified: Once Upon a Studio Theater is an Experience (reclassifiedFromEntertainment, Hollywood Studios / Animation Courtyard, alias carried over); the Entertainment entry, mapping and lifecycle eligibility are removed; stored entertainment-typed items resolve as Experience; it appears once in the Experience catalog and not in All Entertainment. DEV cases, tracker validation and the production build pass.",
+          "decision": "Resolved: reclassification implemented and verified.",
+          "evidence": [
+            {
+              "date": "2026-12-07",
+              "note": "Experience catalog entry and alias.",
+              "ref": "apps/web/src/lib/experienceSuggestions.ts"
+            }
+          ],
+          "relatedPrs": [
+            "blindxx/Disney-wait-planner#236"
+          ]
         }
       ]
     },
@@ -1331,10 +1390,10 @@
       "name": "Walt Disney Presents",
       "topic": "identity",
       "audit": {
-        "status": "pending_implementation",
+        "status": "resolved",
         "episode": 1,
-        "action": "Resolve after PR #236 review; confirm it appears only as an Experience (no wait row, entertainment mapping or theater identity).",
-        "lastReviewed": "2026-12-07"
+        "lastReviewed": "2026-12-07",
+        "resolvedOn": "2026-12-07"
       },
       "history": [
         {
@@ -1359,6 +1418,24 @@
           "episode": 1,
           "summary": "Implemented on branch: Experience catalog entry (Hollywood Studios / Animation Courtyard). No separate theater identity, wait row or entertainment mapping; not marked reclassified (no Entertainment history). The provider-only Meet Ariel character meet that shares the venue stays out of catalog scope.",
           "decision": "Hold as pending_implementation until PR #236 is reviewed.",
+          "evidence": [
+            {
+              "date": "2026-12-07",
+              "note": "Experience catalog entry.",
+              "ref": "apps/web/src/lib/experienceSuggestions.ts"
+            }
+          ],
+          "relatedPrs": [
+            "blindxx/Disney-wait-planner#236"
+          ]
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "resolved",
+          "status": "resolved",
+          "episode": 1,
+          "summary": "PR #236 verified: Walt Disney Presents is an Experience (Hollywood Studios / Animation Courtyard) with no wait row, theater identity or entertainment mapping; it resolves only as an Experience and appears once in the catalog query. DEV cases, tracker validation and the production build pass.",
+          "decision": "Resolved: catalog addition implemented and verified.",
           "evidence": [
             {
               "date": "2026-12-07",
