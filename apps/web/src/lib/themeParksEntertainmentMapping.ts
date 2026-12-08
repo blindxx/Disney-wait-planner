@@ -234,7 +234,8 @@ export const THEMEPARKS_ENTERTAINMENT_MAPPING: EntertainmentProviderMapping[] = 
   // ---- EPCOT ----
   mapped("Luminous The Symphony of Us", "epcot", show("3dbf1ff2-eee0-44a9-8cd9-22bf920e81e9", "Luminous The Symphony of Us")),
   unmapped("Candlelight Processional", "epcot", `${NOT_IN_PROVIDER} (Christmas seasonal)`),
-  unmapped("JOYFUL! A Celebration of the Season", "epcot", `${NOT_IN_PROVIDER} (Christmas seasonal)`),
+  // Maintenance 2026-12-08: SHOW record verified in EPCOT (OPERATING, published performance times); seasonal association/visibility unchanged.
+  mapped("JOYFUL! A Celebration of the Season", "epcot", show("60cd5f33-55a5-42f2-9f54-541db58149b8", "JOYFUL! A Celebration of the Season")),
   unmapped("Disney on Broadway Concert Series", "epcot", `${NOT_IN_PROVIDER} (Festival of the Arts concert run; EPCOT children verified 2026-11-16, no matching SHOW)`),
   // Phase 14.6B: promoted from provider-only; SHOW records verified in EPCOT /children 2026-11-19 (festival-named provider records, same UUIDs as before).
   mapped("Garden Rocks Concert Series", "epcot", show("0e35a7a2-c2cd-451b-88e2-afc9d370e69e", "Garden Rocks Concert Series at EPCOT International Flower & Garden Festival")),
@@ -880,10 +881,14 @@ export function runDevThemeParksEntertainmentMappingCases(): string[] {
       ["Main Street Electrical Parade", "disneyland"],
       ["Remember… Dreams Come True", "disneyland"], ["The Muppets Take Carthay Circle", "dca"],
       ["Frightfully Fun Parade", "dca"],
-      ["Candlelight Processional", "epcot"], ["JOYFUL! A Celebration of the Season", "epcot"],
+      ["Candlelight Processional", "epcot"],
     ];
     check("14.4B preserved: genuinely unmapped entries stay unmapped with a reason (never invented)",
       stillUnmapped.every(([n, p]) => { const m = getEntertainmentProviderMapping(n, p); return m?.disposition === "unmapped" && m.reason.trim() !== ""; }));
+    check("maintenance 2026-12-08: EPCOT JOYFUL! maps to its verified SHOW record, owned only by that entry (no duplicate identity)",
+      ids("JOYFUL! A Celebration of the Season", "epcot") === "60cd5f33-55a5-42f2-9f54-541db58149b8" &&
+      getEntertainmentProviderMapping("JOYFUL! A Celebration of the Season", "epcot")?.disposition === "mapped" &&
+      THEMEPARKS_ENTERTAINMENT_MAPPING.filter((m) => m.disposition === "mapped" && m.provider.some((r) => r.entityId === "60cd5f33-55a5-42f2-9f54-541db58149b8")).length === 1);
     // Provider-only discoveries (event-exclusive character meets etc.) are never claimed by a DWP mapping.
     const providerOnlyIds = [
       "6d3b1129-b34c-4b44-bba2-0e1790fef705", // Meet Santa Jack and Sally (MVMCP)
