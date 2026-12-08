@@ -1557,6 +1557,31 @@ export async function runDevLegacyIdentityDiscoveryCases(): Promise<string[]> {
   const evs = (db: FakeLifecycleDb, type: string) => [...db.events.values()].filter((e) => e.event_type === type);
   const ex = (db: FakeLifecycleDb) => ({ run: (fn: (q: Queryable) => Promise<unknown>) => fn(db), abort() {} }) as unknown as PersistExecutor;
 
+  // Review fix (14.8D): the monitor re-normalizes ACTIVE entries against the effective legacy registry after identity
+  // discovery, so a UUID a freshly discovered legacy identity claims is never observed for an active show through a
+  // provisional association (one performance must not become active evidence for two shows).
+  {
+    const db = new FakeLifecycleDb();
+    const WJ = "Wondrous Journeys";
+    const assocRow = { park_id: PARK, provider: "themeparks", entity_id: LID, canonical_id: entertainmentMappingKey(PARK, WJ), category: "entertainment", kind: "mapping", canonical_name: WJ, entity_type: "SHOW", provider_name: LEGACY_NAME, status: "provisional", review_status: "unreviewed" };
+    const runDb: LifecycleMonitorOptions["runDb"] = async (_p, fn) => fn({
+      query: (text: string, v?: unknown[]) => /FROM provider_discovery_associations/.test(text) && /^\s*SELECT/i.test(text) ? Promise.resolve({ rowCount: 1, rows: [assocRow] }) : db.query(text, v),
+    } as unknown as Queryable);
+    await runEntertainmentLifecycleMonitor({
+      instant: instantFor(0), runDb, sleep: async () => {},
+      getShowtimes: async (parkId, instant, _h, captureLive, provisional) => {
+        if (parkId !== PARK) return mkPark(parkId, {}, { error: { kind: "timeout", message: "t" } }, localOf(0));
+        const res = { ok: true as const, data: mkLive(localOf(0), worldOf("perf")), meta: { origin: "network" as const, fetchedAt: instant.getTime(), etag: null } };
+        captureLive?.(res);
+        return normalizeParkEntertainmentShowtimes(PARK, res, instant, null, undefined, provisional);
+      },
+    });
+    const wjKey = entertainmentMappingKey(PARK, WJ);
+    check("monitor: the discovered legacy identity claims the UUID (provisional association for an active show does not)", ids(db).length === 1 && ids(db)[0].entity_id === LID);
+    check("monitor: no ACTIVE evidence is recorded for the active show through a provisional association whose UUID a legacy identity claims", ![...db.evidence.values()].some((x) => x.show_key === wjKey && x.day_class === "active"));
+    check("monitor: the legacy show still gets its own active observation from the same performance", [...db.evidence.values()].some((x) => x.show_key === lKey && x.day_class === "active"));
+  }
+
   {
     const db = new FakeLifecycleDb();
     const runDb: LifecycleMonitorOptions["runDb"] = async (_p, fn) => fn(db);

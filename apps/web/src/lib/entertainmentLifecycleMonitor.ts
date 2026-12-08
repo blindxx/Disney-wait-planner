@@ -83,7 +83,7 @@ import {
 } from "./entertainmentLifecycleStore";
 import { buildParkHistoryEvidence } from "./entertainmentHistory";
 import { fetchParkHistoryWithin, type GetHistory, type GetHistoryAccess } from "./entertainmentHistoryService";
-import { legacyEntriesFor, type ParkEntertainmentShowtimes } from "./entertainmentShowtimes";
+import { legacyEntriesFor, normalizeParkEntertainmentShowtimes, type ParkEntertainmentShowtimes } from "./entertainmentShowtimes";
 import { getParkEntertainmentShowtimes } from "./entertainmentShowtimesService";
 import { ENTERTAINMENT_PLACES, getLegacyEntertainmentPlaces } from "./entertainmentSuggestions";
 import { getParkHoursPool } from "./db";
@@ -408,7 +408,7 @@ export async function runEntertainmentLifecycleMonitor(options: LifecycleMonitor
       base.dayEnd = isDayEndWindow(PARK_TO_RESORT[parkId] as ResortId, instant);
       if (Date.now() - startedMs > budgetMs) { parks.push({ ...base, status: "skipped_deadline" }); continue; }
       if (!st || st.error) { parks.push({ ...base, status: "provider_unavailable" }); continue; }
-      const observations = observeParkDay(st, base.dayEnd);
+      let observations = observeParkDay(st, base.dayEnd);
       for (const o of observations) base.classes[o.dayClass]++;
       base.observed = observations.length;
       try {
@@ -424,6 +424,18 @@ export async function runEntertainmentLifecycleMonitor(options: LifecycleMonitor
         }
         base.legacyIdentitiesDiscovered.push(...idStep.discovered); base.legacyIdentityFlags.push(...idStep.flagged);
         const legacyOpts = { ...options.legacyIdentity, legacyMapping: mergeDiscoveredLegacyIdentities(idStep.validated, manualBase, options.legacyIdentity?.activeMapping, options.legacyIdentity?.legacyPlaces) };
+        // With a real provider payload the ACTIVE entries are re-normalized against the effective legacy registry too, so a
+        // UUID a (discovered) legacy identity claims is never observed for an active show through a provisional association;
+        // the first fetch had only the manual registry. Observations are rebuilt from that (test stubs without a payload keep theirs).
+        if (liveResult?.ok) {
+          const renorm = normalizeParkEntertainmentShowtimes(parkId, liveResult, instant, histories.get(parkId) ?? null, legacyOpts.legacyMapping, provisionalFor(parkId));
+          if (!renorm.error) {
+            observations = observeParkDay(renorm, base.dayEnd);
+            base.classes = { active: 0, inactive: 0, dormant: 0, silent: 0, unknown: 0 };
+            for (const o of observations) base.classes[o.dayClass]++;
+            base.observed = observations.length;
+          }
+        }
         // With a real provider payload the legacy entries are rebuilt from the effective registry (test stubs without one keep theirs).
         const stLegacy = liveResult?.ok ? { ...st, legacyEntries: legacyEntriesFor(parkId, liveResult, instant, histories.get(parkId) ?? null, legacyOpts.legacyMapping) } : st;
         const legacyObservations = observeLegacyParkDay(stLegacy, base.dayEnd, legacyOpts);
