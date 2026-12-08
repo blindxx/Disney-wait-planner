@@ -385,6 +385,8 @@ export interface SeasonalMissingInput {
   places?: ReadonlyArray<PlaceLike>;
   /** Caller guarantees a fresh, healthy, current-day payload with nothing dropped. */
   rank?: (name: string, parkId: ParkId, today: string, instant: Date) => string;
+  /** Maintained resolver override (DEV); default `resolveEntertainmentKey`. */
+  resolveKey?: (name: string, resort?: ResortId) => string | null;
 }
 
 /**
@@ -409,6 +411,15 @@ export function discoverSeasonalEntertainmentGaps(input: SeasonalMissingInput): 
     if (m?.disposition === "mapped") {
       if (m.provider.every((x) => !liveIds.has(x.entityId.toLowerCase()))) missing = { disposition: "mapped", entityIds: m.provider.map((x) => x.entityId), note: "every mapped entity is absent from the healthy feed" };
     } else {
+      // Unmapped (e.g. ambiguous/rejected candidates): the data is only "missing" if no live provider entity of this
+      // park resolves to the show through the maintained resolver (exact/approved alias, never fuzzy).
+      const resolveKey = input.resolveKey ?? resolveEntertainmentKey;
+      const present = input.live.some((e) => {
+        if (e.entityType !== "SHOW") return false;
+        const k = resolveKey(e.name, resort);
+        return k !== null && `${parkId}:${k}` === canon;
+      });
+      if (present) continue;
       missing = { disposition: "unmapped", note: "no provider entity resolves to this show during its confirmed window" };
     }
     if (!missing) continue;

@@ -824,7 +824,7 @@ EXISTING per-park lock/transactions of `entertainmentLifecycleMonitor.ts` and `c
   confirmation. Replacement UUIDs / name drift / conflicts are flagged, never overwritten. `new_catalog_candidate` needs a
   verified performance today (entertainment) or an open Queue-Times ride with a posted wait, excludes meets/party offerings,
   creates no catalog entry and leaves provider-only display unchanged (no dining candidates). `seasonal_data_missing` fires only
-  for a CONFIRMED active seasonal window with no provider data (entertainment rank `season`/`party-night`; confirmed overlay
+  for a CONFIRMED active seasonal window with no provider data (an UNMAPPED show is flagged only when no live SHOW of the park resolves to it through the maintained resolver) (entertainment rank `season`/`party-night`; confirmed overlay
   runs for attractions); it never infers overlay eligibility, names, dates or closures (Muppets/Cosmic Rewind/Alien Swirling
   Saucers exclusions stand).
 - **Reconciliation (no catalog maintenance in this phase).** A reviewer either adds a record to `providerDiscoveryDecisions.json` through a reviewed PR (preferred) or
