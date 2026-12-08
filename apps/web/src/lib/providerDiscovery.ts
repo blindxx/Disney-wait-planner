@@ -160,10 +160,15 @@ export function capDiscovery<R extends CapInput>(res: R, cap: number = DISCOVERY
 const MEET_NAME_RE = /\b(meet|greeting|greetings|character)\b/i;
 
 export const slug = (s: string): string => s.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const finding = (f: Omit<DiscoveryFinding, "dedupeKey"> & { dedupeKey?: string }): DiscoveryFinding => ({
-  ...f,
-  dedupeKey: f.dedupeKey ?? [f.type, f.category, f.provider, f.canonicalId ?? "-", f.entityId ?? "-"].join("|"),
-});
+/** Name-drift evidence kinds: the OBSERVED provider name is part of the key (see `finding`). */
+const NAME_DRIFT_KINDS = new Set(["provider_name_changed", "stable_id_now_resolves_elsewhere"]);
+const finding = (f: Omit<DiscoveryFinding, "dedupeKey"> & { dedupeKey?: string }): DiscoveryFinding => {
+  const base = [f.type, f.category, f.provider, f.canonicalId ?? "-", f.entityId ?? "-"].join("|");
+  // A stable id renamed AGAIN is a different observation: an unchanged name keeps deduplicating, a new name opens a new
+  // finding, so a reviewed earlier rename can never swallow a later one (review-resolved keys never reopen).
+  const drift = typeof f.evidence?.kind === "string" && NAME_DRIFT_KINDS.has(f.evidence.kind) && f.providerName ? `${base}|name:${normProviderName(f.providerName)}` : base;
+  return { ...f, dedupeKey: f.dedupeKey ?? drift };
+};
 
 export const PROVISIONAL_LIMITATIONS = [
   "provider evidence only (single provider, never independent confirmation)",

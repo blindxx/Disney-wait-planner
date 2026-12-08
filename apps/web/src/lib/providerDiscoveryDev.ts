@@ -260,6 +260,11 @@ export function runDevProviderDiscoveryReviewFixCases(): string[] {
   // ---- Finding 2: stable-UUID name drift independent of name matching ----
   const lum = discoverEntertainmentAssociations({ ...base, live: [ent(LUMINOUS_ID, "Entirely New Production")] });
   check("maintained UUID published under an unresolvable new name → one new_alias finding (never remapped)", lum.findings.length === 1 && lum.findings[0].type === "new_alias" && lum.findings[0].entityId === LUMINOUS_ID && lum.associations.length === 0 && JSON.stringify(lum.findings[0].evidence).includes("provider_name_changed"));
+  const lumA = discoverEntertainmentAssociations({ ...base, live: [ent(LUMINOUS_ID, "Entirely New Production A")] }).findings[0];
+  const lumB = discoverEntertainmentAssociations({ ...base, live: [ent(LUMINOUS_ID, "Entirely New Production B")] }).findings[0];
+  const lumA2 = discoverEntertainmentAssociations({ ...base, live: [ent(LUMINOUS_ID, "Entirely New Production A")] }).findings[0];
+  check("successive renames of one UUID get DISTINCT finding keys (a reviewed earlier rename cannot swallow a later one)", !!lumA && !!lumB && lumA.dedupeKey !== lumB.dedupeKey);
+  check("an unchanged observed name keeps the same key (deduplicated)", !!lumA && !!lumA2 && lumA.dedupeKey === lumA2.dedupeKey);
   const lumOther = discoverEntertainmentAssociations({ ...base, live: [ent(LUMINOUS_ID, JOYFUL)] });
   check("maintained UUID now named like ANOTHER catalog show → identity_drift", types(lumOther).includes("identity_drift") && !types(lumOther).includes("auto_mapping_applied"));
   const lumSame = discoverEntertainmentAssociations({ ...base, live: [ent(LUMINOUS_ID, LUMINOUS)] });
@@ -290,6 +295,9 @@ export function runDevProviderDiscoveryReviewFixCases(): string[] {
     check(`${cat}: unchanged mapped item → nothing`, none.findings.length === 0);
     const drift = discoverCatalogChildAssociations({ parkId: "epcot", children: [{ entityId: U(500), name: "Brand New Name", entityType: type, parentId: EPCOT_UUID }], items: [it], existing: [], rejections: [], claimedIds: new Set([U(500)]) });
     check(`${cat}: maintained UUID under a new name → new_alias (never remapped)`, types(drift).join() === "new_alias" && drift.associations.length === 0);
+    const driftB = discoverCatalogChildAssociations({ parkId: "epcot", children: [{ entityId: U(500), name: "Another New Name", entityType: type, parentId: EPCOT_UUID }], items: [it], existing: [], rejections: [], claimedIds: new Set([U(500)]) });
+    const driftA2 = discoverCatalogChildAssociations({ parkId: "epcot", children: [{ entityId: U(500), name: "Brand New Name", entityType: type, parentId: EPCOT_UUID }], items: [it], existing: [], rejections: [], claimedIds: new Set([U(500)]) });
+    check(`${cat}: successive renames get distinct finding keys; an unchanged name keeps its key`, drift.findings[0].dedupeKey !== driftB.findings[0].dedupeKey && drift.findings[0].dedupeKey === driftA2.findings[0].dedupeKey);
     const other = mapped(cat, 2, U(501), "Mapped 2");
     const toOther = discoverCatalogChildAssociations({ parkId: "epcot", children: [{ entityId: U(500), name: "Mapped 2", entityType: type, parentId: EPCOT_UUID }, { entityId: U(501), name: "Mapped 2", entityType: type, parentId: EPCOT_UUID }], items: [it, other], existing: [], rejections: [], claimedIds: new Set([U(500), U(501)]) });
     check(`${cat}: UUID now named like another catalog item → identity_drift`, types(toOther).includes("identity_drift"));

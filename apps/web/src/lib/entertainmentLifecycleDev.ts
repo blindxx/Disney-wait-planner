@@ -61,7 +61,7 @@ import {
 import { THEMEPARKS_PARKS } from "./themeParksProviders";
 import { buildParkAllEntertainment } from "./entertainmentAll";
 import { findShowtimeEntry, getLegacyComebackPlaces, legacyIdentityOptions, mergeLegacyComebackEntries, splitLegacyComebackEntries } from "./entertainmentLifecycleVisibility";
-import type { ThemeParksLive } from "./themeParksApi";
+import { themeParks, type ThemeParksLive } from "./themeParksApi";
 
 const TODAY = "2026-12-10";
 const d = (offset: number) => addDaysToLocalDate(TODAY, offset)!;
@@ -1560,6 +1560,28 @@ export async function runDevLegacyIdentityDiscoveryCases(): Promise<string[]> {
   // Review fix (14.8D): the monitor re-normalizes ACTIVE entries against the effective legacy registry after identity
   // discovery, so a UUID a freshly discovered legacy identity claims is never observed for an active show through a
   // provisional association (one performance must not become active evidence for two shows).
+  // Review fix (14.8D): the monitor captures the history answer even through the production DEFAULT history client,
+  // so the post-discovery re-normalization keeps the history evidence (corroboration + today's activity veto).
+  {
+    const db = new FakeLifecycleDb();
+    const runDb: LifecycleMonitorOptions["runDb"] = async (_p, fn) => fn(db);
+    const original = themeParks.getHistoryDaily;
+    let calls = 0; let captured: unknown = null;
+    (themeParks as { getHistoryDaily: unknown }).getHistoryDaily = async () => { calls++; return { ok: false, error: { kind: "network", message: "stub" } }; };
+    try {
+      await runEntertainmentLifecycleMonitor({
+        instant: instantFor(0), runDb, sleep: async () => {},
+        getShowtimes: async (parkId, instant, capture, captureLive) => {
+          if (parkId !== PARK) return mkPark(parkId, {}, { error: { kind: "timeout", message: "t" } }, localOf(0));
+          captured = await capture?.("id", { from: "2026-01-01", to: "2026-01-08" });
+          const res = { ok: true as const, data: mkLive(localOf(0), worldOf("perf")), meta: { origin: "network" as const, fetchedAt: instant.getTime(), etag: null } };
+          captureLive?.(res);
+          return normalizeParkEntertainmentShowtimes(PARK, res, instant);
+        },
+      });
+    } finally { (themeParks as { getHistoryDaily: unknown }).getHistoryDaily = original; }
+    check("monitor: with no injected history client the production default is still routed through the capture wrapper", calls === 1 && (captured as { ok?: boolean } | null)?.ok === false);
+  }
   {
     const db = new FakeLifecycleDb();
     const WJ = "Wondrous Journeys";

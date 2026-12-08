@@ -107,7 +107,7 @@ import { repositoryRejections } from "./providerDiscoveryDecisions";
 import { readAssociations } from "./providerDiscoveryStore";
 import { effectiveEntertainmentMapping } from "./provisionalMapping";
 import type { ProvisionalAssociation } from "./providerDiscovery";
-import type { ThemeParksHistoryDaily, ThemeParksLive, ThemeParksResult } from "./themeParksApi";
+import { themeParks, type ThemeParksHistoryDaily, type ThemeParksLive, type ThemeParksResult } from "./themeParksApi";
 
 /** Every supported park — derived from the single maintained park list. */
 export const LIFECYCLE_PARK_IDS = Object.keys(PARK_LABELS) as ParkId[];
@@ -383,9 +383,10 @@ export async function runEntertainmentLifecycleMonitor(options: LifecycleMonitor
 
     // ---- 1. FETCH (concurrent; per-park deadline; late results discarded) ----
     const fetched = await Promise.all(LIFECYCLE_PARK_IDS.map(async (parkId): Promise<ParkEntertainmentShowtimes | null> => {
-      const capture: GetHistory | undefined = options.getHistory
-        ? async (id, range) => { const r = await options.getHistory!(id, range); histories.set(parkId, r); return r; }
-        : undefined;
+      // ALWAYS capture the history answer (the production default included): the active entries are re-normalized after
+      // identity discovery and must keep the same history evidence (corroboration + today's activity veto) the service used.
+      const historyFn: GetHistory = options.getHistory ?? ((id, range) => themeParks.getHistoryDaily(id, range));
+      const capture: GetHistory = async (id, range) => { const r = await historyFn(id, range); histories.set(parkId, r); return r; };
       let timer: ReturnType<typeof setTimeout> | undefined;
       try {
         return await Promise.race([

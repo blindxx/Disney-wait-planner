@@ -633,7 +633,7 @@ restoration (14.5E audit).
   history stays under the same canonical show key); otherwise it is a conflict.
   An identity only lets the monitor OBSERVE: surfacing still needs the 7-of-14
   rule. Discovery failure (e.g. table not migrated) never blocks the active
-  lifecycle; no catalog edit, registry edit or Smart Entry restoration. After discovery the monitor re-normalizes the ACTIVE entries (and their observations) against the effective legacy registry, so a UUID a legacy identity claims is never also observed for an active show through a provisional association.
+  lifecycle; no catalog edit, registry edit or Smart Entry restoration. The monitor always captures the history answer (production default client included), so that re-normalization keeps the history evidence. After discovery the monitor re-normalizes the ACTIVE entries (and their observations) against the effective legacy registry, so a UUID a legacy identity claims is never also observed for an active show through a provisional association.
 - **Evidence**: `observeLegacyParkDay` reuses the active classifier on
   `ParkEntertainmentShowtimes.legacyEntries` (separate from `entries`); a
   failed, stale-if-error or previous-day payload yields NO observation.
@@ -792,6 +792,7 @@ EXISTING per-park lock/transactions of `entertainmentLifecycleMonitor.ts` and `c
   a different normalized name is flagged — `new_alias` (name resolves nowhere/to the same identity) or `identity_drift` (name now
   matches ANOTHER catalog identity) — for entertainment (`2b` pass) and for attractions/dining (by UUID against `/children`). Nothing
   is remapped or overwritten.
+- **Successive renames**: name-drift findings (`provider_name_changed` / `stable_id_now_resolves_elsewhere`) carry the OBSERVED normalized provider name in their key (`…|name:<name>`), so a stable id renamed again opens a new finding even after the earlier one was reviewed; an unchanged name keeps deduplicating.
 - **Replacement UUIDs**: when every ref of a maintained OR provisional entertainment/attraction/dining mapping is absent from a
   healthy feed and exactly one unclaimed, in-park, correctly typed entity has the same exact name → `replacement_uuid_candidate`
   (several eligible, entertainment included → `mapping_candidate_ambiguous` for each, never several replacement candidates); never applied.
