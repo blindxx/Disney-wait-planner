@@ -1448,6 +1448,52 @@
           ]
         }
       ]
+    },
+    {
+      "trackerId": "DA-0022",
+      "type": "entertainment",
+      "resort": "WDW",
+      "parkId": "epcot",
+      "name": "JOYFUL! A Celebration of the Season",
+      "topic": "identity",
+      "audit": {
+        "status": "pending_implementation",
+        "episode": 1,
+        "lastReviewed": "2026-12-08",
+        "action": "Open the PR; resolve once verified and merged."
+      },
+      "history": [
+        {
+          "date": "2026-12-08",
+          "kind": "opened",
+          "status": "open",
+          "episode": 1,
+          "topic": "identity",
+          "summary": "JOYFUL! A Celebration of the Season (EPCOT, Festival of the Holidays) was intentionally unmapped (no provider record out of season). The provider now publishes a matching SHOW record, OPERATING with performance times, so live showtimes were not reaching Wait Times and All Entertainment.",
+          "evidence": [
+            {
+              "date": "2026-12-08",
+              "note": "ThemeParks.wiki entity: SHOW parented to EPCOT, named \"JOYFUL! A Celebration of the Season\"; live status OPERATING with published Performance Time showtimes (2026-12-08).",
+              "url": "https://www.themeparks.wiki/browse/60cd5f33-55a5-42f2-9f54-541db58149b8"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-08",
+          "kind": "status_changed",
+          "status": "pending_implementation",
+          "episode": 1,
+          "summary": "Implemented on branch: explicit EPCOT mapping to SHOW UUID 60cd5f33-55a5-42f2-9f54-541db58149b8. Canonical identity, aliases, seasonal association (epcot-festival-of-the-holidays) and visibility rules unchanged; no provider-only row existed, so no duplicate card.",
+          "decision": "Hold as pending_implementation until the PR is open and reviewed.",
+          "evidence": [
+            {
+              "date": "2026-12-08",
+              "note": "Explicit EPCOT SHOW mapping.",
+              "ref": "apps/web/src/lib/themeParksEntertainmentMapping.ts"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
