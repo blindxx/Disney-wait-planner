@@ -259,6 +259,11 @@ export function runDevProviderDiscoveryReviewFixCases(): string[] {
   const provAssoc: ProvisionalAssociation = { parkId: "epcot", category: "entertainment", provider: "themeparks", kind: "mapping", canonicalId: entertainmentMappingKey("epcot", JOYFUL), canonicalName: JOYFUL, entityId: JOYFUL_ID, entityType: "SHOW", providerName: JOYFUL };
   const provDrift = discoverEntertainmentAssociations({ ...base, live: [ent(JOYFUL_ID, "Something Else Entirely")], maintained: without(JOYFUL, "epcot"), existing: [provAssoc] });
   check("PROVISIONAL association whose UUID is published under an unresolvable new name → new_alias finding", provDrift.findings.some((f) => f.type === "new_alias" && f.entityId === JOYFUL_ID) && provDrift.associations.length === 0);
+  const SECOND_ID = "22222222-3333-4444-8555-666666666666";
+  const replTwo = discoverEntertainmentAssociations({ ...base, live: [ent(NEW_ID, JOYFUL), ent(SECOND_ID, JOYFUL)] });
+  check("maintained refs all absent + TWO eligible same-name entities → ambiguity findings, never replacement candidates", replTwo.associations.length === 0 && replTwo.findings.length === 2 && replTwo.findings.every((f) => f.type === "mapping_candidate_ambiguous") && replTwo.findings.every((f) => Array.isArray((f.evidence as { candidates?: unknown[] }).candidates) && (f.evidence as { candidates: unknown[] }).candidates.length === 2));
+  const provReplTwo = discoverEntertainmentAssociations({ ...base, live: [ent(NEW_ID, JOYFUL), ent(SECOND_ID, JOYFUL)], maintained: without(JOYFUL, "epcot"), existing: [provAssoc] });
+  check("PROVISIONAL association vanished + TWO eligible entities → ambiguity findings, never replacement candidates", provReplTwo.findings.length === 2 && provReplTwo.findings.every((f) => f.type === "mapping_candidate_ambiguous"));
   const provRepl = discoverEntertainmentAssociations({ ...base, live: [ent(NEW_ID, JOYFUL)], maintained: without(JOYFUL, "epcot"), existing: [provAssoc] });
   check("PROVISIONAL association whose entity vanished and a clean same-name entity appears → replacement_uuid_candidate (provisional not overwritten)", types(provRepl).join() === "replacement_uuid_candidate" && provRepl.associations.length === 0);
 
@@ -373,6 +378,11 @@ const STALE = { basis: "stale_record" };
 export function runDevProviderOnlyLifecycleCases(): string[] {
   const failures: string[] = [];
   const check = (label: string, ok: boolean) => { if (!ok) failures.push(label); };
+  const partial = { healthy: true, absenceReliable: false, publishedEntities: 12 } as unknown as Parameters<typeof observeProviderOnlyDay>[0]["health"];
+  check("partial feed (entities discarded): a stale quiet record yields NO negative observation", observe(poEntry({ lastUpdated: staleAt(30) }), { health: partial }) === null);
+  check("partial feed: a fresh dark record yields no negative observation either", observe(poEntry({ lastUpdated: staleAt(1) }), { health: partial }) === null);
+  check("partial feed: a verified performance still observes active (restoration unaffected)", observe(poEntry({ performances: 1 }), { health: partial })?.dayClass === "active");
+  check("complete feed (absenceReliable true): the same stale record is still a silent stale day", observe(poEntry({ lastUpdated: staleAt(30) }), { health: { ...healthy, absenceReliable: true } as typeof healthy })?.dayClass === "silent");
   const ev = (observations: ProviderOnlyObservation[], state: ProviderOnlyState | null = null) => evaluateProviderOnlyLifecycle({ today: TODAY, observations, state });
 
   check("constants: stale record 14 days, 7 final stale days", PROVIDER_ONLY_STALE_RECORD_DAYS === 14 && PROVIDER_ONLY_STALE_MIN_DAYS === 7);
@@ -705,6 +715,21 @@ export async function runDevProviderDiscoveryReviewFixStepCases(realPool: Pool):
     check("QT: renamed again → the alias is re-pointed at the new name and re-opened for review (never keeps applying silently)", q3.superseded.some((x) => x.includes("renamed")) && alias3.length === 1 && alias3[0].providerName === "Another Unknown Name" && alias3[0].reviewStatus === "unreviewed" && (await count("SELECT COUNT(*)::int AS n FROM provider_discovery_findings WHERE finding_type = 'new_alias' AND status = 'open'")) === 1);
     const q4 = await cstep(null, rides, "disneyland");
     check("QT: once the maintained resolver resolves the ride name again, the alias is superseded and its finding resolved", q4.superseded.length === 1 && (await count("SELECT COUNT(*)::int AS n FROM provider_discovery_associations WHERE status = 'provisional'")) === 0 && (await count("SELECT COUNT(*)::int AS n FROM provider_discovery_findings WHERE status = 'open' AND finding_type = 'new_alias'")) === 0);
+    // capped drift keeps its baseline: 40 earlier-id candidates consume the budget, so the two drift findings are deferred and must stay discoverable
+    await wipe();
+    await cstep(null, rides, "disneyland");
+    const swapped = rides.map((r, i) => (i === 0 ? { ...r, name: rides[1].name } : i === 1 ? { ...r, name: rides[0].name } : r));
+    const noise = Array.from({ length: 40 }, (_, i) => ({ id: 1 + i, name: `Zzyx Noise Ride ${i}`, is_open: true, wait_time: 5 }));
+    await cstep(null, [...noise, ...swapped], "disneyland");
+    const baseRow = (await exec().run((q) => readBaseline(q, "disneyland", "queuetimes"))).find((r) => r.entityId === "9000");
+    check("QT: a drift finding deferred by the cap keeps its PREVIOUS baseline and is not yet opened", (await count("SELECT COUNT(*)::int AS n FROM provider_discovery_findings WHERE finding_type = 'identity_drift'")) === 0 && baseRow?.providerName === rides[0].name);
+    await cstep(null, [...noise, ...swapped], "disneyland");
+    check("QT: the deferred drift findings surface on the next run (not lost with the baseline)", (await count("SELECT COUNT(*)::int AS n FROM provider_discovery_findings WHERE finding_type = 'identity_drift' AND status = 'open'")) === 2);
+    await wipe();
+    await cstep(null, rides, "disneyland");
+    await cstep(null, renamed("Totally Unknown Name"), "disneyland");
+    await cstep(null, rides, "disneyland");
+    await cstep(null, renamed("Totally Unknown Name"), "disneyland");
     await cstep(null, renamed("Totally Unknown Name"), "disneyland");
     check("QT: after supersession a fresh rename is flagged again with a new alias (superseded alias row never blocks it)", (await count("SELECT COUNT(*)::int AS n FROM provider_discovery_associations WHERE status = 'provisional' AND kind = 'alias'")) === 1 && (await count("SELECT COUNT(*)::int AS n FROM provider_discovery_findings WHERE finding_type = 'new_alias' AND status = 'open'")) === 1);
     const decQt: DiscoveryDecision = { decision: "rejected", parkId: "disneyland", provider: "queuetimes", category: "attraction", entityId: "9000", canonicalId: null, decidedOn: "2026-12-09", reason: "DEV: not the same attraction", source: { ref: "blindxx/Disney-wait-planner#238" } };

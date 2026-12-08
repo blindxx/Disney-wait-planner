@@ -274,9 +274,10 @@ export function discoverEntertainmentAssociations(input: EntertainmentDiscoveryI
         mk("new_alias", pc, { previousProviderName: prov.providerName, providerName: pc.e.name, basis: "stable provider id, name changed, still resolves to the same catalog identity" });
       }
       // a different clean entity while the provisional one is still published → conflict (never replaced)
-      for (const c of fresh) {
-        if (c.reason || isRejected(input.rejections, parkId, "themeparks", c.id, canon)) continue;
+      const provEligible = fresh.filter((c) => !c.reason && !isRejected(input.rejections, parkId, "themeparks", c.id, canon));
+      for (const c of provEligible) {
         if (liveIds.has(prov.entityId.toLowerCase())) mk("mapping_conflict", c, { reason: "second entity matches an identity that already has a provisional mapping", provisionalEntityId: prov.entityId });
+        else if (provEligible.length > 1) mk("mapping_candidate_ambiguous", c, { reason: "several eligible replacement entities for a provisionally mapped identity whose entity is absent", provisionalEntityId: prov.entityId, candidates: provEligible.map((x) => ({ entityId: x.id, providerName: x.e.name })) });
         else mk("replacement_uuid_candidate", c, { provisionalEntityId: prov.entityId, note: "the provisionally mapped entity is absent from the healthy feed; the provisional association was NOT overwritten" });
       }
       continue;
@@ -285,9 +286,11 @@ export function discoverEntertainmentAssociations(input: EntertainmentDiscoveryI
       // Maintained identity: names that resolve here but are NOT its refs are flagged, never mapped or overwritten.
       const refIds = m.provider.map((r) => r.entityId.toLowerCase());
       const refsGone = refIds.every((id) => !liveIds.has(id));
+      const replEligible = fresh.filter((c) => !c.reason && !(input.rejections && isRejected(input.rejections, parkId, "themeparks", c.id, canon)));
       for (const c of fresh) {
         if (input.rejections && isRejected(input.rejections, parkId, "themeparks", c.id, canon)) continue;
         if (c.reason) { mk("mapping_candidate_ambiguous", c, { reason: c.reason, maintainedEntityIds: refIds }); continue; }
+        if (refsGone && replEligible.length > 1) { mk("mapping_candidate_ambiguous", c, { reason: "several eligible replacement entities for a mapped identity whose entities are all absent", maintainedEntityIds: refIds, candidates: replEligible.map((x) => ({ entityId: x.id, providerName: x.e.name })) }); continue; }
         if (refsGone) mk("replacement_uuid_candidate", c, { maintainedEntityIds: refIds, maintainedProviderNames: m.provider.map((r) => r.providerName), note: "every maintained entity is absent from the healthy feed; the maintained mapping was NOT overwritten" });
         else mk("mapping_conflict", c, { reason: "an additional entity resolves to a mapped identity whose entities are still published", maintainedEntityIds: refIds });
       }

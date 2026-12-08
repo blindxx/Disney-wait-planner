@@ -61,6 +61,7 @@ export function observeProviderOnlyDay(args: {
   const base = { parkId: args.parkId, showKey: providerOnlyShowKey(args.entityId), showName: args.name, localDate: args.localDate, source: "live" as const };
   const o = classifyShowDay(entry, base, health, args.dayEnd);
   if (o.dayClass === "active") return o;
+  if (health.absenceReliable === false) return null; // partial feed (entities discarded by validation): no negative evidence, restoration above is unaffected
   const ref = entry.provider.find((r) => r.entityId.toLowerCase() === args.entityId.toLowerCase());
   if (!ref || !ref.present) return null; // not in the feed: nothing to observe (and nothing to show)
   const updatedMs = ref.lastUpdated ? Date.parse(ref.lastUpdated) : NaN;

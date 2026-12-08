@@ -396,13 +396,17 @@ export async function runCatalogDiscoveryStep(q: Queryable, a: CatalogDiscoveryS
     const nameOf = new Map(mockAttractionWaits.map((m) => [m.id, m.name]));
     const baseline = (await readBaseline(q, parkId, "queuetimes"));
     const res = discoverQueueTimesIdentities({ parkId, rides: a.qtRides, baseline, existing, rejections, resolve: qtResolve, isRegisteredVariant: qtIsVariant });
-    await upsertBaseline(q, parkId, "queuetimes", res.baselineUpserts, today);
     const named = {
       ...res,
       associations: res.associations.map((assoc) => ({ ...assoc, canonicalName: nameOf.get(assoc.canonicalId.replace(/^attraction:/, "")) ?? assoc.canonicalName })),
       findings: res.findings.map((f) => (f.type === "new_alias" && f.canonicalId ? { ...f, canonicalName: nameOf.get(f.canonicalId.replace(/^attraction:/, "")) ?? f.canonicalName } : f)),
     };
-    await persistPairs(q, parkId, named, today, out, (assoc) => `${assoc.canonicalName} (Queue-Times alias)`);
+    const qtCapped = await persistPairs(q, parkId, named, today, out, (assoc) => `${assoc.canonicalName} (Queue-Times alias)`);
+    // The baseline is the evidence a stable-id drift is re-discovered from: a drift finding the cap deferred must keep its PREVIOUS
+    // baseline row, so it surfaces on a later run instead of being lost (baseline changes follow the findings that survive the cap).
+    const keptFindings = new Set(qtCapped.findings);
+    const deferredDrift = new Set(named.findings.filter((f) => f.type === "identity_drift" && !keptFindings.has(f)).map((f) => f.entityId));
+    await upsertBaseline(q, parkId, "queuetimes", res.baselineUpserts.filter((u) => !deferredDrift.has(u.entityId)), today);
     // Seasonal gaps: only CONFIRMED active overlay runs (official start reached; end null or not passed; not superseded).
     const liveCanonical = new Set<string>();
     for (const r of a.qtRides) { const x = resolveQueueTimesAttractionIdentity(r.name, resort, parkId); if (x) liveCanonical.add(x.canonicalId); const v = findVariantByProviderId(resort, parkId, r.id); if (v) liveCanonical.add(v.group.canonicalId); }

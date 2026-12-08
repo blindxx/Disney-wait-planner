@@ -794,11 +794,12 @@ EXISTING per-park lock/transactions of `entertainmentLifecycleMonitor.ts` and `c
   is remapped or overwritten.
 - **Replacement UUIDs**: when every ref of a maintained OR provisional entertainment/attraction/dining mapping is absent from a
   healthy feed and exactly one unclaimed, in-park, correctly typed entity has the same exact name → `replacement_uuid_candidate`
-  (several → `mapping_candidate_ambiguous`); never applied.
+  (several eligible, entertainment included → `mapping_candidate_ambiguous` for each, never several replacement candidates); never applied.
 - **New dining candidates**: an in-park `RESTAURANT` first seen AFTER the park's baseline (`provider_identity_baseline`,
   `provider = 'themeparks'`, `canonical_id = 'dining-seen'`), with no catalog match/claim/rejection and not a lounge →
   `new_catalog_candidate` (dining). The first observation of a park only SEEDS the baseline (no flood from the curated-subset
-  catalog); capped candidates are not baselined, so they surface on a later run.
+  catalog); capped candidates are not baselined, so they surface on a later run. The Queue-Times baseline likewise keeps its previous
+  row for a stable id whose `identity_drift` finding the cap deferred (baseline changes follow the findings that survive the cap).
 - **Queue-Times alias hardening.** The proxy applies a provisional alias only while it is valid at request time
   (`applyProvisionalQueueTimesAliases` + `liveWaitApi` resolver): current name still equals the alias's recorded name, the MAINTAINED
   resolver does not already resolve it (maintained aliases/overlays always win), the ride is not a registered variant, and no other
@@ -835,7 +836,8 @@ EXISTING per-park lock/transactions of `entertainmentLifecycleMonitor.ts` and `c
 - **Provider-only lifecycle** (All Entertainment `source: "provider_only"`, evidence `show_key = provider:{entityId}` in
   `entertainment_lifecycle_evidence`, state in `provider_only_lifecycle_state`). Same 21-of-30 final inactive/dormant days and
   day-end finality as 14.5C; unknown (outage, stale-if-error, partial/unhealthy feed, previous-day payload, unreadable
-  timestamp, absent entity) records nothing. STALE-RECORD rule: no performances, no published showtimes and provider
+  timestamp, absent entity, or a feed where validation discarded entities — `absenceReliable === false`: no negative evidence, verified
+  performances still restore) records nothing. STALE-RECORD rule: no performances, no published showtimes and provider
   `lastUpdated` ≥ 14 days old is a `stale` day (`PROVIDER_ONLY_STALE_RECORD_DAYS`); stale days NEVER count toward the 21 and
   hide on their own only at ≥ 7 distinct final stale days (`PROVIDER_ONLY_STALE_MIN_DAYS`) since the cycle reset. A verified
   current performance restores at once, resets the cycle (old evidence cannot re-hide) and, because lifecycle runs before
