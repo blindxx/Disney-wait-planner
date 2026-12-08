@@ -17,6 +17,8 @@ import type { ParkId } from "@disney-wait-planner/shared";
 import { getParkHoursPool } from "./db";
 import {
   DISCOVERY_FINDING_GROUP,
+  isRejected,
+  type QtAliasRow,
   type DiscoveryCategory,
   type DiscoveryFinding,
   type DiscoveryFindingType,
@@ -26,6 +28,7 @@ import {
   type ProvisionalAssociation,
   type QtBaselineRow,
 } from "./providerDiscovery";
+import { DISCOVERY_DECISIONS, repositoryRejections, type DiscoveryDecision } from "./providerDiscoveryDecisions";
 import type { ProviderOnlyState } from "./providerOnlyLifecycle";
 import { createPoolExecutor, type PersistExecutor, type Queryable } from "./parkHoursStore";
 
@@ -67,7 +70,17 @@ export async function insertAssociation(q: Queryable, a: ProvisionalAssociation,
      ON CONFLICT DO NOTHING RETURNING 1`,
     [a.parkId, a.provider, a.entityId.toLowerCase(), a.canonicalId, a.category, a.kind, a.canonicalName, a.entityType, a.providerName, today],
   );
-  return (res.rowCount ?? res.rows.length) > 0;
+  if ((res.rowCount ?? res.rows.length) > 0) return true;
+  // A superseded ALIAS (the maintained resolver later stopped covering the name) may be re-applied for a new rename: reactivate the
+  // same row for review. Rejected rows and rejections never reactivate; mappings are never reactivated (maintained mapping wins).
+  if (a.kind !== "alias") return false;
+  const re = await q.query(
+    `UPDATE provider_discovery_associations SET status = 'provisional', provider_name = $5, review_status = 'unreviewed', superseded_reason = NULL, first_applied_date = $6::date, updated_at = NOW()
+     WHERE park_id = $1 AND provider = $2 AND entity_id = $3 AND canonical_id = $4 AND kind = 'alias' AND status = 'superseded'
+       AND NOT EXISTS (SELECT 1 FROM provider_discovery_rejections WHERE park_id = $1 AND provider = $2 AND entity_id = $3 AND canonical_id IN ('', $4)) RETURNING 1`,
+    [a.parkId, a.provider, a.entityId.toLowerCase(), a.canonicalId, a.providerName, today],
+  );
+  return (re.rowCount ?? re.rows.length) > 0;
 }
 
 export async function retireAssociation(q: Queryable, a: Pick<ProvisionalAssociation, "parkId" | "provider" | "entityId" | "canonicalId">, status: "superseded" | "rejected", reason: string): Promise<void> {
@@ -75,6 +88,15 @@ export async function retireAssociation(q: Queryable, a: Pick<ProvisionalAssocia
     `UPDATE provider_discovery_associations SET status = $5, superseded_reason = $6, updated_at = NOW()
      WHERE park_id = $1 AND provider = $2 AND entity_id = $3 AND canonical_id = $4 AND status = 'provisional'`,
     [a.parkId, a.provider, a.entityId.toLowerCase(), a.canonicalId, status, reason],
+  );
+}
+
+/** Re-point an alias at the ride's new (still unresolved) provider name and send it back to review. */
+export async function renameAssociation(q: Queryable, a: Pick<ProvisionalAssociation, "parkId" | "provider" | "entityId" | "canonicalId">, newProviderName: string): Promise<void> {
+  await q.query(
+    `UPDATE provider_discovery_associations SET provider_name = $5, review_status = 'unreviewed', updated_at = NOW()
+     WHERE park_id = $1 AND provider = $2 AND entity_id = $3 AND canonical_id = $4 AND status = 'provisional' AND provider_name <> $5`,
+    [a.parkId, a.provider, a.entityId.toLowerCase(), a.canonicalId, newProviderName],
   );
 }
 
@@ -125,11 +147,23 @@ export async function confirmDiscoveryFinding(q: Queryable, f: DiscoveryFinding,
   const ins = await q.query(
     `INSERT INTO provider_discovery_findings
        (park_id, dedupe_key, first_detected_date, finding_type, category, provider, canonical_id, canonical_name, entity_id, provider_name, entity_type, status, last_confirmed_date, evidence, limitations)
-     VALUES ($1, $2, $3::date, $4, $5, $6, $7, $8, $9, $10, $11, 'open', $3::date, $12::jsonb, $13::jsonb)
+     SELECT $1, $2, $3::date, $4, $5, $6, $7, $8, $9, $10, $11, 'open', $3::date, $12::jsonb, $13::jsonb
+     WHERE NOT EXISTS (SELECT 1 FROM provider_discovery_findings WHERE park_id = $1 AND dedupe_key = $2 AND status = 'resolved' AND resolution = ANY (ARRAY['confirmed_by_audit', 'rejected_by_audit', 'confirmed_by_repository', 'rejected_by_repository']))
      ON CONFLICT DO NOTHING RETURNING 1`,
     [f.parkId, f.dedupeKey, today, f.type, f.category, f.provider, f.canonicalId, f.canonicalName, f.entityId, f.providerName, f.entityType, JSON.stringify(f.evidence), JSON.stringify(f.limitations)],
   );
-  return (ins.rowCount ?? ins.rows.length) > 0;
+  if ((ins.rowCount ?? ins.rows.length) > 0) return true;
+  // Same-day re-detection of a finding that was resolved earlier today (e.g. an alias superseded and renamed within one day): the
+  // primary key (park, key, first_detected_date) would collide, so the same-day row is re-opened instead. Findings resolved by a
+  // review decision are never re-opened.
+  const re = await q.query(
+    `UPDATE provider_discovery_findings SET status = 'open', resolved_date = NULL, resolution = NULL, last_confirmed_date = $3::date, evidence = $4::jsonb, limitations = $5::jsonb, updated_at = NOW()
+     WHERE park_id = $1 AND dedupe_key = $2 AND first_detected_date = $3::date AND status = 'resolved'
+       AND COALESCE(resolution, '') <> ALL (ARRAY['confirmed_by_audit', 'rejected_by_audit', 'confirmed_by_repository', 'rejected_by_repository'])
+       AND NOT EXISTS (SELECT 1 FROM provider_discovery_findings WHERE park_id = $1 AND dedupe_key = $2 AND status = 'open') RETURNING 1`,
+    [f.parkId, f.dedupeKey, today, JSON.stringify(f.evidence), JSON.stringify(f.limitations)],
+  );
+  return (re.rowCount ?? re.rows.length) > 0;
 }
 
 export async function resolveDiscoveryFinding(q: Queryable, parkId: ParkId, dedupeKey: string, today: string, resolution: string): Promise<void> {
@@ -138,6 +172,33 @@ export async function resolveDiscoveryFinding(q: Queryable, parkId: ParkId, dedu
      WHERE park_id = $1 AND dedupe_key = $2 AND status = 'open'`,
     [parkId, dedupeKey, today, resolution],
   );
+}
+
+/** Dedupe keys of every OPEN finding of a park: the cap counts only NEW keys (an open key just refreshes). */
+export async function readOpenFindingKeys(q: Queryable, parkId: ParkId): Promise<Set<string>> {
+  const res = await q.query("SELECT dedupe_key FROM provider_discovery_findings WHERE park_id = $1 AND status = 'open'", [parkId]);
+  return new Set(res.rows.map((r) => String(r.dedupe_key)));
+}
+
+/** Dedupe keys of every finding ever recorded for the park (any status): used to heal an association that lacks its audit finding. */
+export async function readAllFindingKeys(q: Queryable, parkId: ParkId): Promise<Set<string>> {
+  const res = await q.query("SELECT DISTINCT dedupe_key FROM provider_discovery_findings WHERE park_id = $1", [parkId]);
+  return new Set(res.rows.map((r) => String(r.dedupe_key)));
+}
+
+/**
+ * Apply a repository decision to the OPEN findings of one entity (idempotent: only open rows change). `canonicalId` null covers
+ * every identity. Sets `audit_status` so the audit/snapshot shows the decision, and a resolution that blocks reopening.
+ */
+export async function resolveFindingsForDecision(q: Queryable, d: { parkId: ParkId; provider: DiscoveryProvider; category: DiscoveryCategory; entityId: string; canonicalId: string | null; decision: "confirmed" | "rejected" }, today: string): Promise<number> {
+  const res = await q.query(
+    `UPDATE provider_discovery_findings SET status = 'resolved', resolved_date = $5::date, resolution = $6, audit_status = $7, updated_at = NOW()
+     WHERE park_id = $1 AND provider = $2 AND category = $3 AND lower(entity_id) = $4 AND status = 'open'
+       AND ($8::text IS NULL OR canonical_id = $8::text)
+       AND finding_type <> 'seasonal_data_missing'`,
+    [d.parkId, d.provider, d.category, d.entityId.toLowerCase(), today, `${d.decision}_by_repository`, d.decision, d.canonicalId],
+  );
+  return res.rowCount ?? 0;
 }
 
 export interface ReviewedFindingRef { dedupeKey: string; type: DiscoveryFindingType; category: DiscoveryCategory; provider: DiscoveryProvider; canonicalId: string | null; entityId: string | null; auditStatus: DiscoveryReviewStatus }
@@ -288,7 +349,7 @@ export interface DiscoveryRuntimeState {
 }
 
 /** One bounded read of everything requests need (entertainmentLifecycleStore's refresh calls it in its own best-effort transaction). */
-export async function readDiscoveryRuntimeState(q: Queryable): Promise<DiscoveryRuntimeState> {
+export async function readDiscoveryRuntimeState(q: Queryable, decisions: ReadonlyArray<DiscoveryDecision> = DISCOVERY_DECISIONS): Promise<DiscoveryRuntimeState> {
   const a = await q.query(
     `SELECT park_id, provider, entity_id, canonical_id, category, kind, canonical_name, entity_type, provider_name, status, review_status
      FROM provider_discovery_associations WHERE status = 'provisional' AND provider = 'themeparks' AND kind = 'mapping' AND category = 'entertainment'`,
@@ -296,12 +357,15 @@ export async function readDiscoveryRuntimeState(q: Queryable): Promise<Discovery
   const h = await q.query("SELECT park_id, entity_id FROM provider_only_lifecycle_state WHERE status = 'hidden'");
   const providerOnlyHidden: Record<string, string[]> = {};
   for (const r of h.rows) (providerOnlyHidden[String(r.park_id)] ??= []).push(String(r.entity_id).toLowerCase());
-  return { associations: a.rows.map(mapAssociation), providerOnlyHidden };
+  // Repository rejections apply immediately (before the next monitor run retires the row): a rejected match is never honoured.
+  const repoRej = repositoryRejections(decisions);
+  const associations = a.rows.map(mapAssociation).filter((x) => !isRejected(repoRej, x.parkId, x.provider, x.entityId, x.canonicalId));
+  return { associations, providerOnlyHidden };
 }
 
 const QT_TTL_MS = 60_000;
 const QT_DEADLINE_MS = 800;
-let qtCache: { at: number; byPark: Map<string, Array<{ entityId: string; baselineName: string }>> } | null = null;
+let qtCache: { at: number; byPark: Map<string, QtAliasRow[]> } | null = null;
 let qtBlockedUntil = 0;
 
 export function resetQueueTimesAliasCache(): void { qtCache = null; qtBlockedUntil = 0; }
@@ -310,7 +374,7 @@ export function resetQueueTimesAliasCache(): void { qtCache = null; qtBlockedUnt
  * Provisional Queue-Times ALIASES for the proxy (`/api/waits/queue-times`): stable ride id → the baseline name that resolved
  * through maintained data. Bounded (800 ms), cached 60 s, fail-open: any problem returns [] (no rewrite).
  */
-export async function getProvisionalQueueTimesAliases(qtParkId: string, opts: { clock?: () => number; executor?: PersistExecutor; qtToPark?: (qtParkId: string) => string | null } = {}): Promise<Array<{ entityId: string; baselineName: string }>> {
+export async function getProvisionalQueueTimesAliases(qtParkId: string, opts: { clock?: () => number; executor?: PersistExecutor; qtToPark?: (qtParkId: string) => string | null } = {}): Promise<QtAliasRow[]> {
   try {
     const clock = opts.clock ?? Date.now;
     const parkKey = opts.qtToPark ? opts.qtToPark(qtParkId) : qtParkId;
@@ -320,7 +384,7 @@ export async function getProvisionalQueueTimesAliases(qtParkId: string, opts: { 
       if (!executor) return [];
       const work = executor.run(async (q) => {
         const res = await q.query(
-          `SELECT a.park_id, a.entity_id, b.provider_name AS baseline_name FROM provider_discovery_associations a
+          `SELECT a.park_id, a.entity_id, a.canonical_id, a.provider_name, b.provider_name AS baseline_name FROM provider_discovery_associations a
            JOIN provider_identity_baseline b ON b.park_id = a.park_id AND b.provider = a.provider AND b.entity_id = a.entity_id
            WHERE a.status = 'provisional' AND a.provider = 'queuetimes' AND a.kind = 'alias'`,
         );
@@ -331,8 +395,12 @@ export async function getProvisionalQueueTimesAliases(qtParkId: string, opts: { 
       if (timer) clearTimeout(timer);
       if (rows === "timeout") { try { executor.abort(); } catch { /* best effort */ } qtBlockedUntil = clock() + 60_000; return []; }
       if (!rows) { qtBlockedUntil = clock() + 60_000; return []; }
-      const byPark = new Map<string, Array<{ entityId: string; baselineName: string }>>();
-      for (const r of rows) (byPark.get(String(r.park_id)) ?? byPark.set(String(r.park_id), []).get(String(r.park_id))!).push({ entityId: String(r.entity_id), baselineName: String(r.baseline_name) });
+      const byPark = new Map<string, QtAliasRow[]>();
+      const repoRej = repositoryRejections();
+      for (const r of rows) {
+        if (isRejected(repoRej, String(r.park_id) as ParkId, "queuetimes", String(r.entity_id), String(r.canonical_id))) continue;
+        (byPark.get(String(r.park_id)) ?? byPark.set(String(r.park_id), []).get(String(r.park_id))!).push({ entityId: String(r.entity_id), baselineName: String(r.baseline_name), providerName: String(r.provider_name), canonicalId: String(r.canonical_id) });
+      }
       qtCache = { at: clock(), byPark };
     }
     return qtCache?.byPark.get(parkKey) ?? [];

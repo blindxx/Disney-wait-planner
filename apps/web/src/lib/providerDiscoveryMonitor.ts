@@ -26,6 +26,9 @@ import { buildParkAllEntertainment } from "./entertainmentAll";
 import type { ParkEntertainmentShowtimes } from "./entertainmentShowtimes";
 import { PARK_TO_RESORT } from "./parkMetadata";
 import {
+  DISCOVERY_MAX_FINDINGS_PER_PARK_RUN,
+  capDiscovery,
+  planQueueTimesAliasReconciliation,
   discoverAttractionSeasonalGaps,
   discoverCatalogChildAssociations,
   discoverEntertainmentAssociations,
@@ -39,8 +42,13 @@ import {
   type ProvisionalAssociation,
   type QtRideLike,
 } from "./providerDiscovery";
+import { DISCOVERY_DECISIONS, type DiscoveryDecision, decisionsForPark, isDecided, mergeRejections, repositoryRejections } from "./providerDiscoveryDecisions";
 import {
   confirmDiscoveryFinding,
+  readAllFindingKeys,
+  readOpenFindingKeys,
+  renameAssociation,
+  resolveFindingsForDecision,
   insertAssociation,
   insertRejection,
   readAssociations,
@@ -67,6 +75,9 @@ import { THEMEPARKS_ENTERTAINMENT_MAPPING, type EntertainmentProviderMapping } f
 
 /** A Queue-Times payload with fewer rides than this is treated as incomplete (no baseline update, no candidates, no gaps). */
 export const QT_MIN_RIDES_FOR_DISCOVERY = 8;
+const PROVISIONAL_LIMITATIONS_QT = ["Queue-Times remains the wait/status authority; this is identity evidence only", "provider evidence only (single provider, never independent confirmation)", "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"];
+/** Baseline marker for observed in-park RESTAURANT ids (new-dining-candidate detection). */
+export const DINING_SEEN = "dining-seen";
 
 export interface DiscoveryStepResult {
   status: "ok" | "skipped";
@@ -78,9 +89,11 @@ export interface DiscoveryStepResult {
   reviewedApplied: string[];
   providerOnlyHidden: string[];
   providerOnlyRestored: string[];
+  /** Associations deferred (with their findings) by the per-run bound; re-discovered next run. */
+  deferred: number;
 }
 
-const emptyResult = (): DiscoveryStepResult => ({ status: "ok", notes: [], associationsApplied: [], findingsOpened: [], superseded: [], reviewedApplied: [], providerOnlyHidden: [], providerOnlyRestored: [] });
+const emptyResult = (): DiscoveryStepResult => ({ status: "ok", notes: [], associationsApplied: [], findingsOpened: [], superseded: [], reviewedApplied: [], providerOnlyHidden: [], providerOnlyRestored: [], deferred: 0 });
 
 const autoMappingKey = (a: { category: string; canonicalId: string | null; entityId: string | null }): string => `auto_mapping_applied|${a.category}|themeparks|${a.canonicalId ?? "-"}|${(a.entityId ?? "-").toLowerCase()}`;
 
@@ -114,6 +127,16 @@ export async function reconcileDiscovery(
       if (await confirmDiscoveryFinding(q, f, today)) out.findingsOpened.push(`${a.canonicalName}: mapping_conflict`);
     }
   }
+  // Repository-maintained decisions (reviewed PRs): idempotent; a rejected match is retired and never recurs, a confirmed one is marked.
+  const liveForDecisions = await readAssociations(q, parkId);
+  for (const d of decisionsForPark(parkId, activeDecisions).filter((x) => categories.has(x.category))) {
+    const hit = (a: StoredAssociation) => a.category === d.category && a.provider === d.provider && a.entityId.toLowerCase() === d.entityId && (d.canonicalId === null || a.canonicalId === d.canonicalId);
+    if (d.decision === "rejected") {
+      await insertRejection(q, { parkId, provider: d.provider, entityId: d.entityId, canonicalId: d.canonicalId }, `repository decision ${d.decidedOn}: ${d.reason}`.slice(0, 500));
+      for (const a of liveForDecisions.filter(hit)) { await retireAssociation(q, a, "rejected", `repository decision ${d.decidedOn}`); out.reviewedApplied.push(`${a.canonicalName}:rejected_by_repository`); }
+    } else for (const a of liveForDecisions.filter(hit)) if (a.reviewStatus !== "confirmed") { await setAssociationReview(q, a, "confirmed"); out.reviewedApplied.push(`${a.canonicalName}:confirmed_by_repository`); }
+    await resolveFindingsForDecision(q, { parkId, provider: d.provider, category: d.category, entityId: d.entityId, canonicalId: d.canonicalId, decision: d.decision }, today);
+  }
   const reviewed = (await readReviewedFindings(q, parkId)).filter((r) => categories.has(r.category));
   if (reviewed.length === 0) return;
   const live = await readAssociations(q, parkId);
@@ -131,8 +154,68 @@ export async function reconcileDiscovery(
   }
 }
 
+let activeDecisions: ReadonlyArray<DiscoveryDecision> = DISCOVERY_DECISIONS;
+/** DEV/tests only: run `fn` with another decisions list (the shipped repository file is the production source). Not re-entrant. */
+export async function withDiscoveryDecisionsForDev<T>(decisions: ReadonlyArray<DiscoveryDecision>, fn: () => Promise<T>): Promise<T> {
+  const prev = activeDecisions;
+  activeDecisions = decisions;
+  try { return await fn(); } finally { activeDecisions = prev; }
+}
+
+/** Durable DB rejections merged with the repository-maintained rejections (the same suppression either way). */
+async function loadRejections(q: Queryable, parkId: ParkId) {
+  return mergeRejections(await readRejections(q, parkId), repositoryRejections(activeDecisions, parkId));
+}
+
+/** Findings the repository has already decided (confirmed or rejected) never open or reopen. */
+const notDecided = (f: DiscoveryFinding): boolean => f.type === "seasonal_data_missing" || !isDecided({ parkId: f.parkId, provider: f.provider, entityId: f.entityId, canonicalId: f.canonicalId }, activeDecisions);
+
 async function persistFindings(q: Queryable, findings: ReadonlyArray<DiscoveryFinding>, today: string, out: DiscoveryStepResult): Promise<void> {
-  for (const f of findings) if (await confirmDiscoveryFinding(q, f, today)) out.findingsOpened.push(`${f.canonicalName ?? f.providerName ?? f.entityId}: ${f.type}`);
+  for (const f of findings.filter(notDecided)) if (await confirmDiscoveryFinding(q, f, today)) out.findingsOpened.push(`${f.canonicalName ?? f.providerName ?? f.entityId}: ${f.type}`);
+}
+
+/**
+ * Atomic association + audit-finding persistence (same locked transaction as the caller, so a failure rolls BOTH back). The result
+ * is first bounded with `capDiscovery` (new findings only; an association is deferred together with its finding). An association
+ * that already existed (insert is a no-op) opens no new finding — the existing one stands, or `healMissingFindings` recreates it.
+ */
+export async function persistPairs(q: Queryable, parkId: ParkId, res: { associations: ProvisionalAssociation[]; findings: DiscoveryFinding[] }, today: string, out: DiscoveryStepResult, label: (a: ProvisionalAssociation) => string): Promise<{ associations: ProvisionalAssociation[]; findings: DiscoveryFinding[] }> {
+  const open = await readOpenFindingKeys(q, parkId);
+  // A repository decision already reviewed these: rejected → never applied; confirmed → applied pre-approved (review confirmed, no new finding, no cap cost).
+  const preApproved = res.associations.filter((a) => isDecided({ parkId: a.parkId, provider: a.provider, entityId: a.entityId, canonicalId: a.canonicalId }, activeDecisions)?.decision === "confirmed");
+  for (const a of preApproved) if (await insertAssociation(q, a, today)) { await setAssociationReview(q, a, "confirmed"); out.associationsApplied.push(`${label(a)} (pre-approved by repository decision)`); }
+  const undecided = res.associations.filter((a) => !isDecided({ parkId: a.parkId, provider: a.provider, entityId: a.entityId, canonicalId: a.canonicalId }, activeDecisions));
+  const capped = capDiscovery({ associations: undecided, findings: res.findings }, DISCOVERY_MAX_FINDINGS_PER_PARK_RUN, open);
+  const pairFindings = new Map(capped.findings.filter((f) => f.type === "auto_mapping_applied" || f.type === "new_alias").map((f) => [`${f.canonicalId}|${(f.entityId ?? "").toLowerCase()}`, f]));
+  const handled = new Set<DiscoveryFinding>();
+  for (const assoc of capped.associations) {
+    const f = pairFindings.get(`${assoc.canonicalId}|${assoc.entityId.toLowerCase()}`);
+    if (!f) continue; // cannot happen: capDiscovery keeps pairs together
+    handled.add(f);
+    if (await insertAssociation(q, assoc, today)) {
+      out.associationsApplied.push(label(assoc));
+      if (await confirmDiscoveryFinding(q, f, today)) out.findingsOpened.push(`${assoc.canonicalName}: ${f.type}`);
+    }
+  }
+  // Non-pair findings only: a pair finding never opens without its association having been inserted in this transaction.
+  await persistFindings(q, capped.findings.filter((f) => !handled.has(f) && f.type !== "auto_mapping_applied" && !pairFindings.has(`${f.canonicalId}|${(f.entityId ?? "").toLowerCase()}`) ), today, out);
+  out.deferred += undecided.length - capped.associations.length;
+  return capped;
+}
+
+/**
+ * Heal: a provisional association that is NOT yet reviewed and has no finding at all (e.g. created before the audit finding was
+ * guaranteed) gets its mandatory finding now, so every automatic association stays reviewable.
+ */
+export async function healMissingFindings(q: Queryable, parkId: ParkId, today: string, out: DiscoveryStepResult): Promise<void> {
+  const keys = await readAllFindingKeys(q, parkId);
+  for (const a of (await readAssociations(q, parkId)).filter((x) => x.reviewStatus === "unreviewed")) {
+    const type = a.kind === "alias" ? "new_alias" : "auto_mapping_applied";
+    const dedupeKey = type === "new_alias" ? `new_alias|${a.category}|${a.provider}|${a.canonicalId}|${a.entityId}` : autoMappingKey(a);
+    if (keys.has(dedupeKey) || isDecided({ parkId, provider: a.provider, entityId: a.entityId, canonicalId: a.canonicalId }, activeDecisions)) continue;
+    const f: DiscoveryFinding = { type, category: a.category, parkId, canonicalId: a.canonicalId, canonicalName: a.canonicalName, provider: a.provider, entityId: a.entityId, providerName: a.providerName, entityType: a.entityType, evidence: { basis: "recovered: the provisional association exists but its audit finding was missing", kind: a.kind }, limitations: ["provider evidence only (single provider, never independent confirmation)", "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"], dedupeKey };
+    if (await confirmDiscoveryFinding(q, f, today)) out.findingsOpened.push(`${a.canonicalName}: ${type} (recovered)`);
+  }
 }
 
 // ============================================
@@ -163,7 +246,7 @@ export async function runEntertainmentDiscoveryStep(q: Queryable, a: Entertainme
   // 1. reconcile
   await reconcileDiscovery(q, parkId, today, new Set<DiscoveryCategory>(["entertainment"]), { entertainment: maintained, catalogRefs: new Map(), claimedIds }, out);
   const provisional = (await readAssociations(q, parkId)).filter((x) => x.category === "entertainment");
-  const rejections = await readRejections(q, parkId);
+  const rejections = await loadRejections(q, parkId);
 
   const live = a.liveResult?.ok ? a.liveResult.data : null;
   if (!a.liveResult || !live || st.error) { out.status = "skipped"; out.notes.push("provider payload unavailable: no provider-only observation, no discovery"); return out; }
@@ -211,13 +294,10 @@ export async function runEntertainmentDiscoveryStep(q: Queryable, a: Entertainme
     parkId, live: live.entries.map((e) => ({ entityId: e.entityId, name: e.name, entityType: e.entityType, parkId: e.parkId })),
     maintained, legacyMapping: a.legacyMapping, existing: provisional, rejections, registry, held: hiddenNow, activeEntityIds,
   });
-  const applied: ProvisionalAssociation[] = [];
-  for (const assoc of res.associations) if (await insertAssociation(q, assoc, today)) { applied.push(assoc); out.associationsApplied.push(assoc.canonicalName); }
-  // A finding for an association that was NOT newly inserted (race / index collision) is dropped: no finding without the record.
-  const appliedKeys = new Set(applied.map((x) => autoMappingKey(x)));
-  const findings = res.findings.filter((f) => f.type !== "auto_mapping_applied" || appliedKeys.has(autoMappingKey(f)));
-  await persistFindings(q, findings, today, out);
-  const eff = effectiveEntertainmentMapping([...provisional, ...applied], maintained);
+  await persistPairs(q, parkId, res, today, out, (assoc) => assoc.canonicalName);
+  await healMissingFindings(q, parkId, today, out);
+  const nowProvisional = (await readAssociations(q, parkId)).filter((x) => x.category === "entertainment");
+  const eff = effectiveEntertainmentMapping(nowProvisional, maintained);
   await persistFindings(q, discoverSeasonalEntertainmentGaps({ parkId, instant, today, live: live.entries.map((e) => ({ entityId: e.entityId, name: e.name, entityType: e.entityType, parkId: e.parkId })), mapping: eff }), today, out);
   return out;
 }
@@ -241,13 +321,13 @@ export function catalogItemRefsForPark(parkId: ParkId): CatalogItemRef[] {
   for (const a of mockAttractionWaits) {
     if (a.parkId !== parkId) continue;
     const d = getCatalogProviderDisposition("attraction", { id: a.id });
-    out.push({ itemKey: attractionItemKey(a.id), name: a.name, category: "attraction", mapped: d.disposition === "mapped", refIds: d.disposition === "mapped" ? d.provider.map((r) => r.entityId.toLowerCase()) : [], ...(d.disposition === "unmapped" && /^ambiguous/i.test(d.reason) ? { heldReason: d.reason } : {}) });
+    out.push({ itemKey: attractionItemKey(a.id), name: a.name, category: "attraction", mapped: d.disposition === "mapped", refIds: d.disposition === "mapped" ? d.provider.map((r) => r.entityId.toLowerCase()) : [], ...(d.disposition === "mapped" ? { refs: d.provider.map((r) => ({ entityId: r.entityId.toLowerCase(), providerName: r.providerName })) } : {}), ...(d.disposition === "unmapped" && /^ambiguous/i.test(d.reason) ? { heldReason: d.reason } : {}) });
   }
   for (const p of DINING_PLACES) {
     if (p.parkId !== parkId) continue;
     const d = getCatalogProviderDisposition("dining", { name: p.name, parkId });
     if (d.disposition === "unsupported") continue;
-    out.push({ itemKey: diningItemKey(parkId, p.name), name: p.name, category: "dining", mapped: d.disposition === "mapped", refIds: d.disposition === "mapped" ? d.provider.map((r) => r.entityId.toLowerCase()) : [], ...(d.disposition === "unmapped" && /^ambiguous/i.test(d.reason) ? { heldReason: d.reason } : {}) });
+    out.push({ itemKey: diningItemKey(parkId, p.name), name: p.name, category: "dining", mapped: d.disposition === "mapped", refIds: d.disposition === "mapped" ? d.provider.map((r) => r.entityId.toLowerCase()) : [], ...(d.disposition === "mapped" ? { refs: d.provider.map((r) => ({ entityId: r.entityId.toLowerCase(), providerName: r.providerName })) } : {}), ...(d.disposition === "unmapped" && /^ambiguous/i.test(d.reason) ? { heldReason: d.reason } : {}) });
   }
   return out;
 }
@@ -268,33 +348,58 @@ export async function runCatalogDiscoveryStep(q: Queryable, a: CatalogDiscoveryS
   const mc = maintainedCatalogRefs();
   const cats = new Set<DiscoveryCategory>(["attraction", "dining"]);
   await reconcileDiscovery(q, parkId, today, cats, { catalogRefs: mc.refs, claimedIds: mc.claimed }, out);
+  const rejections = await loadRejections(q, parkId);
+  const qtResolve = (name: string) => { const r = resolveQueueTimesAttractionIdentity(name, resort, parkId); return r ? { canonicalId: attractionItemKey(r.canonicalId), canonicalName: r.canonicalName } : null; };
+  const qtIsVariant = (id: number) => !!findVariantByProviderId(resort, parkId, id);
+  const qtUsable = a.qtRides !== null && a.qtRides.length >= QT_MIN_RIDES_FOR_DISCOVERY;
+
+  // Queue-Times alias reconciliation: maintained data that now resolves an alias's name supersedes it (a different canonical also
+  // opens a conflict); a re-renamed ride retires the alias (the baseline then yields a fresh alias for the new name).
+  if (qtUsable) {
+    const aliases = (await readAssociations(q, parkId)).filter((x) => x.provider === "queuetimes" && x.kind === "alias");
+    for (const act of planQueueTimesAliasReconciliation({ parkId, aliases, rides: a.qtRides!, resolve: qtResolve, isRegisteredVariant: qtIsVariant })) {
+      const x = act.association;
+      if (act.kind === "supersede") {
+        await retireAssociation(q, x, "superseded", act.reason);
+        await resolveDiscoveryFinding(q, parkId, `new_alias|${x.category}|${x.provider}|${x.canonicalId}|${x.entityId}`, today, `superseded:${act.reason}`);
+        out.superseded.push(`${x.canonicalName} (Queue-Times alias): ${act.reason}`);
+      } else if (act.kind === "renamed") {
+        await renameAssociation(q, x, act.newProviderName);
+        await resolveDiscoveryFinding(q, parkId, `new_alias|${x.category}|${x.provider}|${x.canonicalId}|${x.entityId}`, today, "superseded:name_changed");
+        await persistFindings(q, [{ type: "new_alias", category: "attraction", parkId, canonicalId: x.canonicalId, canonicalName: x.canonicalName, provider: "queuetimes", entityId: x.entityId, providerName: act.newProviderName, entityType: x.entityType, evidence: { previousProviderName: x.providerName, providerName: act.newProviderName, basis: "stable Queue-Times ride id renamed again to another name that resolves nowhere; the alias was re-pointed and re-opened for review" }, limitations: PROVISIONAL_LIMITATIONS_QT, dedupeKey: `new_alias|attraction|queuetimes|${x.canonicalId}|${x.entityId}` }], today, out);
+        out.superseded.push(`${x.canonicalName} (Queue-Times alias): renamed`);
+      } else {
+        const f: DiscoveryFinding = { type: "mapping_conflict", category: "attraction", parkId, canonicalId: x.canonicalId, canonicalName: x.canonicalName, provider: "queuetimes", entityId: x.entityId, providerName: x.providerName, entityType: x.entityType, evidence: act.evidence, limitations: ["a maintained alias now exists; the provisional alias was superseded, not merged"], dedupeKey: `mapping_conflict|attraction|queuetimes|${x.canonicalId}|${x.entityId}|post_supersession` };
+        await persistFindings(q, [f], today, out);
+      }
+    }
+  }
   const existing = (await readAssociations(q, parkId)).filter((x) => cats.has(x.category));
-  const rejections = await readRejections(q, parkId);
 
   if (a.children) {
     const items = catalogItemRefsForPark(parkId);
-    const res = discoverCatalogChildAssociations({ parkId, children: a.children, items, existing, rejections, claimedIds: mc.claimed });
-    const appliedKeys = new Set<string>();
-    for (const assoc of res.associations) if (await insertAssociation(q, assoc, today)) { appliedKeys.add(autoMappingKey(assoc)); out.associationsApplied.push(assoc.canonicalName); }
-    await persistFindings(q, res.findings.filter((f) => f.type !== "auto_mapping_applied" || appliedKeys.has(autoMappingKey(f))), today, out);
+    const seenRows = (await readBaseline(q, parkId, "themeparks")).filter((r) => r.canonicalId === DINING_SEEN);
+    const res = discoverCatalogChildAssociations({ parkId, children: a.children, items, existing, rejections, claimedIds: mc.claimed, seenDiningIds: seenRows.length > 0 ? new Set(seenRows.map((r) => r.entityId)) : null });
+    const capped = await persistPairs(q, parkId, res, today, out, (assoc) => assoc.canonicalName);
+    await healMissingFindings(q, parkId, today, out);
+    // Baseline: every observed restaurant plus the candidates that actually opened (deferred candidates re-surface next run).
+    const kept = capped.findings.filter((f) => f.type === "new_catalog_candidate" && f.category === "dining").map((f) => f.entityId!);
+    const nameOfChild = new Map(a.children.map((c) => [c.entityId.toLowerCase(), c.name]));
+    await upsertBaseline(q, parkId, "themeparks", [...res.seenDiningIds, ...kept].map((id) => ({ entityId: id, canonicalId: DINING_SEEN, providerName: nameOfChild.get(id) ?? id })), today);
+    if (seenRows.length === 0) out.notes.push("dining baseline seeded: new-dining-candidate detection starts next run");
   } else out.notes.push("children payload unavailable/unreliable: no ThemeParks catalog discovery");
 
-  if (a.qtRides && a.qtRides.length >= QT_MIN_RIDES_FOR_DISCOVERY) {
+  if (a.qtRides && qtUsable) {
     const nameOf = new Map(mockAttractionWaits.map((m) => [m.id, m.name]));
-    const baseline = await readBaseline(q, parkId, "queuetimes");
-    const res = discoverQueueTimesIdentities({
-      parkId, rides: a.qtRides, baseline, existing, rejections,
-      resolve: (name) => { const r = resolveQueueTimesAttractionIdentity(name, resort, parkId); return r ? { canonicalId: attractionItemKey(r.canonicalId), canonicalName: r.canonicalName } : null; },
-      isRegisteredVariant: (id) => !!findVariantByProviderId(resort, parkId, id),
-    });
+    const baseline = (await readBaseline(q, parkId, "queuetimes"));
+    const res = discoverQueueTimesIdentities({ parkId, rides: a.qtRides, baseline, existing, rejections, resolve: qtResolve, isRegisteredVariant: qtIsVariant });
     await upsertBaseline(q, parkId, "queuetimes", res.baselineUpserts, today);
-    const aliasApplied = new Set<string>();
-    for (const assoc of res.associations) {
-      const id = assoc.canonicalId.replace(/^attraction:/, "");
-      const named = { ...assoc, canonicalName: nameOf.get(id) ?? assoc.canonicalName };
-      if (await insertAssociation(q, named, today)) { aliasApplied.add(assoc.entityId); out.associationsApplied.push(`${named.canonicalName} (Queue-Times alias)`); }
-    }
-    await persistFindings(q, res.findings.map((f) => (f.type === "new_alias" && f.canonicalId ? { ...f, canonicalName: nameOf.get(f.canonicalId.replace(/^attraction:/, "")) ?? f.canonicalName } : f)), today, out);
+    const named = {
+      ...res,
+      associations: res.associations.map((assoc) => ({ ...assoc, canonicalName: nameOf.get(assoc.canonicalId.replace(/^attraction:/, "")) ?? assoc.canonicalName })),
+      findings: res.findings.map((f) => (f.type === "new_alias" && f.canonicalId ? { ...f, canonicalName: nameOf.get(f.canonicalId.replace(/^attraction:/, "")) ?? f.canonicalName } : f)),
+    };
+    await persistPairs(q, parkId, named, today, out, (assoc) => `${assoc.canonicalName} (Queue-Times alias)`);
     // Seasonal gaps: only CONFIRMED active overlay runs (official start reached; end null or not passed; not superseded).
     const liveCanonical = new Set<string>();
     for (const r of a.qtRides) { const x = resolveQueueTimesAttractionIdentity(r.name, resort, parkId); if (x) liveCanonical.add(x.canonicalId); const v = findVariantByProviderId(resort, parkId, r.id); if (v) liveCanonical.add(v.group.canonicalId); }

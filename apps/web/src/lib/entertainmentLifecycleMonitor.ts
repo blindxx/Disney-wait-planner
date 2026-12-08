@@ -102,6 +102,8 @@ import {
 } from "./themeParksEntertainmentMapping";
 import { THEMEPARKS_PARKS } from "./themeParksProviders";
 import { runEntertainmentDiscoveryStep, type DiscoveryStepResult } from "./providerDiscoveryMonitor";
+import { isRejected } from "./providerDiscovery";
+import { repositoryRejections } from "./providerDiscoveryDecisions";
 import { readAssociations } from "./providerDiscoveryStore";
 import { effectiveEntertainmentMapping } from "./provisionalMapping";
 import type { ProvisionalAssociation } from "./providerDiscovery";
@@ -376,7 +378,7 @@ export async function runEntertainmentLifecycleMonitor(options: LifecycleMonitor
     // Phase 14.8D: provisional associations (ThemeParks entertainment mappings) apply to the same observation as to the pages.
     // One bounded, fail-open read; unavailable (e.g. tables not migrated) → none (maintained mapping only).
     let provisionalAll: ProvisionalAssociation[] = [];
-    try { provisionalAll = (await runDb(LIFECYCLE_PARK_IDS[0], (q) => readAssociations(q))).filter((a) => a.category === "entertainment" && a.provider === "themeparks"); } catch { provisionalAll = []; }
+    try { provisionalAll = (await runDb(LIFECYCLE_PARK_IDS[0], (q) => readAssociations(q))).filter((a) => a.category === "entertainment" && a.provider === "themeparks" && !isRejected(repositoryRejections(), a.parkId, a.provider, a.entityId, a.canonicalId)); } catch { provisionalAll = []; }
     const provisionalFor = (parkId: ParkId) => provisionalAll.filter((a) => a.parkId === parkId);
 
     // ---- 1. FETCH (concurrent; per-park deadline; late results discarded) ----

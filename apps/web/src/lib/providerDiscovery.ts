@@ -127,8 +127,35 @@ export interface DiscoveryEntity {
   parkId: string | null;
 }
 
-/** Per run, per park, per category: findings beyond this are dropped deterministically (they re-surface next run, de-duplicated). */
+/** Per run, per park, per step: at most this many NEW findings are opened; the rest are DEFERRED (they re-surface next run, de-duplicated). */
 export const DISCOVERY_MAX_FINDINGS_PER_PARK_RUN = 40;
+
+type CapInput = { associations: ProvisionalAssociation[]; findings: DiscoveryFinding[] };
+const pairKey = (x: { canonicalId: string | null; entityId: string | null }): string => `${x.canonicalId}|${(x.entityId ?? "").toLowerCase()}`;
+const isPairFinding = (f: DiscoveryFinding): boolean => f.type === "auto_mapping_applied" || f.type === "new_alias";
+
+/**
+ * Bounded persistence contract (pure). An automatic association and its mandatory audit finding are ONE unit: this keeps at most
+ * `cap` NEW findings (findings whose key is already open only refresh and cost nothing), ranks association pairs first, and
+ * DEFERS an association together with its finding — an association is never returned without its finding, so a cap can never
+ * leave an automatic mapping un-reviewable. Deferred pairs are re-discovered on the next run (deterministic order).
+ */
+export function capDiscovery<R extends CapInput>(res: R, cap: number = DISCOVERY_MAX_FINDINGS_PER_PARK_RUN, openKeys: ReadonlySet<string> = new Set()): R {
+  const paired = new Set(res.associations.map(pairKey));
+  const pair = (f: DiscoveryFinding) => isPairFinding(f) && paired.has(pairKey(f));
+  const ordered = [...res.findings.filter(pair), ...res.findings.filter((f) => !pair(f))];
+  const kept: DiscoveryFinding[] = [];
+  const keptPairs = new Set<string>();
+  let fresh = 0;
+  for (const f of ordered) {
+    const isNew = !openKeys.has(f.dedupeKey);
+    if (isNew && fresh >= cap) continue;
+    if (isNew) fresh++;
+    kept.push(f);
+    if (pair(f)) keptPairs.add(pairKey(f));
+  }
+  return { ...res, findings: kept, associations: res.associations.filter((a) => keptPairs.has(pairKey(a))) };
+}
 /** Names that denote character meets / roaming entertainment: excluded from new-candidate flags (catalog taxonomy). */
 const MEET_NAME_RE = /\b(meet|greeting|greetings|character)\b/i;
 
@@ -301,6 +328,28 @@ export function discoverEntertainmentAssociations(input: EntertainmentDiscoveryI
     }
   }
 
+  // 2b. Stable-id name drift, INDEPENDENT of name resolution: a maintained or provisional ref that is still published under its UUID
+  // but with a name that no longer matches. A name that still resolves to the same identity is handled above; anything else
+  // (an unresolvable new name, or a name resolving to a DIFFERENT identity) is flagged here and never remapped or overwritten.
+  const driftRefs: Array<{ canon: string; id: string; providerName: string; owner: "maintained" | "provisional" }> = [];
+  for (const m of maintained) if (m.disposition === "mapped" && m.parkId === parkId) for (const r of m.provider) driftRefs.push({ canon: entertainmentMappingKey(parkId, m.dwpName), id: r.entityId.toLowerCase(), providerName: r.providerName, owner: "maintained" });
+  for (const a of existing) driftRefs.push({ canon: a.canonicalId, id: a.entityId.toLowerCase(), providerName: a.providerName, owner: "provisional" });
+  for (const r of driftRefs) {
+    const lv = input.live.find((e) => e.entityId.toLowerCase() === r.id);
+    if (!lv || normProviderName(lv.name) === normProviderName(r.providerName)) continue;
+    if (isRejected(input.rejections, parkId, "themeparks", r.id, r.canon)) continue;
+    const k = resolveKey(lv.name, resort);
+    const resolvedCanon = k ? `${parkId}:${k}` : null;
+    if (resolvedCanon === r.canon) continue; // same identity under an approved/exact name: reported by the name-resolved pass
+    const place = placeByCanon.get(r.canon);
+    out.findings.push(finding({
+      type: resolvedCanon && placeByCanon.has(resolvedCanon) ? "identity_drift" : "new_alias", category: "entertainment", parkId, canonicalId: r.canon, canonicalName: place?.name ?? r.canon,
+      provider: "themeparks", entityId: r.id, providerName: lv.name, entityType: lv.entityType,
+      evidence: { kind: "provider_name_changed", owner: r.owner, previousProviderName: r.providerName, providerName: lv.name, resolvesTo: resolvedCanon, basis: "stable provider id still published under a different name; matched by UUID, not by name", applied: "nothing: the mapping was NOT changed" },
+      limitations: PROVISIONAL_LIMITATIONS,
+    }));
+  }
+
   // 3. New catalog candidates: verified-performing SHOW entities with no catalog match, claim or exclusion.
   for (const e of uncatalogued) {
     const id = e.entityId.toLowerCase();
@@ -316,7 +365,6 @@ export function discoverEntertainmentAssociations(input: EntertainmentDiscoveryI
       limitations: ["provider evidence only", "DWP catalogs are curated subsets: this is a candidate for review, not an omission"],
     }));
   }
-  out.findings = out.findings.slice(0, DISCOVERY_MAX_FINDINGS_PER_PARK_RUN);
   return out;
 }
 
@@ -379,7 +427,7 @@ export function discoverSeasonalEntertainmentGaps(input: SeasonalMissingInput): 
 export const normProviderName = (s: string): string =>
   s.toLowerCase().replace(/[’‘]/g, "'").replace(/[–—]/g, "-").replace(/[™®©]/g, "").replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
 
-export interface CatalogItemRef { itemKey: string; name: string; category: "attraction" | "dining"; /** maintained disposition */ mapped: boolean; refIds: string[]; /** Maintained `unmapped` reason that records a deliberate ambiguity decision: discovery never overrides it. */ heldReason?: string }
+export interface CatalogItemRef { itemKey: string; name: string; category: "attraction" | "dining"; /** maintained disposition */ mapped: boolean; refIds: string[]; /** Maintained provider refs with their recorded provider names (name-drift evidence). */ refs?: Array<{ entityId: string; providerName: string }>; /** Maintained `unmapped` reason that records a deliberate ambiguity decision: discovery never overrides it. */ heldReason?: string }
 
 export interface ChildDiscoveryInput {
   parkId: ParkId;
@@ -390,29 +438,72 @@ export interface ChildDiscoveryInput {
   rejections: ReadonlyArray<DiscoveryRejection>;
   /** Every maintained mapped provider id (attractions + dining), lowercase. */
   claimedIds: ReadonlySet<string>;
+  /**
+   * New-dining-candidate baseline: the park RESTAURANT ids already observed. `undefined` = dining candidates not evaluated;
+   * `null` = first observation of this park (seeding run: every RESTAURANT is recorded as seen, nothing is flagged, so the
+   * curated-subset catalog never produces a one-time flood); a Set = only RESTAURANT entities NOT in it can be candidates.
+   */
+  seenDiningIds?: ReadonlySet<string> | null;
+}
+
+export interface ChildDiscoveryResult extends EntertainmentDiscoveryResult {
+  /** RESTAURANT ids to record as observed (never includes a candidate: capped candidates re-surface next run). */
+  seenDiningIds: string[];
 }
 
 const TYPE_FOR: Record<"attraction" | "dining", string> = { attraction: "ATTRACTION", dining: "RESTAURANT" };
+const LOUNGE_RE = /\blounge\b/i;
 
-/** Exact normalized-name discovery for UNMAPPED attraction/dining catalog items against the park's children. Never fuzzy. */
-export function discoverCatalogChildAssociations(input: ChildDiscoveryInput): EntertainmentDiscoveryResult {
+/**
+ * Exact normalized-name discovery for UNMAPPED attraction/dining catalog items against the park's children (never fuzzy), plus,
+ * for MAPPED items (maintained or provisional): name drift by stable UUID and potential replacement UUIDs; plus eligible NEW
+ * dining candidates. Never overwrites a mapping. Output is uncapped: callers bound it with `capDiscovery`.
+ */
+export function discoverCatalogChildAssociations(input: ChildDiscoveryInput): ChildDiscoveryResult {
   const { parkId } = input;
   const parkUuid = THEMEPARKS_PARKS[parkId].entityId.toLowerCase();
-  const out: EntertainmentDiscoveryResult = { associations: [], findings: [] };
+  const out: ChildDiscoveryResult = { associations: [], findings: [], seenDiningIds: [] };
   const existingByKey = new Map(input.existing.filter((a) => a.parkId === parkId && a.provider === "themeparks" && a.kind === "mapping").map((a) => [a.canonicalId, a]));
   const claimed = new Set([...input.claimedIds].map((x) => x.toLowerCase()));
   for (const a of existingByKey.values()) claimed.add(a.entityId.toLowerCase());
   const usedNow = new Set<string>();
-  for (const it of [...input.items].sort((a, b) => a.itemKey.localeCompare(b.itemKey))) {
-    if (it.mapped || existingByKey.has(it.itemKey)) continue;
-    const want = normProviderName(it.name);
+  const childById = new Map(input.children.map((c) => [c.entityId.toLowerCase(), c]));
+  const sortedItems = [...input.items].sort((a, b) => a.itemKey.localeCompare(b.itemKey));
+  const mkFor = (it: { itemKey: string; name: string; category: "attraction" | "dining" }, t: DiscoveryFindingType, c: { entityId: string; name: string; entityType: string } | null, evidence: Record<string, unknown>) => out.findings.push(finding({
+    type: t, category: it.category, parkId, canonicalId: it.itemKey, canonicalName: it.name, provider: "themeparks",
+    entityId: c?.entityId.toLowerCase() ?? null, providerName: c?.name ?? null, entityType: c?.entityType ?? null, evidence, limitations: PROVISIONAL_LIMITATIONS,
+  }));
+  const eligible = (c: { entityId: string; entityType: string; parentId: string | null }, type: string) => c.entityType === type && CANONICAL_UUID_RE.test(c.entityId) && c.parentId !== null && c.parentId.toLowerCase() === parkUuid;
+
+  for (const it of sortedItems) {
     const type = TYPE_FOR[it.category];
+    // ---- MAPPED (maintained or provisional): name drift by UUID + potential replacement UUID. Never overwritten. ----
+    const prov = existingByKey.get(it.itemKey);
+    const refs: Array<{ entityId: string; providerName: string; owner: "maintained" | "provisional" }> = it.mapped
+      ? (it.refs ?? it.refIds.map((id) => ({ entityId: id, providerName: it.name }))).map((r) => ({ entityId: r.entityId.toLowerCase(), providerName: r.providerName, owner: "maintained" as const }))
+      : prov ? [{ entityId: prov.entityId.toLowerCase(), providerName: prov.providerName, owner: "provisional" as const }] : [];
+    if (refs.length > 0) {
+      const present = refs.filter((r) => childById.has(r.entityId));
+      if (present.length > 0) {
+        for (const r of present) {
+          const c = childById.get(r.entityId)!;
+          if (normProviderName(c.name) === normProviderName(r.providerName) || isRejected(input.rejections, parkId, "themeparks", r.entityId, it.itemKey)) continue;
+          const other = input.items.find((x) => x.itemKey !== it.itemKey && x.category === it.category && normProviderName(x.name) === normProviderName(c.name));
+          mkFor(it, other ? "identity_drift" : "new_alias", c, { kind: "provider_name_changed", owner: r.owner, previousProviderName: r.providerName, providerName: c.name, nowMatchesCatalogItem: other?.itemKey ?? null, basis: "stable provider id still published under a different name; matched by UUID", applied: "nothing: the mapping was NOT changed" });
+        }
+      } else {
+        const wanted = new Set([normProviderName(it.name), ...refs.map((r) => normProviderName(r.providerName))]);
+        const cands = input.children.filter((c) => eligible(c, type) && wanted.has(normProviderName(c.name)) && !claimed.has(c.entityId.toLowerCase()) && !usedNow.has(c.entityId.toLowerCase()) && !isRejected(input.rejections, parkId, "themeparks", c.entityId, it.itemKey));
+        if (cands.length === 1) mkFor(it, "replacement_uuid_candidate", cands[0], { owner: refs[0].owner, previousEntityIds: refs.map((r) => r.entityId), basis: "every mapped entity is absent from the park's children and exactly one unclaimed in-park entity of the right type has the same exact name", applied: "nothing: the mapping was NOT overwritten" });
+        else if (cands.length > 1) mkFor(it, "mapping_candidate_ambiguous", cands[0], { reason: "duplicate replacement candidates: more than one unclaimed entity has this exact name", previousEntityIds: refs.map((r) => r.entityId), candidates: cands.map((c) => ({ entityId: c.entityId.toLowerCase(), providerName: c.name })) });
+      }
+      continue;
+    }
+    // ---- UNMAPPED: exact-name provisional mapping ----
+    const want = normProviderName(it.name);
     const named = input.children.filter((c) => normProviderName(c.name) === want);
     const sameType = named.filter((c) => c.entityType === type);
-    const mk = (t: DiscoveryFindingType, c: { entityId: string; name: string; entityType: string } | null, evidence: Record<string, unknown>) => out.findings.push(finding({
-      type: t, category: it.category, parkId, canonicalId: it.itemKey, canonicalName: it.name, provider: "themeparks",
-      entityId: c?.entityId.toLowerCase() ?? null, providerName: c?.name ?? null, entityType: c?.entityType ?? null, evidence, limitations: PROVISIONAL_LIMITATIONS,
-    }));
+    const mk = (t: DiscoveryFindingType, c: { entityId: string; name: string; entityType: string } | null, evidence: Record<string, unknown>) => mkFor(it, t, c, evidence);
     if (named.length === 0) continue;
     if (it.heldReason) { mk("mapping_candidate_ambiguous", sameType[0] ?? named[0], { reason: `maintained_hold: ${it.heldReason.slice(0, 160)}`, candidates: named.map((c) => ({ entityId: c.entityId.toLowerCase(), providerName: c.name, entityType: c.entityType })) }); continue; }
     if (sameType.length === 0) { mk("mapping_candidate_ambiguous", named[0], { reason: `wrong_type: provider entityType is ${named[0].entityType}, expected ${type}` }); continue; }
@@ -428,7 +519,26 @@ export function discoverCatalogChildAssociations(input: ChildDiscoveryInput): En
     out.associations.push({ parkId, category: it.category, provider: "themeparks", kind: "mapping", canonicalId: it.itemKey, canonicalName: it.name, entityId: id, entityType: type, providerName: c.name });
     mk("auto_mapping_applied", c, { basis: "unique exact normalized-name match; park-qualified entity type; unclaimed", category: it.category });
   }
-  out.findings = out.findings.slice(0, DISCOVERY_MAX_FINDINGS_PER_PARK_RUN);
+
+  // ---- NEW DINING CANDIDATES (eligible, previously unseen, uncatalogued in-park RESTAURANT entities) ----
+  if (input.seenDiningIds !== undefined) {
+    const known = new Set<string>();
+    for (const it of input.items) if (it.category === "dining") { known.add(normProviderName(it.name)); for (const r of it.refs ?? []) known.add(normProviderName(r.providerName)); }
+    for (const a of existingByKey.values()) if (a.category === "dining") known.add(normProviderName(a.providerName));
+    const restaurants = input.children.filter((c) => c.entityType === "RESTAURANT").sort((a, b) => a.name.localeCompare(b.name) || a.entityId.localeCompare(b.entityId));
+    for (const c of restaurants) {
+      const id = c.entityId.toLowerCase();
+      if (!CANONICAL_UUID_RE.test(c.entityId) || c.parentId === null || c.parentId.toLowerCase() !== parkUuid) continue; // not an in-park restaurant: never recorded, never flagged
+      const isCandidate = input.seenDiningIds !== null && !input.seenDiningIds.has(id) && !claimed.has(id) && !usedNow.has(id) && !known.has(normProviderName(c.name))
+        && !LOUNGE_RE.test(c.name) && !isRejected(input.rejections, parkId, "themeparks", id, null);
+      if (!isCandidate) { out.seenDiningIds.push(id); continue; }
+      out.findings.push(finding({
+        type: "new_catalog_candidate", category: "dining", parkId, canonicalId: null, canonicalName: null, provider: "themeparks", entityId: id, providerName: c.name, entityType: "RESTAURANT",
+        evidence: { basis: "in-park RESTAURANT entity first seen after the baseline, with no canonical dining match, claim, exclusion or rejection", catalogEntry: "never created automatically" },
+        limitations: ["provider evidence only (restaurant status is sparse; missing hours/reservations prove nothing)", "DWP catalogs are curated subsets: this is a candidate for review, not an omission"],
+      }));
+    }
+  }
   return out;
 }
 
@@ -500,26 +610,91 @@ export function discoverQueueTimesIdentities(input: QtDiscoveryInput): QtDiscove
       mk("new_catalog_candidate", null, null, { basis: "open Queue-Times ride with a posted wait and no canonical attraction match", catalogEntry: "never created automatically" });
     }
   }
-  out.findings = out.findings.slice(0, DISCOVERY_MAX_FINDINGS_PER_PARK_RUN);
   return out;
 }
 
+export interface QtAliasRow { entityId: string; baselineName: string; /** The (unresolved) provider name the alias was applied for. */ providerName: string; /** `attraction:<id>` */ canonicalId: string }
+export interface QtAliasOptions {
+  /** The MAINTAINED resolver (aliases, overlays included): a name it resolves is never rewritten. */
+  resolve?: (name: string) => { canonicalId: string } | null;
+  isRegisteredVariant?: (rideId: number) => boolean;
+}
+
 /**
- * Queue-Times proxy support: restore the BASELINE name for rides with a provisional alias so the unchanged client
- * normalizer matches them. Pure; returns a new body (the input is untouched). Unknown shapes pass through.
+ * Queue-Times proxy support: restore the BASELINE name for a ride with a provisional alias so the unchanged client normalizer
+ * matches it. Pure; returns a new body (the input is untouched). Unknown shapes pass through. A provisional alias is applied ONLY
+ * while it is still valid at request time:
+ *  - the ride is not a registered attraction variant (seasonal variants keep their own handling);
+ *  - the ride's CURRENT name is still the name the alias was recorded for (a later rename revalidates, never rewrites blindly);
+ *  - the MAINTAINED resolver does not already resolve the current name (maintained mappings/aliases always win);
+ *  - no other row already resolves to the same canonical attraction through maintained data, and no lower-id alias claims it
+ *    (canonical de-duplication: one physical attraction never becomes two rows).
+ * Only the `name` is restored; the original provider name is preserved in `dwp_provider_name` and status/wait/timestamps are untouched.
  */
-export function applyProvisionalQueueTimesAliases<T>(body: T, aliases: ReadonlyArray<{ entityId: string; baselineName: string }> | null | undefined): T {
+export function applyProvisionalQueueTimesAliases<T>(body: T, aliases: ReadonlyArray<QtAliasRow> | null | undefined, opts: QtAliasOptions = {}): T {
   if (!aliases || aliases.length === 0 || !body || typeof body !== "object") return body;
-  const byId = new Map(aliases.map((a) => [a.entityId, a.baselineName]));
-  const fix = (rides: unknown): unknown => (Array.isArray(rides) ? rides.map((r) => {
-    if (r && typeof r === "object" && typeof (r as QtRideLike).id === "number" && byId.has(String((r as QtRideLike).id))) return { ...(r as object), name: byId.get(String((r as QtRideLike).id)) };
-    return r;
-  }) : rides);
   const b = body as unknown as { lands?: unknown; rides?: unknown };
+  const all: QtRideLike[] = [];
+  const collect = (arr: unknown) => { if (Array.isArray(arr)) for (const r of arr) if (r && typeof r === "object" && typeof (r as QtRideLike).id === "number" && typeof (r as QtRideLike).name === "string") all.push(r as QtRideLike); };
+  if (Array.isArray(b.lands)) for (const l of b.lands) collect((l as { rides?: unknown })?.rides);
+  collect(b.rides);
+  const canon = (id: string) => id.replace(/^attraction:/, "");
+  const resolve = opts.resolve ?? (() => null);
+  const maintainedCanon = new Map<string, Set<number>>();
+  for (const r of all) { const x = resolve(r.name); if (x) (maintainedCanon.get(canon(x.canonicalId)) ?? maintainedCanon.set(canon(x.canonicalId), new Set()).get(canon(x.canonicalId))!).add(r.id); }
+  const byId = new Map(aliases.map((a) => [a.entityId, a]));
+  const applied = new Map<number, QtAliasRow>();
+  const takenCanon = new Set<string>();
+  for (const r of [...all].sort((x, y) => x.id - y.id)) {
+    const a = byId.get(String(r.id));
+    if (!a || opts.isRegisteredVariant?.(r.id)) continue;
+    if (normProviderName(r.name) !== normProviderName(a.providerName)) continue;
+    if (resolve(r.name)) continue;
+    const c = canon(a.canonicalId);
+    if ((maintainedCanon.get(c)?.size ?? 0) > 0 || takenCanon.has(c)) continue;
+    takenCanon.add(c);
+    applied.set(r.id, a);
+  }
+  if (applied.size === 0) return body;
+  const fix = (rides: unknown): unknown => (Array.isArray(rides) ? rides.map((r) => {
+    const a = r && typeof r === "object" && typeof (r as QtRideLike).id === "number" ? applied.get((r as QtRideLike).id) : undefined;
+    return a ? { ...(r as object), name: a.baselineName, dwp_provider_name: (r as QtRideLike).name, dwp_provisional_alias: true } : r;
+  }) : rides);
   const next: Record<string, unknown> = { ...(body as object) };
   if (Array.isArray(b.lands)) next.lands = b.lands.map((l) => (l && typeof l === "object" ? { ...(l as object), rides: fix((l as { rides?: unknown }).rides) } : l));
   if (Array.isArray(b.rides)) next.rides = fix(b.rides);
   return next as T;
+}
+
+/**
+ * Reconcile existing provisional Queue-Times aliases against the CURRENT payload (pure). A maintained resolver now resolving the
+ * recorded name supersedes the alias (same canonical: no conflict; a different canonical also opens a conflict); a ride whose name
+ * changed again to another unresolved name is `renamed` (the alias is re-pointed at the new name and re-opened for review: it never silently keeps applying); a registered variant
+ * retires it. Aliases whose ride is absent from the payload are left alone (seasonal rows come and go).
+ */
+export type QtAliasAction =
+  | { kind: "supersede"; association: ProvisionalAssociation; reason: "maintained_alias_resolves_name" | "registered_variant" }
+  | { kind: "renamed"; association: ProvisionalAssociation; newProviderName: string }
+  | { kind: "conflict"; association: ProvisionalAssociation; evidence: Record<string, unknown> };
+
+export function planQueueTimesAliasReconciliation(input: {
+  parkId: ParkId; aliases: ReadonlyArray<ProvisionalAssociation>; rides: ReadonlyArray<QtRideLike>;
+  resolve: (name: string) => { canonicalId: string } | null; isRegisteredVariant: (rideId: number) => boolean;
+}): QtAliasAction[] {
+  const out: QtAliasAction[] = [];
+  const rideById = new Map(input.rides.map((r) => [String(r.id), r]));
+  for (const a of input.aliases) {
+    if (a.parkId !== input.parkId || a.provider !== "queuetimes" || a.kind !== "alias") continue;
+    const r = rideById.get(a.entityId);
+    if (!r) continue;
+    if (input.isRegisteredVariant(r.id)) { out.push({ kind: "supersede", association: a, reason: "registered_variant" }); continue; }
+    const x = input.resolve(r.name);
+    if (x) {
+      out.push({ kind: "supersede", association: a, reason: "maintained_alias_resolves_name" });
+      if (`attraction:${x.canonicalId.replace(/^attraction:/, "")}` !== a.canonicalId) out.push({ kind: "conflict", association: a, evidence: { reason: "the maintained resolver now resolves this ride name to a DIFFERENT attraction than the provisional alias", providerName: r.name, maintainedCanonicalId: x.canonicalId, provisionalCanonicalId: a.canonicalId } });
+    } else if (normProviderName(r.name) !== normProviderName(a.providerName)) out.push({ kind: "renamed", association: a, newProviderName: r.name });
+  }
+  return out;
 }
 
 /** Queue-Times seasonal gap: an attraction overlay run CONFIRMED active today but no live row resolves to the attraction. */

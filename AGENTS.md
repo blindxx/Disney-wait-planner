@@ -763,7 +763,9 @@ bridge; no AI/MCP. Modules: `providerDiscovery.ts` (pure rules), `provisionalMap
 `providerOnlyLifecycle.ts` (pure), `providerDiscoveryStore.ts` (Postgres), `providerDiscoveryMonitor.ts` (steps run inside the
 EXISTING per-park lock/transactions of `entertainmentLifecycleMonitor.ts` and `catalogLifecycleMonitor.ts`). DEV checks:
 `runDevProviderDiscoveryCases()`, `runDevProviderOnlyLifecycleCases()`, and (scratch Postgres only)
-`runDevProviderDiscoveryStoreCases(pool)` / `runDevProviderDiscoveryStepCases(pool)` in `providerDiscoveryDev.ts`.
+`runDevProviderDiscoveryReviewFixCases()` (pure regression cases for the PR #238 review fixes), `runDevDiscoveryDecisionCases()`
+(`providerDiscoveryDecisions.ts`), and (scratch Postgres only) `runDevProviderDiscoveryStoreCases(pool)` /
+`runDevProviderDiscoveryStepCases(pool)` / `runDevProviderDiscoveryReviewFixStepCases(pool)` in `providerDiscoveryDev.ts`.
 
 - **Provisional mapping.** Maintained data always wins: `effectiveEntertainmentMapping(provisional, maintained)` lets a provisional
   association fill ONLY an identity whose maintained disposition is not `mapped` and whose entity no maintained/legacy mapping,
@@ -780,6 +782,38 @@ EXISTING per-park lock/transactions of `entertainmentLifecycleMonitor.ts` and `c
   (ids that resolved through maintained data) → a renamed ride becomes a provisional ALIAS; the Queue-Times proxy route rewrites
   the alias name back to the baseline name (`applyProvisionalQueueTimesAliases`), so the client normalizer and wait authority
   are unchanged. Registered attraction variants are never aliased.
+- **Atomic, bounded persistence.** An automatic association and its mandatory audit finding are ONE unit (`persistPairs`, inside the
+  monitor's per-park locked transaction: a failing finding write rolls the association back). The per-run bound
+  (`capDiscovery`, `DISCOVERY_MAX_FINDINGS_PER_PARK_RUN` = 40) counts only NEW finding keys, ranks association pairs first and DEFERS
+  an association together with its finding — never an association without its finding, never a discarded finding; deferred pairs
+  are re-discovered next run (deterministic order). The pure `discover*` functions are uncapped. `healMissingFindings` recreates the
+  finding for any unreviewed provisional association that lacks one.
+- **Name drift by stable id** (independent of name matching): every maintained or provisional ref still published under its UUID with
+  a different normalized name is flagged — `new_alias` (name resolves nowhere/to the same identity) or `identity_drift` (name now
+  matches ANOTHER catalog identity) — for entertainment (`2b` pass) and for attractions/dining (by UUID against `/children`). Nothing
+  is remapped or overwritten.
+- **Replacement UUIDs**: when every ref of a maintained OR provisional entertainment/attraction/dining mapping is absent from a
+  healthy feed and exactly one unclaimed, in-park, correctly typed entity has the same exact name → `replacement_uuid_candidate`
+  (several → `mapping_candidate_ambiguous`); never applied.
+- **New dining candidates**: an in-park `RESTAURANT` first seen AFTER the park's baseline (`provider_identity_baseline`,
+  `provider = 'themeparks'`, `canonical_id = 'dining-seen'`), with no catalog match/claim/rejection and not a lounge →
+  `new_catalog_candidate` (dining). The first observation of a park only SEEDS the baseline (no flood from the curated-subset
+  catalog); capped candidates are not baselined, so they surface on a later run.
+- **Queue-Times alias hardening.** The proxy applies a provisional alias only while it is valid at request time
+  (`applyProvisionalQueueTimesAliases` + `liveWaitApi` resolver): current name still equals the alias's recorded name, the MAINTAINED
+  resolver does not already resolve it (maintained aliases/overlays always win), the ride is not a registered variant, and no other
+  row already resolves to that attraction (canonical dedupe; lowest id wins among aliases). Only `name` is restored (original in
+  `dwp_provider_name`); status/wait/timestamps are untouched. The catalog step reconciles aliases against each payload
+  (`planQueueTimesAliasReconciliation`): maintained resolution supersedes (a different attraction also opens `mapping_conflict`);
+  a ride renamed again is re-pointed and re-opened for review; a variant retires it. A superseded alias may be re-applied for a new rename.
+- **Repository-maintained decisions** (no production-DB edits): `apps/web/src/data/providerDiscoveryDecisions.json`, validated by
+  `providerDiscoveryDecisions.ts` (sourced evidence required; `canonicalId: null` = the entity for every identity). Opened by a
+  normal reviewed PR. `rejected`: the match never recurs (merged with DB rejections in discovery), a provisional association for it
+  stops being honoured at runtime at once (`readDiscoveryRuntimeState`, entertainment monitor, QT alias reader), and the next run
+  retires it, writes a durable rejection and resolves its findings (`rejected_by_repository`). `confirmed`: the association is marked
+  confirmed (applied pre-approved if it does not exist yet), its findings resolve (`confirmed_by_repository`) and never reopen; it keeps
+  working until a maintained mapping lands. Reconciliation is idempotent; findings resolved by any review decision are never reopened.
+  DB `audit_status` decisions still work as before.
 - **Findings** (`provider_discovery_findings`, natural key `(park_id, dedupe_key, first_detected_date)`; unchanged discoveries only
   refresh `last_confirmed_date`). Types / groups: `auto_mapping_applied` (mapping), `mapping_candidate_ambiguous` (mapping),
   `mapping_conflict` (mapping), `identity_drift` / `replacement_uuid_candidate` / `new_alias` (identity), `new_catalog_candidate`
@@ -792,8 +826,8 @@ EXISTING per-park lock/transactions of `entertainmentLifecycleMonitor.ts` and `c
   for a CONFIRMED active seasonal window with no provider data (entertainment rank `season`/`party-night`; confirmed overlay
   runs for attractions); it never infers overlay eligibility, names, dates or closures (Muppets/Cosmic Rewind/Alien Swirling
   Saucers exclusions stand).
-- **Reconciliation (no catalog maintenance in this phase).** A reviewer sets `provider_discovery_findings.audit_status` (and,
-  optionally, `provider_discovery_associations.review_status`) in the database; there is no write endpoint. The next monitor run
+- **Reconciliation (no catalog maintenance in this phase).** A reviewer either adds a record to `providerDiscoveryDecisions.json` through a reviewed PR (preferred) or
+  sets `provider_discovery_findings.audit_status` (and, optionally, `provider_discovery_associations.review_status`) in the database; there is no write endpoint. The next monitor run
   (`reconcileDiscovery`) applies the decision: `rejected` findings
   write a durable `provider_discovery_rejections` row (`canonical_id ''` = every identity) that retires the association and
   suppresses re-discovery; `confirmed` marks it for adoption by a reviewed PR. Open findings are retained until reconciled
