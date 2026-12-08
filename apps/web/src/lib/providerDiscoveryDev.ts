@@ -331,6 +331,12 @@ export function runDevProviderDiscoveryReviewFixCases(): string[] {
     const r = applyProvisionalQueueTimesAliases(body([row, { id: 101, name: "Other Odd Name" }]), [A, { ...A, entityId: "101", providerName: "Other Odd Name" }], { resolve: MAINT });
     return (r.lands[0].rides[0] as { name: string }).name === "Space Mountain" && (r.lands[0].rides[1] as { name: string }).name === "Other Odd Name";
   })());
+  check("same ride id in lands and top-level rides under DIFFERENT names: only the row matching the alias is rewritten", (() => {
+    const resolve = (name: string) => (name === "Space Mountain" ? { canonicalId: "space-mountain" } : name === "Pirates of the Caribbean" ? { canonicalId: "pirates" } : null);
+    const b = { lands: [{ id: 1, name: "L", rides: [{ ...row }] }], rides: [{ id: 100, name: "Pirates of the Caribbean", wait_time: 10 }] };
+    const r = applyProvisionalQueueTimesAliases(b, [A], { resolve });
+    return (r.lands[0].rides[0] as { name: string }).name === "Space Mountain" && (r.rides[0] as { name: string; dwp_provisional_alias?: boolean }).name === "Pirates of the Caribbean" && (r.rides[0] as { dwp_provisional_alias?: boolean }).dwp_provisional_alias === undefined;
+  })());
   check("an unaliased or unknown body passes through untouched", applyProvisionalQueueTimesAliases(null, [A]) === null && applyProvisionalQueueTimesAliases(body([row]), [], {}) !== undefined);
   const aliasAssoc: ProvisionalAssociation = { parkId: "disneyland", category: "attraction", provider: "queuetimes", kind: "alias", canonicalId: "attraction:space-mountain", canonicalName: "Space Mountain", entityId: "100", entityType: "RIDE", providerName: "Odd Renamed Ride" };
   const planQ = (rides: Array<{ id: number; name: string }>, isVariant = false) => planQueueTimesAliasReconciliation({ parkId: "disneyland", aliases: [aliasAssoc], rides, resolve: (n) => (n === "Space Mountain" ? { canonicalId: "space-mountain" } : n === "Pirates" ? { canonicalId: "pirates" } : null), isRegisteredVariant: () => isVariant });

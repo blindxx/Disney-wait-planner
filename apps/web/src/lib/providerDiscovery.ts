@@ -646,7 +646,8 @@ export function applyProvisionalQueueTimesAliases<T>(body: T, aliases: ReadonlyA
   const maintainedCanon = new Map<string, Set<number>>();
   for (const r of all) { const x = resolve(r.name); if (x) (maintainedCanon.get(canon(x.canonicalId)) ?? maintainedCanon.set(canon(x.canonicalId), new Set()).get(canon(x.canonicalId))!).add(r.id); }
   const byId = new Map(aliases.map((a) => [a.entityId, a]));
-  const applied = new Map<number, QtAliasRow>();
+  // Keyed by the ROW itself (not its id): a same-id row elsewhere in the payload (lands vs top-level) with another name is never rewritten.
+  const applied = new Map<QtRideLike, QtAliasRow>();
   const takenCanon = new Set<string>();
   for (const r of [...all].sort((x, y) => x.id - y.id)) {
     const a = byId.get(String(r.id));
@@ -656,11 +657,11 @@ export function applyProvisionalQueueTimesAliases<T>(body: T, aliases: ReadonlyA
     const c = canon(a.canonicalId);
     if ((maintainedCanon.get(c)?.size ?? 0) > 0 || takenCanon.has(c)) continue;
     takenCanon.add(c);
-    applied.set(r.id, a);
+    applied.set(r, a);
   }
   if (applied.size === 0) return body;
   const fix = (rides: unknown): unknown => (Array.isArray(rides) ? rides.map((r) => {
-    const a = r && typeof r === "object" && typeof (r as QtRideLike).id === "number" ? applied.get((r as QtRideLike).id) : undefined;
+    const a = r && typeof r === "object" ? applied.get(r as QtRideLike) : undefined;
     return a ? { ...(r as object), name: a.baselineName, dwp_provider_name: (r as QtRideLike).name, dwp_provisional_alias: true } : r;
   }) : rides);
   const next: Record<string, unknown> = { ...(body as object) };
