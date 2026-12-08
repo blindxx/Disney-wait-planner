@@ -852,6 +852,8 @@ EXISTING per-park lock/transactions of `entertainmentLifecycleMonitor.ts` and `c
   repository-decided and review-resolved findings (which can never reopen) are excluded before the cap, so they cannot starve new signals.
   A Queue-Times alias rename and its replacement finding are one unit: with no budget left the rename is deferred whole (the alias keeps its old
   name and open finding; re-planned next run). The catalog monitor, like the entertainment monitor, ignores repository-rejected provisional associations.
+  Request-path readers fail open on EXPIRED state: the Queue-Times alias cache is never served past its TTL, and the lifecycle-visibility reader
+  withholds provisional associations / provider-only hides once its refresh has failed (curated-lifecycle lists keep their existing stale-OK window).
   Everything is idempotent and fail-open: a discovery failure never changes the host monitor's result, an unreadable
   discovery store means "no provisional associations / nothing hidden", and a full provider outage touches no database.
 - **Audit/snapshot.** `GET /api/catalog/lifecycle-audit` adds `discoveryFindings` and `meta.discovery`
