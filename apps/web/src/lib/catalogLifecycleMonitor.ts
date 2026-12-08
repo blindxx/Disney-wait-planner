@@ -49,6 +49,8 @@ import { MIN_CHILDREN_FOR_DRIFT, getMappedCatalogItems, verifyCatalogProviderIde
 import { QUEUE_TIMES_PARK_MAP } from "./liveWaitApi";
 import { queueTimesRidesFromBody, runCatalogDiscoveryStep, type DiscoveryStepResult } from "./providerDiscoveryMonitor";
 import { readAssociations } from "./providerDiscoveryStore";
+import { isRejected } from "./providerDiscovery";
+import { repositoryRejections } from "./providerDiscoveryDecisions";
 import { THEMEPARKS_PARKS } from "./themeParksProviders";
 
 export const CATALOG_PARK_IDS = Object.keys(PARK_LABELS) as ParkId[];
@@ -206,7 +208,7 @@ export async function runCatalogLifecycleMonitor(options: CatalogMonitorOptions 
     let provisionalCatalog: ProvisionalCatalogMapping[] = [];
     if (fetched.some((f) => f.live?.ok || f.children?.ok)) try { // only when some provider answered: a full outage touches no database
       provisionalCatalog = (await runDb(CATALOG_PARK_IDS[0], (q) => readAssociations(q)))
-        .filter((a) => (a.category === "attraction" || a.category === "dining") && a.provider === "themeparks" && a.kind === "mapping")
+        .filter((a) => (a.category === "attraction" || a.category === "dining") && a.provider === "themeparks" && a.kind === "mapping" && !isRejected(repositoryRejections(), a.parkId, a.provider, a.entityId, a.canonicalId)) // a repository-rejected association is never observed
         .map((a) => ({ parkId: a.parkId, category: a.category as "attraction" | "dining", canonicalId: a.canonicalId, canonicalName: a.canonicalName, entityId: a.entityId, providerName: a.providerName }));
     } catch { provisionalCatalog = []; }
 

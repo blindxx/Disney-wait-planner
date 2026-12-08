@@ -369,10 +369,13 @@ export interface CatalogDiscoveryStepArgs {
   children: ReadonlyArray<ThemeParksChild> | null;
   /** Queue-Times rides of the park when the request succeeded — else null. */
   qtRides: ReadonlyArray<QtRideLike> | null;
+  /** DEV/tests: override the per-run finding budget (defaults to the per-park cap). */
+  findingBudget?: number;
 }
 
 export async function runCatalogDiscoveryStep(q: Queryable, a: CatalogDiscoveryStepArgs): Promise<DiscoveryStepResult> {
   const out = emptyResult();
+  if (a.findingBudget !== undefined) out.findingBudget = a.findingBudget;
   const { parkId, today } = a;
   const resort = PARK_TO_RESORT[parkId] as ResortId;
   const mc = maintainedCatalogRefs();
@@ -394,6 +397,9 @@ export async function runCatalogDiscoveryStep(q: Queryable, a: CatalogDiscoveryS
         await resolveDiscoveryFinding(q, parkId, `new_alias|${x.category}|${x.provider}|${x.canonicalId}|${x.entityId}`, today, `superseded:${act.reason}`);
         out.superseded.push(`${x.canonicalName} (Queue-Times alias): ${act.reason}`);
       } else if (act.kind === "renamed") {
+        // The rename and its replacement finding are ONE unit: when the shared budget cannot fit the finding, the alias keeps its old
+        // name (and its open finding) and the rename is re-planned on the next run, so an alias never applies under a new name unreviewed.
+        if (budgetLeft(out) <= 0) { out.deferred++; continue; }
         await renameAssociation(q, x, act.newProviderName);
         await resolveDiscoveryFinding(q, parkId, `new_alias|${x.category}|${x.provider}|${x.canonicalId}|${x.entityId}`, today, "superseded:name_changed");
         await persistFindings(q, [{ type: "new_alias", category: "attraction", parkId, canonicalId: x.canonicalId, canonicalName: x.canonicalName, provider: "queuetimes", entityId: x.entityId, providerName: act.newProviderName, entityType: x.entityType, evidence: { previousProviderName: x.providerName, providerName: act.newProviderName, basis: "stable Queue-Times ride id renamed again to another name that resolves nowhere; the alias was re-pointed and re-opened for review" }, limitations: PROVISIONAL_LIMITATIONS_QT, dedupeKey: `new_alias|attraction|queuetimes|${x.canonicalId}|${x.entityId}` }], today, out);

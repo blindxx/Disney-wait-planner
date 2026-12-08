@@ -850,6 +850,8 @@ EXISTING per-park lock/transactions of `entertainmentLifecycleMonitor.ts` and `c
   Findings per park per run are capped (`DISCOVERY_MAX_FINDINGS_PER_PARK_RUN` = 40; the rest re-surface, de-duplicated). The budget is ONE
   allowance per park per step shared by every stage (children, Queue-Times, reconciliation re-opens, seasonal gaps: `DiscoveryStepResult.findingBudget`);
   repository-decided and review-resolved findings (which can never reopen) are excluded before the cap, so they cannot starve new signals.
+  A Queue-Times alias rename and its replacement finding are one unit: with no budget left the rename is deferred whole (the alias keeps its old
+  name and open finding; re-planned next run). The catalog monitor, like the entertainment monitor, ignores repository-rejected provisional associations.
   Everything is idempotent and fail-open: a discovery failure never changes the host monitor's result, an unreadable
   discovery store means "no provisional associations / nothing hidden", and a full provider outage touches no database.
 - **Audit/snapshot.** `GET /api/catalog/lifecycle-audit` adds `discoveryFindings` and `meta.discovery`

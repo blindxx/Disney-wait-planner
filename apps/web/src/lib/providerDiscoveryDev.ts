@@ -346,6 +346,8 @@ export function runDevProviderDiscoveryReviewFixCases(): string[] {
   const viaRepo = discoverEntertainmentAssociations({ ...base, live: [ent(JOYFUL_ID, JOYFUL)], maintained: without(JOYFUL, "epcot"), rejections: rejRepo });
   check("repository rejection: the rejected match never recurs (no association, no finding)", viaRepo.associations.length === 0 && viaRepo.findings.length === 0);
   check("repository rejection: provisional associations for it are not honoured at runtime", isRejected(rejRepo, "epcot", "themeparks", JOYFUL_ID, provAssoc.canonicalId));
+  const decDining: DiscoveryDecision = { decision: "rejected", parkId: "epcot", provider: "themeparks", category: "dining", entityId: U(5), canonicalId: "dining:epcot:item-005", decidedOn: "2026-12-09", reason: "DEV: wrong restaurant", source: { ref: "blindxx/Disney-wait-planner#238" } };
+  check("repository rejection covers catalog (attraction/dining) associations: the catalog monitor filters them before observation", isRejected(repositoryRejections([decDining], "epcot"), "epcot", "themeparks", U(5), "dining:epcot:item-005") && !isRejected(repositoryRejections([decDining], "epcot"), "epcot", "themeparks", U(6), "dining:epcot:item-006"));
   return failures;
 }
 
@@ -736,6 +738,10 @@ export async function runDevProviderDiscoveryReviewFixStepCases(realPool: Pool):
     const q3 = await cstep(null, renamed("Another Unknown Name"), "disneyland");
     const alias3 = (await exec().run((q) => readAssociations(q, "disneyland"))).filter((a) => a.kind === "alias");
     check("QT: renamed again → the alias is re-pointed at the new name and re-opened for review (never keeps applying silently)", q3.superseded.some((x) => x.includes("renamed")) && alias3.length === 1 && alias3[0].providerName === "Another Unknown Name" && alias3[0].reviewStatus === "unreviewed" && (await count("SELECT COUNT(*)::int AS n FROM provider_discovery_findings WHERE finding_type = 'new_alias' AND status = 'open'")) === 1);
+    // a rename whose replacement finding does not fit the budget is deferred WHOLE (alias keeps its old name + open finding)
+    const deferredRename = await exec().run((q) => runCatalogDiscoveryStep(q, { parkId: "disneyland", today: TODAY_, children: null, qtRides: renamed("Yet Another Unknown Name"), findingBudget: 0 }));
+    const aliasD = (await exec().run((q) => readAssociations(q, "disneyland"))).filter((a) => a.kind === "alias");
+    check("QT: with no budget left the rename is deferred together with its finding (alias unchanged, finding still open)", deferredRename.deferred >= 1 && aliasD.length === 1 && aliasD[0].providerName === "Another Unknown Name" && (await count("SELECT COUNT(*)::int AS n FROM provider_discovery_findings WHERE finding_type = 'new_alias' AND status = 'open'")) === 1);
     const q4 = await cstep(null, rides, "disneyland");
     check("QT: once the maintained resolver resolves the ride name again, the alias is superseded and its finding resolved", q4.superseded.length === 1 && (await count("SELECT COUNT(*)::int AS n FROM provider_discovery_associations WHERE status = 'provisional'")) === 0 && (await count("SELECT COUNT(*)::int AS n FROM provider_discovery_findings WHERE status = 'open' AND finding_type = 'new_alias'")) === 0);
     // capped drift keeps its baseline: 40 earlier-id candidates consume the budget, so the two drift findings are deferred and must stay discoverable
