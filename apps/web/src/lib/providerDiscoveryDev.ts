@@ -31,6 +31,7 @@ import {
 import {
   readDiscoveryRuntimeState, confirmDiscoveryFinding, insertAssociation, insertRejection, queryDiscoveryFindingsPage, readAssociations, readBaseline, readProviderOnlyStates,
   readRejections, resolveDiscoveryFinding, retireAssociation, upsertBaseline, writeProviderOnlyState, readReviewedFindings, setAssociationReview,
+  getProvisionalQueueTimesAliases, resetQueueTimesAliasCache,
 } from "./providerDiscoveryStore";
 import {
   EMPTY_PROVIDER_ONLY_STATE, PROVIDER_ONLY_STALE_MIN_DAYS, PROVIDER_ONLY_STALE_RECORD_DAYS, evaluateProviderOnlyLifecycle,
@@ -529,6 +530,23 @@ export async function runDevProviderDiscoveryStepCases(realPool: Pool): Promise<
     const out0 = empty0();
     await persistPairs(stub, "epcot", { associations: [], findings: [drift] }, TODAY, out0, (a) => a.canonicalName);
     check("standalone new_alias finding (no association) is written", writes.length === 1 && writes[0] === drift.dedupeKey && out0.findingsOpened.length === 1);
+  }
+  // ---- an unreadable store applies NO provisional aliases: an expired cache is never served during refresh failure/backoff (no database needed) ----
+  {
+    resetQueueTimesAliasCache();
+    let now = 1_000_000;
+    let fail = false;
+    const row = { park_id: "disneyland", entity_id: "100", canonical_id: "attraction:space-mountain", provider_name: "Odd Renamed Ride", baseline_name: "Space Mountain" };
+    const exe = { run: async <T,>(fn: (q: { query: (sql: string, p?: unknown[]) => Promise<{ rows: unknown[]; rowCount: number }> }) => Promise<T>): Promise<T> => { if (fail) throw new Error("db down"); return fn({ query: async () => ({ rows: [row], rowCount: 1 }) }); }, abort: () => {} } as unknown as Parameters<typeof getProvisionalQueueTimesAliases>[1] extends infer O ? NonNullable<(O & { executor?: unknown })["executor"]> : never;
+    const get = () => getProvisionalQueueTimesAliases("QT", { clock: () => now, executor: exe as never, qtToPark: () => "disneyland" });
+    check("alias cache: a successful read serves the aliases", (await get()).length === 1);
+    now += 61_000; fail = true;
+    check("alias cache: the refresh fails after the TTL → no aliases", (await get()).length === 0);
+    now += 1_000;
+    check("alias cache: during the failure backoff the EXPIRED cache is not served", (await get()).length === 0);
+    now += 61_000; fail = false;
+    check("alias cache: after the backoff a successful read serves aliases again", (await get()).length === 1);
+    resetQueueTimesAliasCache();
   }
   const n0 = await exec().run(async (q) => { let n = 0; for (const t of [...TABLES, "entertainment_lifecycle_evidence"]) n += Number((await q.query(`SELECT COUNT(*)::int AS n FROM ${t}`)).rows[0].n); return n; });
   if (n0 > 0) return ["real db: refusing to run — discovery/evidence tables are not empty (use a scratch database)"];

@@ -399,8 +399,8 @@ export async function getProvisionalQueueTimesAliases(qtParkId: string, opts: { 
       let timer: ReturnType<typeof setTimeout> | undefined;
       const rows = await Promise.race([work, new Promise<"timeout">((r) => { timer = setTimeout(() => r("timeout"), QT_DEADLINE_MS); })]);
       if (timer) clearTimeout(timer);
-      if (rows === "timeout") { try { executor.abort(); } catch { /* best effort */ } qtBlockedUntil = clock() + 60_000; return []; }
-      if (!rows) { qtBlockedUntil = clock() + 60_000; return []; }
+      if (rows === "timeout") { try { executor.abort(); } catch { /* best effort */ } qtCache = null; qtBlockedUntil = clock() + 60_000; return []; }
+      if (!rows) { qtCache = null; qtBlockedUntil = clock() + 60_000; return []; }
       const byPark = new Map<string, QtAliasRow[]>();
       const repoRej = repositoryRejections();
       for (const r of rows) {
@@ -409,7 +409,8 @@ export async function getProvisionalQueueTimesAliases(qtParkId: string, opts: { 
       }
       qtCache = { at: clock(), byPark };
     }
-    return qtCache?.byPark.get(parkKey) ?? [];
+    // An EXPIRED cache is never served (a refresh that failed or is in backoff means the store is unreadable: no provisional aliases).
+    return qtCache && clock() - qtCache.at < QT_TTL_MS ? (qtCache.byPark.get(parkKey) ?? []) : [];
   } catch {
     return [];
   }
