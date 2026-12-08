@@ -1457,10 +1457,10 @@
       "name": "JOYFUL! A Celebration of the Season",
       "topic": "identity",
       "audit": {
-        "status": "pending_implementation",
+        "status": "resolved",
         "episode": 1,
         "lastReviewed": "2026-12-08",
-        "action": "Open the PR; resolve once verified and merged."
+        "resolvedOn": "2026-12-08"
       },
       "history": [
         {
@@ -1491,6 +1491,27 @@
               "note": "Explicit EPCOT SHOW mapping.",
               "ref": "apps/web/src/lib/themeParksEntertainmentMapping.ts"
             }
+          ],
+          "relatedPrs": [
+            "blindxx/Disney-wait-planner#237"
+          ]
+        },
+        {
+          "date": "2026-12-08",
+          "kind": "resolved",
+          "status": "resolved",
+          "episode": 1,
+          "summary": "PR #237 verified: JOYFUL! A Celebration of the Season (EPCOT) maps to its verified ThemeParks SHOW 60cd5f33-55a5-42f2-9f54-541db58149b8; canonical identity, aliases, seasonal association and visibility rules are unchanged, and no provider-only row duplicates it. DEV cases, tracker validation and the production build pass.",
+          "decision": "Resolved: provider mapping implemented and verified.",
+          "evidence": [
+            {
+              "date": "2026-12-08",
+              "note": "Explicit EPCOT SHOW mapping.",
+              "ref": "apps/web/src/lib/themeParksEntertainmentMapping.ts"
+            }
+          ],
+          "relatedPrs": [
+            "blindxx/Disney-wait-planner#237"
           ]
         }
       ]
