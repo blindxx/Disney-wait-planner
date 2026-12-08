@@ -504,6 +504,19 @@ export async function runDevProviderDiscoveryStepCases(realPool: Pool): Promise<
   const check = (label: string, ok: boolean) => { if (!ok) failures.push(label); };
   const exec = () => createPoolExecutor(realPool);
   const TABLES = ["provider_discovery_associations", "provider_discovery_rejections", "provider_discovery_findings", "provider_identity_baseline", "provider_only_lifecycle_state"];
+  const empty0 = () => ({ status: "ok" as const, notes: [] as string[], associationsApplied: [] as string[], findingsOpened: [] as string[], superseded: [] as string[], reviewedApplied: [] as string[], providerOnlyHidden: [] as string[], providerOnlyRestored: [] as string[], deferred: 0 });
+  // ---- standalone name-drift `new_alias` (no association) is persisted, not swallowed by pair handling (no database needed) ----
+  {
+    const writes: string[] = [];
+    const stub = { query: async (sql: string, params: unknown[] = []) => {
+      if (/INSERT INTO provider_discovery_findings/.test(sql)) { writes.push(String(params[1])); return { rows: [{}], rowCount: 1 }; }
+      return { rows: [], rowCount: 0 };
+    } } as unknown as Parameters<typeof persistPairs>[0];
+    const drift = { type: "new_alias", category: "dining", parkId: "epcot", canonicalId: "dining:x", canonicalName: "X", provider: "themeparks", entityId: "11111111-1111-4111-8111-111111111111", providerName: "X Renamed", entityType: "RESTAURANT", evidence: {}, limitations: [], dedupeKey: "new_alias|dining|themeparks|dining:x|11111111-1111-4111-8111-111111111111" } as unknown as Parameters<typeof capDiscovery>[0]["findings"][number];
+    const out0 = empty0();
+    await persistPairs(stub, "epcot", { associations: [], findings: [drift] }, TODAY, out0, (a) => a.canonicalName);
+    check("standalone new_alias finding (no association) is written", writes.length === 1 && writes[0] === drift.dedupeKey && out0.findingsOpened.length === 1);
+  }
   const n0 = await exec().run(async (q) => { let n = 0; for (const t of [...TABLES, "entertainment_lifecycle_evidence"]) n += Number((await q.query(`SELECT COUNT(*)::int AS n FROM ${t}`)).rows[0].n); return n; });
   if (n0 > 0) return ["real db: refusing to run — discovery/evidence tables are not empty (use a scratch database)"];
   const PARK: ParkId = "epcot";

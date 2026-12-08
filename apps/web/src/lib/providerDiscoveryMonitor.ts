@@ -186,19 +186,22 @@ export async function persistPairs(q: Queryable, parkId: ParkId, res: { associat
   for (const a of preApproved) if (await insertAssociation(q, a, today)) { await setAssociationReview(q, a, "confirmed"); out.associationsApplied.push(`${label(a)} (pre-approved by repository decision)`); }
   const undecided = res.associations.filter((a) => !isDecided({ parkId: a.parkId, provider: a.provider, entityId: a.entityId, canonicalId: a.canonicalId }, activeDecisions));
   const capped = capDiscovery({ associations: undecided, findings: res.findings }, DISCOVERY_MAX_FINDINGS_PER_PARK_RUN, open);
-  const pairFindings = new Map(capped.findings.filter((f) => f.type === "auto_mapping_applied" || f.type === "new_alias").map((f) => [`${f.canonicalId}|${(f.entityId ?? "").toLowerCase()}`, f]));
-  const handled = new Set<DiscoveryFinding>();
+  const pairKey = (canonicalId: string | null, entityId: string | null | undefined) => `${canonicalId}|${(entityId ?? "").toLowerCase()}`;
+  const assocKeys = new Set(capped.associations.map((x) => pairKey(x.canonicalId, x.entityId)));
+  // A finding is a PAIR finding only when it belongs to an association applied in this run; a standalone name-drift `new_alias`
+  // (no new association) is an ordinary finding and is persisted below.
+  const isPair = (f: DiscoveryFinding) => (f.type === "auto_mapping_applied" || f.type === "new_alias") && assocKeys.has(pairKey(f.canonicalId, f.entityId));
+  const pairFindings = new Map(capped.findings.filter(isPair).map((f) => [pairKey(f.canonicalId, f.entityId), f]));
   for (const assoc of capped.associations) {
-    const f = pairFindings.get(`${assoc.canonicalId}|${assoc.entityId.toLowerCase()}`);
+    const f = pairFindings.get(pairKey(assoc.canonicalId, assoc.entityId));
     if (!f) continue; // cannot happen: capDiscovery keeps pairs together
-    handled.add(f);
     if (await insertAssociation(q, assoc, today)) {
       out.associationsApplied.push(label(assoc));
       if (await confirmDiscoveryFinding(q, f, today)) out.findingsOpened.push(`${assoc.canonicalName}: ${f.type}`);
     }
   }
-  // Non-pair findings only: a pair finding never opens without its association having been inserted in this transaction.
-  await persistFindings(q, capped.findings.filter((f) => !handled.has(f) && f.type !== "auto_mapping_applied" && !pairFindings.has(`${f.canonicalId}|${(f.entityId ?? "").toLowerCase()}`) ), today, out);
+  // Everything else (incl. standalone name-drift findings) persists normally; a pair finding never opens without its association.
+  await persistFindings(q, capped.findings.filter((f) => !isPair(f)), today, out);
   out.deferred += undecided.length - capped.associations.length;
   return capped;
 }
