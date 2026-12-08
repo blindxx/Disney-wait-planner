@@ -744,6 +744,14 @@ export async function runDevProviderDiscoveryReviewFixStepCases(realPool: Pool):
     check("QT: with no budget left the rename is deferred together with its finding (alias unchanged, finding still open)", deferredRename.deferred >= 1 && aliasD.length === 1 && aliasD[0].providerName === "Another Unknown Name" && (await count("SELECT COUNT(*)::int AS n FROM provider_discovery_findings WHERE finding_type = 'new_alias' AND status = 'open'")) === 1);
     const q4 = await cstep(null, rides, "disneyland");
     check("QT: once the maintained resolver resolves the ride name again, the alias is superseded and its finding resolved", q4.superseded.length === 1 && (await count("SELECT COUNT(*)::int AS n FROM provider_discovery_associations WHERE status = 'provisional'")) === 0 && (await count("SELECT COUNT(*)::int AS n FROM provider_discovery_findings WHERE status = 'open' AND finding_type = 'new_alias'")) === 0);
+    // an alias whose finding was CONFIRMED by an audit and is renamed again still gets a fresh review (distinct finding key)
+    await wipe();
+    await cstep(null, rides, "disneyland");
+    await cstep(null, renamed("Totally Unknown Name"), "disneyland");
+    await exec().run(async (q) => { await resolveDiscoveryFinding(q, "disneyland", `new_alias|attraction|queuetimes|attraction:${mockAttractionWaits.filter((a) => a.parkId === "disneyland")[0].id}|9000`, TODAY_, "confirmed_by_audit"); });
+    const confirmedKeys = await count("SELECT COUNT(*)::int AS n FROM provider_discovery_findings WHERE finding_type = 'new_alias' AND resolution = 'confirmed_by_audit'");
+    await cstep(null, renamed("A Different Unknown Name"), "disneyland");
+    check("QT: renaming an audit-confirmed alias opens a NEW review finding (the confirmed historical one is preserved)", confirmedKeys === 1 && (await count("SELECT COUNT(*)::int AS n FROM provider_discovery_findings WHERE finding_type = 'new_alias' AND status = 'open'")) === 1 && (await count("SELECT COUNT(*)::int AS n FROM provider_discovery_findings WHERE finding_type = 'new_alias' AND resolution = 'confirmed_by_audit'")) === 1);
     // capped drift keeps its baseline: 40 earlier-id candidates consume the budget, so the two drift findings are deferred and must stay discoverable
     await wipe();
     await cstep(null, rides, "disneyland");

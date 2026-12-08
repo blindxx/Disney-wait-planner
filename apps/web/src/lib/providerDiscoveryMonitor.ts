@@ -41,6 +41,7 @@ import {
   type DiscoveryFinding,
   type ProvisionalAssociation,
   type QtRideLike,
+  normProviderName,
 } from "./providerDiscovery";
 import { DISCOVERY_DECISIONS, type DiscoveryDecision, decisionsForPark, isDecided, mergeRejections, repositoryRejections } from "./providerDiscoveryDecisions";
 import {
@@ -242,7 +243,7 @@ export async function healMissingFindings(q: Queryable, parkId: ParkId, today: s
   for (const a of (await readAssociations(q, parkId)).filter((x) => x.reviewStatus === "unreviewed")) {
     const type = a.kind === "alias" ? "new_alias" : "auto_mapping_applied";
     const dedupeKey = type === "new_alias" ? `new_alias|${a.category}|${a.provider}|${a.canonicalId}|${a.entityId}` : autoMappingKey(a);
-    if (keys.has(dedupeKey) || isDecided({ parkId, provider: a.provider, entityId: a.entityId, canonicalId: a.canonicalId }, activeDecisions)) continue;
+    if (keys.has(dedupeKey) || (type === "new_alias" && [...keys].some((k) => k.startsWith(`${dedupeKey}|rename:`))) || isDecided({ parkId, provider: a.provider, entityId: a.entityId, canonicalId: a.canonicalId }, activeDecisions)) continue;
     const f: DiscoveryFinding = { type, category: a.category, parkId, canonicalId: a.canonicalId, canonicalName: a.canonicalName, provider: a.provider, entityId: a.entityId, providerName: a.providerName, entityType: a.entityType, evidence: { basis: "recovered: the provisional association exists but its audit finding was missing", kind: a.kind }, limitations: ["provider evidence only (single provider, never independent confirmation)", "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"], dedupeKey };
     if (await confirmDiscoveryFinding(q, f, today)) out.findingsOpened.push(`${a.canonicalName}: ${type} (recovered)`);
   }
@@ -402,7 +403,7 @@ export async function runCatalogDiscoveryStep(q: Queryable, a: CatalogDiscoveryS
         if (budgetLeft(out) <= 0) { out.deferred++; continue; }
         await renameAssociation(q, x, act.newProviderName);
         await resolveDiscoveryFinding(q, parkId, `new_alias|${x.category}|${x.provider}|${x.canonicalId}|${x.entityId}`, today, "superseded:name_changed");
-        await persistFindings(q, [{ type: "new_alias", category: "attraction", parkId, canonicalId: x.canonicalId, canonicalName: x.canonicalName, provider: "queuetimes", entityId: x.entityId, providerName: act.newProviderName, entityType: x.entityType, evidence: { previousProviderName: x.providerName, providerName: act.newProviderName, basis: "stable Queue-Times ride id renamed again to another name that resolves nowhere; the alias was re-pointed and re-opened for review" }, limitations: PROVISIONAL_LIMITATIONS_QT, dedupeKey: `new_alias|attraction|queuetimes|${x.canonicalId}|${x.entityId}` }], today, out);
+        await persistFindings(q, [{ type: "new_alias", category: "attraction", parkId, canonicalId: x.canonicalId, canonicalName: x.canonicalName, provider: "queuetimes", entityId: x.entityId, providerName: act.newProviderName, entityType: x.entityType, evidence: { previousProviderName: x.providerName, providerName: act.newProviderName, basis: "stable Queue-Times ride id renamed again to another name that resolves nowhere; the alias was re-pointed and re-opened for review" }, limitations: PROVISIONAL_LIMITATIONS_QT, dedupeKey: `new_alias|attraction|queuetimes|${x.canonicalId}|${x.entityId}|rename:${normProviderName(act.newProviderName)}` }], today, out); // a distinct key per rename: a reviewed (never-reopening) earlier finding cannot swallow the new review
         out.superseded.push(`${x.canonicalName} (Queue-Times alias): renamed`);
       } else {
         const f: DiscoveryFinding = { type: "mapping_conflict", category: "attraction", parkId, canonicalId: x.canonicalId, canonicalName: x.canonicalName, provider: "queuetimes", entityId: x.entityId, providerName: x.providerName, entityType: x.entityType, evidence: act.evidence, limitations: ["a maintained alias now exists; the provisional alias was superseded, not merged"], dedupeKey: `mapping_conflict|attraction|queuetimes|${x.canonicalId}|${x.entityId}|post_supersession` };

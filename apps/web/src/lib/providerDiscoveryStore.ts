@@ -169,7 +169,7 @@ export async function confirmDiscoveryFinding(q: Queryable, f: DiscoveryFinding,
 export async function resolveDiscoveryFinding(q: Queryable, parkId: ParkId, dedupeKey: string, today: string, resolution: string): Promise<void> {
   await q.query(
     `UPDATE provider_discovery_findings SET status = 'resolved', resolved_date = $3::date, resolution = $4, updated_at = NOW()
-     WHERE park_id = $1 AND dedupe_key = $2 AND status = 'open'`,
+     WHERE park_id = $1 AND status = 'open' AND (dedupe_key = $2 OR left(dedupe_key, length($2) + 8) = $2 || '|rename:')`,
     [parkId, dedupeKey, today, resolution],
   );
 }

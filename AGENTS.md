@@ -806,7 +806,7 @@ EXISTING per-park lock/transactions of `entertainmentLifecycleMonitor.ts` and `c
   row already resolves to that attraction (canonical dedupe; lowest id wins among aliases). Only `name` is restored (original in
   `dwp_provider_name`); status/wait/timestamps are untouched. The catalog step reconciles aliases against each payload
   (`planQueueTimesAliasReconciliation`): maintained resolution supersedes (a different attraction also opens `mapping_conflict`);
-  a ride renamed again is re-pointed and re-opened for review; a variant retires it. A superseded alias may be re-applied for a new rename.
+  a ride renamed again is re-pointed and re-opened for review under a NEW finding key (`…|rename:<name>`), so a reviewed earlier finding never swallows it; a variant retires it. A superseded alias may be re-applied for a new rename.
 - **Repository-maintained decisions** (no production-DB edits): `apps/web/src/data/providerDiscoveryDecisions.json`, validated by
   `providerDiscoveryDecisions.ts` (sourced evidence required; `canonicalId: null` = the entity for every identity). Opened by a
   normal reviewed PR. `rejected`: the match never recurs (merged with DB rejections in discovery), a provisional association for it
