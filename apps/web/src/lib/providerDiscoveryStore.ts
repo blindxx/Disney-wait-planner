@@ -180,6 +180,12 @@ export async function readOpenFindingKeys(q: Queryable, parkId: ParkId): Promise
   return new Set(res.rows.map((r) => String(r.dedupe_key)));
 }
 
+/** Dedupe keys resolved by a REVIEW decision (audit or repository): such findings never reopen, so they must not spend the per-run budget. */
+export async function readReviewResolvedFindingKeys(q: Queryable, parkId: ParkId): Promise<Set<string>> {
+  const res = await q.query("SELECT DISTINCT dedupe_key FROM provider_discovery_findings WHERE park_id = $1 AND status = 'resolved' AND resolution = ANY (ARRAY['confirmed_by_audit', 'rejected_by_audit', 'confirmed_by_repository', 'rejected_by_repository'])", [parkId]);
+  return new Set(res.rows.map((r) => String(r.dedupe_key)));
+}
+
 /** Dedupe keys of every finding ever recorded for the park (any status): used to heal an association that lacks its audit finding. */
 export async function readAllFindingKeys(q: Queryable, parkId: ParkId): Promise<Set<string>> {
   const res = await q.query("SELECT DISTINCT dedupe_key FROM provider_discovery_findings WHERE park_id = $1", [parkId]);

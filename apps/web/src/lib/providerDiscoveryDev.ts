@@ -219,6 +219,7 @@ export function runDevProviderDiscoveryCases(): string[] {
 
 const U = (n: number) => `bbbbbbbb-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const REPO_ITEMS = (n: number, cat: "attraction" | "dining" = "dining"): CatalogItemRef[] => Array.from({ length: n }, (_, i) => ({ itemKey: `${cat}:epcot:item-${String(i).padStart(3, "0")}`, name: `Item ${String(i).padStart(3, "0")}`, category: cat, mapped: false, refIds: [] }));
+type DiscoveryFindingLike = Parameters<typeof confirmDiscoveryFinding>[1];
 const kids = (n: number, type = "RESTAURANT") => Array.from({ length: n }, (_, i) => ({ entityId: U(i), name: `Item ${String(i).padStart(3, "0")}`, entityType: type, parentId: EPCOT_UUID }));
 
 export function runDevProviderDiscoveryReviewFixCases(): string[] {
@@ -699,6 +700,28 @@ export async function runDevProviderDiscoveryReviewFixStepCases(realPool: Pool):
     const b1 = await cstep([...base3, ...burst], null);
     const b2 = await cstep([...base3, ...burst], null);
     check("dining candidates are bounded per run; deferred ones surface next run (45 over two runs)", b1.findingsOpened.length === 40 && b2.findingsOpened.length === 5 && (await count("SELECT COUNT(*)::int AS n FROM provider_discovery_findings WHERE finding_type = 'new_catalog_candidate' AND category = 'dining'")) === 46);
+
+    // ---- one shared per-park budget across the stages of a run (children + Queue-Times), reviewed findings spend nothing ----
+    await wipe();
+    const epRides = mockAttractionWaits.filter((a) => a.parkId === "epcot").slice(0, 9).map((a, i) => ({ id: 7000 + i, name: a.name, is_open: true, wait_time: 10 }));
+    const unknownRides = Array.from({ length: 40 }, (_, i) => ({ id: 1 + i, name: `Zzyx Unknown Ride ${i}`, is_open: true, wait_time: 5 }));
+    const dinBase = [child(1, "Zzyx Dev Grill"), child(2, "Zzyx Dev Cafe"), child(3, "Zzyx Dev Bistro")];
+    await cstep(dinBase, epRides);
+    const newDining = Array.from({ length: 40 }, (_, i) => child(300 + i, `Zzyx Shared Diner ${String(i).padStart(2, "0")}`));
+    const sh1 = await cstep([...dinBase, ...newDining], [...epRides, ...unknownRides]);
+    check("shared budget: 40 dining + 40 Queue-Times candidates in ONE run open at most 40 findings in total", sh1.findingsOpened.length === 40 && (await count("SELECT COUNT(*)::int AS n FROM provider_discovery_findings WHERE finding_type = 'new_catalog_candidate'")) === 40);
+    await cstep([...dinBase, ...newDining], [...epRides, ...unknownRides]);
+    check("shared budget: the deferred findings open on the next run (80 over two runs, none lost)", (await count("SELECT COUNT(*)::int AS n FROM provider_discovery_findings WHERE finding_type = 'new_catalog_candidate'")) === 80);
+
+    // ---- reviewed (cannot-reopen) findings do not starve a genuinely new finding ----
+    await wipe();
+    await exec().run(async (q) => {
+      const mkF = (i: number): DiscoveryFindingLike => ({ type: "new_alias", category: "dining", parkId: "epcot", canonicalId: `dining:epcot:item-${String(i).padStart(3, "0")}`, canonicalName: `Item ${i}`, provider: "themeparks", entityId: U(i), providerName: `Renamed ${i}`, entityType: "RESTAURANT", evidence: {}, limitations: [], dedupeKey: `new_alias|dining|themeparks|k${String(i).padStart(3, "0")}|${U(i)}` });
+      for (let i = 0; i < 40; i++) { const f = mkF(i); await confirmDiscoveryFinding(q, f, TODAY_); await resolveDiscoveryFinding(q, "epcot", f.dedupeKey, TODAY_, "rejected_by_audit"); }
+      const out = empty();
+      await persistPairs(q, "epcot", { associations: [], findings: [...Array.from({ length: 40 }, (_, i) => mkF(i)), mkF(99)] }, d(1), out, (a) => a.canonicalName);
+      check("reviewed findings (resolved by a review decision) spend no budget: the one genuinely new finding still opens", out.findingsOpened.length === 1);
+    });
 
     await wipe();
     const dl = mockAttractionWaits.filter((a) => a.parkId === "disneyland").slice(0, 9);

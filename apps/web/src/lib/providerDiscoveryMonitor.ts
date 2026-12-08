@@ -47,6 +47,7 @@ import {
   confirmDiscoveryFinding,
   readAllFindingKeys,
   readOpenFindingKeys,
+  readReviewResolvedFindingKeys,
   renameAssociation,
   resolveFindingsForDecision,
   insertAssociation,
@@ -91,9 +92,11 @@ export interface DiscoveryStepResult {
   providerOnlyRestored: string[];
   /** Associations deferred (with their findings) by the per-run bound; re-discovered next run. */
   deferred: number;
+  /** NEW findings this step may still open for the park this run (shared by every stage; defaults to the per-run cap). */
+  findingBudget?: number;
 }
 
-const emptyResult = (): DiscoveryStepResult => ({ status: "ok", notes: [], associationsApplied: [], findingsOpened: [], superseded: [], reviewedApplied: [], providerOnlyHidden: [], providerOnlyRestored: [], deferred: 0 });
+const emptyResult = (): DiscoveryStepResult => ({ status: "ok", notes: [], associationsApplied: [], findingsOpened: [], superseded: [], reviewedApplied: [], providerOnlyHidden: [], providerOnlyRestored: [], deferred: 0, findingBudget: DISCOVERY_MAX_FINDINGS_PER_PARK_RUN });
 
 const autoMappingKey = (a: { category: string; canonicalId: string | null; entityId: string | null }): string => `auto_mapping_applied|${a.category}|themeparks|${a.canonicalId ?? "-"}|${(a.entityId ?? "-").toLowerCase()}`;
 
@@ -170,8 +173,25 @@ async function loadRejections(q: Queryable, parkId: ParkId) {
 /** Findings the repository has already decided (confirmed or rejected) never open or reopen. */
 const notDecided = (f: DiscoveryFinding): boolean => f.type === "seasonal_data_missing" || !isDecided({ parkId: f.parkId, provider: f.provider, entityId: f.entityId, canonicalId: f.canonicalId }, activeDecisions);
 
-async function persistFindings(q: Queryable, findings: ReadonlyArray<DiscoveryFinding>, today: string, out: DiscoveryStepResult): Promise<void> {
-  for (const f of findings.filter(notDecided)) if (await confirmDiscoveryFinding(q, f, today)) out.findingsOpened.push(`${f.canonicalName ?? f.providerName ?? f.entityId}: ${f.type}`);
+const budgetLeft = (out: DiscoveryStepResult): number => out.findingBudget ?? DISCOVERY_MAX_FINDINGS_PER_PARK_RUN;
+
+/**
+ * Persist ordinary findings under the step's SHARED per-park budget: findings that cannot open (repository-decided, or resolved by a
+ * review decision) never spend it; findings already open only refresh (free); NEW ones beyond the remaining budget are deferred and
+ * re-surface on a later run (de-duplicated).
+ */
+async function persistFindings(q: Queryable, findings: ReadonlyArray<DiscoveryFinding>, today: string, out: DiscoveryStepResult, prepaid = false): Promise<void> {
+  const candidates = findings.filter(notDecided);
+  if (candidates.length === 0) return;
+  const parkId = candidates[0].parkId;
+  const open = await readOpenFindingKeys(q, parkId);
+  const reviewed = await readReviewResolvedFindingKeys(q, parkId);
+  for (const f of candidates) {
+    if (reviewed.has(f.dedupeKey) && !open.has(f.dedupeKey)) continue; // cannot reopen
+    const isNew = !open.has(f.dedupeKey);
+    if (isNew && !prepaid && budgetLeft(out) <= 0) continue; // deferred: re-discovered next run
+    if (await confirmDiscoveryFinding(q, f, today)) { out.findingsOpened.push(`${f.canonicalName ?? f.providerName ?? f.entityId}: ${f.type}`); if (!prepaid) out.findingBudget = budgetLeft(out) - 1; open.add(f.dedupeKey); }
+  }
 }
 
 /**
@@ -181,11 +201,18 @@ async function persistFindings(q: Queryable, findings: ReadonlyArray<DiscoveryFi
  */
 export async function persistPairs(q: Queryable, parkId: ParkId, res: { associations: ProvisionalAssociation[]; findings: DiscoveryFinding[] }, today: string, out: DiscoveryStepResult, label: (a: ProvisionalAssociation) => string): Promise<{ associations: ProvisionalAssociation[]; findings: DiscoveryFinding[] }> {
   const open = await readOpenFindingKeys(q, parkId);
+  const reviewedKeys = await readReviewResolvedFindingKeys(q, parkId);
   // A repository decision already reviewed these: rejected → never applied; confirmed → applied pre-approved (review confirmed, no new finding, no cap cost).
   const preApproved = res.associations.filter((a) => isDecided({ parkId: a.parkId, provider: a.provider, entityId: a.entityId, canonicalId: a.canonicalId }, activeDecisions)?.decision === "confirmed");
   for (const a of preApproved) if (await insertAssociation(q, a, today)) { await setAssociationReview(q, a, "confirmed"); out.associationsApplied.push(`${label(a)} (pre-approved by repository decision)`); }
   const undecided = res.associations.filter((a) => !isDecided({ parkId: a.parkId, provider: a.provider, entityId: a.entityId, canonicalId: a.canonicalId }, activeDecisions));
-  const capped = capDiscovery({ associations: undecided, findings: res.findings }, DISCOVERY_MAX_FINDINGS_PER_PARK_RUN, open);
+  // Findings that can never open (repository-decided / resolved by a review) must not spend the budget: a NON-pair finding is dropped
+  // before the cap (pair findings stay with their association so the unit is never split).
+  const pairKeys = new Set(undecided.map((x) => `${x.canonicalId}|${x.entityId.toLowerCase()}`));
+  const isPairLike = (f: DiscoveryFinding) => (f.type === "auto_mapping_applied" || f.type === "new_alias") && pairKeys.has(`${f.canonicalId}|${(f.entityId ?? "").toLowerCase()}`);
+  const spendable = res.findings.filter((f) => isPairLike(f) || (notDecided(f) && !(reviewedKeys.has(f.dedupeKey) && !open.has(f.dedupeKey))));
+  const capped = capDiscovery({ associations: undecided, findings: spendable }, budgetLeft(out), open);
+  out.findingBudget = budgetLeft(out) - capped.findings.filter((f) => !open.has(f.dedupeKey)).length;
   const pairKey = (canonicalId: string | null, entityId: string | null | undefined) => `${canonicalId}|${(entityId ?? "").toLowerCase()}`;
   const assocKeys = new Set(capped.associations.map((x) => pairKey(x.canonicalId, x.entityId)));
   // A finding is a PAIR finding only when it belongs to an association applied in this run; a standalone name-drift `new_alias`
@@ -201,7 +228,7 @@ export async function persistPairs(q: Queryable, parkId: ParkId, res: { associat
     }
   }
   // Everything else (incl. standalone name-drift findings) persists normally; a pair finding never opens without its association.
-  await persistFindings(q, capped.findings.filter((f) => !isPair(f)), today, out);
+  await persistFindings(q, capped.findings.filter((f) => !isPair(f)), today, out, true); // already charged by the cap above
   out.deferred += undecided.length - capped.associations.length;
   return capped;
 }
