@@ -212,7 +212,7 @@ export function buildParkAllEntertainment(
   const live = result.ok ? result.data : null;
   if (live) {
     // Active mappings AND legacy-registered entities (14.5D) have an identity: never provider-only (no duplicates).
-    const claimed = new Set([...mappedEntityIds(), ...legacyProviderEntityIds(legacyMapping), ...effectiveProvisionalEntityIds(provisional)]);
+    const claimed = new Set([...mappedEntityIds(), ...legacyProviderEntityIds(legacyMapping), ...effectiveProvisionalEntityIds(provisional, legacyMapping)]);
     const parkUuid = THEMEPARKS_PARKS[parkId].entityId.toLowerCase();
     const nowMs = instant.getTime();
     const localDate = getResortLocalDate(resort, instant);

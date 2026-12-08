@@ -328,7 +328,7 @@ export async function runEntertainmentDiscoveryStep(q: Queryable, a: Entertainme
   await persistPairs(q, parkId, res, today, out, (assoc) => assoc.canonicalName);
   await healMissingFindings(q, parkId, today, out);
   const nowProvisional = (await readAssociations(q, parkId)).filter((x) => x.category === "entertainment");
-  const eff = effectiveEntertainmentMapping(nowProvisional, maintained);
+  const eff = effectiveEntertainmentMapping(nowProvisional, maintained, a.legacyMapping);
   await persistFindings(q, discoverSeasonalEntertainmentGaps({ parkId, instant, today, live: live.entries.map((e) => ({ entityId: e.entityId, name: e.name, entityType: e.entityType, parkId: e.parkId })), mapping: eff }), today, out);
   return out;
 }

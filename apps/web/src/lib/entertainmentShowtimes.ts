@@ -578,7 +578,7 @@ export function normalizeParkEntertainmentShowtimes(
   const payloadCurrent = fetchedLocalDate === localDate;
   const history = buildParkHistoryEvidence(parkId, resort, historyResult, instant);
   const entries: EntertainmentShowtimeEntry[] = [];
-  const effective = provisional && provisional.length > 0 ? new Map(effectiveEntertainmentMapping(provisional).map((x) => [entertainmentMappingKey(x.parkId, x.dwpName), x])) : null;
+  const effective = provisional && provisional.length > 0 ? new Map(effectiveEntertainmentMapping(provisional, undefined, legacyMapping).map((x) => [entertainmentMappingKey(x.parkId, x.dwpName), x])) : null;
   for (const place of ENTERTAINMENT_PLACES) {
     if (place.parkId !== parkId) continue;
     const m = effective ? effective.get(entertainmentMappingKey(parkId, place.name)) : getEntertainmentProviderMapping(place.name, parkId);

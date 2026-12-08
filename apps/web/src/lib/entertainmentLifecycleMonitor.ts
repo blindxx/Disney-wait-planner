@@ -350,9 +350,9 @@ async function lockedTx<T>(runDb: RunDb, parkId: ParkId, body: (q: Queryable) =>
 }
 
 /** Provider refs for a show under the effective (maintained + provisional) mapping. */
-function effectiveRefs(parkId: ParkId, showName: string, provisional: ReadonlyArray<ProvisionalAssociation>): string[] {
+function effectiveRefs(parkId: ParkId, showName: string, provisional: ReadonlyArray<ProvisionalAssociation>, legacy?: EntertainmentProviderMapping[]): string[] {
   if (provisional.length === 0) return getThemeParksEntertainmentRefs(showName, parkId).map((r) => r.entityId);
-  const m = effectiveEntertainmentMapping(provisional).find((x) => x.parkId === parkId && x.dwpName === showName);
+  const m = effectiveEntertainmentMapping(provisional, undefined, legacy).find((x) => x.parkId === parkId && x.dwpName === showName);
   return m && m.disposition === "mapped" ? m.provider.map((r) => r.entityId) : [];
 }
 
@@ -439,7 +439,7 @@ export async function runEntertainmentLifecycleMonitor(options: LifecycleMonitor
           for (const s of applied.needsSecondary) {
             backfill.push(...historyBackfillObservations({
               parkId, showKey: s.showKey, showName: s.showName,
-              refIds: effectiveRefs(parkId, s.showName, provisionalFor(parkId)),
+              refIds: effectiveRefs(parkId, s.showName, provisionalFor(parkId), legacyOpts.legacyMapping),
               evidence, history: hist,
             }));
           }

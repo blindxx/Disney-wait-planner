@@ -43,8 +43,8 @@ export function effectiveEntertainmentMapping(
 }
 
 /** Provisional entity ids that the effective mapping actually honours (for the provider-only duplicate guard). */
-export function effectiveProvisionalEntityIds(provisional: ReadonlyArray<ProvisionalAssociation> | null | undefined): Set<string> {
-  const eff = effectiveEntertainmentMapping(provisional);
+export function effectiveProvisionalEntityIds(provisional: ReadonlyArray<ProvisionalAssociation> | null | undefined, legacy?: EntertainmentProviderMapping[]): Set<string> {
+  const eff = effectiveEntertainmentMapping(provisional, undefined, legacy);
   const maintainedIds = new Set<string>();
   for (const m of THEMEPARKS_ENTERTAINMENT_MAPPING) if (m.disposition === "mapped") for (const r of m.provider) maintainedIds.add(r.entityId.toLowerCase());
   const out = new Set<string>();
