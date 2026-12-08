@@ -867,6 +867,19 @@ function dedupeByCanonicalIdentity(
   return keyOrder.map((key) => byKey.get(key)!);
 }
 
+/**
+ * Phase 14.8D: resolve a Queue-Times ride NAME to its canonical attraction through the SAME maintained path
+ * `normalizeQueueTimesResponse` uses (normalizeAttractionName + the resort alias map → mock identity). Null = no
+ * canonical match. Pure; used only by the discovery monitor — it adds no aliases and changes no runtime behavior.
+ */
+export function resolveQueueTimesAttractionIdentity(rawName: string, resortId: ResortId, parkId: ParkId): { canonicalId: string; canonicalName: string } | null {
+  const aliasMap = resortId === "WDW" ? ALIASES_WDW : resortId === "DLR" ? ALIASES_DLR : null;
+  const norm = normalizeAttractionName(rawName);
+  const key = aliasMap?.get(norm) ?? norm;
+  const ride = mockAttractionWaits.find((a) => a.resortId === resortId && a.parkId === parkId && normalizeAttractionName(a.name) === key);
+  return ride ? { canonicalId: ride.id, canonicalName: ride.name } : null;
+}
+
 // ============================================
 // FETCH HELPER
 // ============================================

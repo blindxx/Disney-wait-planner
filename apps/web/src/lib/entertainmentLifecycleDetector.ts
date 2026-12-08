@@ -251,7 +251,7 @@ export function observeShowDay(entry: EntertainmentShowtimeEntry, localDate: str
 }
 
 /** Shared per-day classifier (active catalog shows and, since 14.5D, legacy shows with an established identity). */
-function classifyShowDay(
+export function classifyShowDay(
   entry: EntertainmentShowtimeEntry,
   base: { parkId: ParkId; showKey: string; showName: string; localDate: string; source: "live" },
   health: ParkObservationHealth,

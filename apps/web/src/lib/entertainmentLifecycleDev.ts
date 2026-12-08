@@ -61,7 +61,7 @@ import {
 import { THEMEPARKS_PARKS } from "./themeParksProviders";
 import { buildParkAllEntertainment } from "./entertainmentAll";
 import { findShowtimeEntry, getLegacyComebackPlaces, legacyIdentityOptions, mergeLegacyComebackEntries, splitLegacyComebackEntries } from "./entertainmentLifecycleVisibility";
-import type { ThemeParksLive } from "./themeParksApi";
+import { themeParks, type ThemeParksLive } from "./themeParksApi";
 
 const TODAY = "2026-12-10";
 const d = (offset: number) => addDaysToLocalDate(TODAY, offset)!;
@@ -1556,6 +1556,53 @@ export async function runDevLegacyIdentityDiscoveryCases(): Promise<string[]> {
   const ids = (db: FakeLifecycleDb, status = "validated") => [...db.identities.values()].filter((x) => x.status === status);
   const evs = (db: FakeLifecycleDb, type: string) => [...db.events.values()].filter((e) => e.event_type === type);
   const ex = (db: FakeLifecycleDb) => ({ run: (fn: (q: Queryable) => Promise<unknown>) => fn(db), abort() {} }) as unknown as PersistExecutor;
+
+  // Review fix (14.8D): the monitor re-normalizes ACTIVE entries against the effective legacy registry after identity
+  // discovery, so a UUID a freshly discovered legacy identity claims is never observed for an active show through a
+  // provisional association (one performance must not become active evidence for two shows).
+  // Review fix (14.8D): the monitor captures the history answer even through the production DEFAULT history client,
+  // so the post-discovery re-normalization keeps the history evidence (corroboration + today's activity veto).
+  {
+    const db = new FakeLifecycleDb();
+    const runDb: LifecycleMonitorOptions["runDb"] = async (_p, fn) => fn(db);
+    const original = themeParks.getHistoryDaily;
+    let calls = 0; let captured: unknown = null;
+    (themeParks as { getHistoryDaily: unknown }).getHistoryDaily = async () => { calls++; return { ok: false, error: { kind: "network", message: "stub" } }; };
+    try {
+      await runEntertainmentLifecycleMonitor({
+        instant: instantFor(0), runDb, sleep: async () => {},
+        getShowtimes: async (parkId, instant, capture, captureLive) => {
+          if (parkId !== PARK) return mkPark(parkId, {}, { error: { kind: "timeout", message: "t" } }, localOf(0));
+          captured = await capture?.("id", { from: "2026-01-01", to: "2026-01-08" });
+          const res = { ok: true as const, data: mkLive(localOf(0), worldOf("perf")), meta: { origin: "network" as const, fetchedAt: instant.getTime(), etag: null } };
+          captureLive?.(res);
+          return normalizeParkEntertainmentShowtimes(PARK, res, instant);
+        },
+      });
+    } finally { (themeParks as { getHistoryDaily: unknown }).getHistoryDaily = original; }
+    check("monitor: with no injected history client the production default is still routed through the capture wrapper", calls === 1 && (captured as { ok?: boolean } | null)?.ok === false);
+  }
+  {
+    const db = new FakeLifecycleDb();
+    const WJ = "Wondrous Journeys";
+    const assocRow = { park_id: PARK, provider: "themeparks", entity_id: LID, canonical_id: entertainmentMappingKey(PARK, WJ), category: "entertainment", kind: "mapping", canonical_name: WJ, entity_type: "SHOW", provider_name: LEGACY_NAME, status: "provisional", review_status: "unreviewed" };
+    const runDb: LifecycleMonitorOptions["runDb"] = async (_p, fn) => fn({
+      query: (text: string, v?: unknown[]) => /FROM provider_discovery_associations/.test(text) && /^\s*SELECT/i.test(text) ? Promise.resolve({ rowCount: 1, rows: [assocRow] }) : db.query(text, v),
+    } as unknown as Queryable);
+    await runEntertainmentLifecycleMonitor({
+      instant: instantFor(0), runDb, sleep: async () => {},
+      getShowtimes: async (parkId, instant, _h, captureLive, provisional) => {
+        if (parkId !== PARK) return mkPark(parkId, {}, { error: { kind: "timeout", message: "t" } }, localOf(0));
+        const res = { ok: true as const, data: mkLive(localOf(0), worldOf("perf")), meta: { origin: "network" as const, fetchedAt: instant.getTime(), etag: null } };
+        captureLive?.(res);
+        return normalizeParkEntertainmentShowtimes(PARK, res, instant, null, undefined, provisional);
+      },
+    });
+    const wjKey = entertainmentMappingKey(PARK, WJ);
+    check("monitor: the discovered legacy identity claims the UUID (provisional association for an active show does not)", ids(db).length === 1 && ids(db)[0].entity_id === LID);
+    check("monitor: no ACTIVE evidence is recorded for the active show through a provisional association whose UUID a legacy identity claims", ![...db.evidence.values()].some((x) => x.show_key === wjKey && x.day_class === "active"));
+    check("monitor: the legacy show still gets its own active observation from the same performance", [...db.evidence.values()].some((x) => x.show_key === lKey && x.day_class === "active"));
+  }
 
   {
     const db = new FakeLifecycleDb();

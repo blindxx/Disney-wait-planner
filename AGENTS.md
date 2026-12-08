@@ -57,7 +57,10 @@ Phase 14.8A adds `catalog_lifecycle_evidence` / `catalog_lifecycle_findings` (cr
 provisional findings, see "Cross-catalog lifecycle detection"; migrate before invoking the monitor);
 Phase 14.5D widens the state `status` check for legacy comebacks and adds
 `entertainment_legacy_identity` (discovered legacy provider identities) — also
-migrate before deploy).
+migrate before deploy; Phase 14.8D adds `provider_discovery_associations` /
+`provider_discovery_rejections` / `provider_discovery_findings` /
+`provider_identity_baseline` / `provider_only_lifecycle_state`, see "Provider discovery" — also
+migrate before deploy, readers fail open).
 It's kept safely rerunnable (`CREATE ... IF NOT EXISTS` /
 `ADD COLUMN IF NOT EXISTS`), so fresh setup and migrating an existing
 database both go through the same file — never hand-write a separate
@@ -630,7 +633,7 @@ restoration (14.5E audit).
   history stays under the same canonical show key); otherwise it is a conflict.
   An identity only lets the monitor OBSERVE: surfacing still needs the 7-of-14
   rule. Discovery failure (e.g. table not migrated) never blocks the active
-  lifecycle; no catalog edit, registry edit or Smart Entry restoration.
+  lifecycle; no catalog edit, registry edit or Smart Entry restoration. The monitor always captures the history answer (production default client included), so that re-normalization keeps the history evidence. After discovery the monitor re-normalizes the ACTIVE entries (and their observations) against the effective legacy registry, so a UUID a legacy identity claims is never also observed for an active show through a provisional association.
 - **Evidence**: `observeLegacyParkDay` reuses the active classifier on
   `ParkEntertainmentShowtimes.legacyEntries` (separate from `entries`); a
   failed, stale-if-error or previous-day payload yields NO observation.
@@ -750,6 +753,117 @@ on a legacy `crons` block, a non-GET method, a non-UTC timezone, or a changed ex
   schedules; the handler ignores `window`, so the only dependency is path distinctness. Verify once after cutover (README / PR notes).
 - The snapshot workflow stays `workflow_dispatch`-only (no GitHub `schedule` trigger); the data branch `lifecycle-audit-snapshot` keeps its own
   `apps/web/vercel.json` (`git.deploymentEnabled` exclusion only, no schedules) — never add schedules to it.
+
+## Provider discovery (Phase 14.8D)
+
+Automated, provisional discovery/mapping/reconciliation that bridges provider data gaps BETWEEN monthly audits. It never
+edits a catalog, maintained mapping, alias table, registry record, `plannedClosures.ts`, the tracker or the repository, and
+creates no canonical identity. Reuses the existing Vercel Schedules (no new cron), provider budgets, Postgres and snapshot
+bridge; no AI/MCP. Modules: `providerDiscovery.ts` (pure rules), `provisionalMapping.ts` (import-light effective mapping),
+`providerOnlyLifecycle.ts` (pure), `providerDiscoveryStore.ts` (Postgres), `providerDiscoveryMonitor.ts` (steps run inside the
+EXISTING per-park lock/transactions of `entertainmentLifecycleMonitor.ts` and `catalogLifecycleMonitor.ts`). DEV checks:
+`runDevProviderDiscoveryCases()`, `runDevProviderOnlyLifecycleCases()`, and (scratch Postgres only)
+`runDevProviderDiscoveryReviewFixCases()` (pure regression cases for the PR #238 review fixes), `runDevDiscoveryDecisionCases()`
+(`providerDiscoveryDecisions.ts`), and (scratch Postgres only) `runDevProviderDiscoveryStoreCases(pool)` /
+`runDevProviderDiscoveryStepCases(pool)` / `runDevProviderDiscoveryReviewFixStepCases(pool)` in `providerDiscoveryDev.ts`.
+
+- **Provisional mapping.** Maintained data always wins: `effectiveEntertainmentMapping(provisional, maintained)` lets a provisional
+  association fill ONLY an identity whose maintained disposition is not `mapped` and whose entity no maintained/legacy mapping,
+  other provisional association or registered party offering claims. A provisionally mapped entity is claimed, so it is never
+  also a provider-only card (no duplicate, no second identity). A later maintained mapping supersedes the provisional record
+  (`planReconciliation`: same entity → supersede; other entity / entity claimed elsewhere → supersede + `mapping_conflict`).
+- **Auto-apply rule (entertainment).** A provider SHOW is mapped only when its name resolves through the maintained
+  `resolveEntertainmentKey` (exact/approved alias, never fuzzy) to a catalog identity of THIS park, it is the single candidate,
+  has a canonical lowercase UUID parented to the park, and is unclaimed. Held, never mapped: registry `hidden` decisions
+  (Muppets/Dreams Come True stay hidden until the registry's own review), stale-hidden provider-only records, duplicates, wrong
+  type/park, malformed ids, rejected pairs, registered party meets/offerings, character meets. Discovery alone never un-hides.
+  Attractions/Dining: exact normalized-name match of in-park ThemeParks children (`discoverCatalogChildAssociations`, honours
+  maintained `unmapped` `heldReason`); consumed only by the audit-only catalog monitor. Queue-Times: stable ride id + baseline
+  (ids that resolved through maintained data) → a renamed ride becomes a provisional ALIAS; the Queue-Times proxy route rewrites
+  the alias name back to the baseline name (`applyProvisionalQueueTimesAliases`), so the client normalizer and wait authority
+  are unchanged. Registered attraction variants are never aliased.
+- **Atomic, bounded persistence.** An automatic association and its mandatory audit finding are ONE unit (`persistPairs`, inside the
+  monitor's per-park locked transaction: a failing finding write rolls the association back). The per-run bound
+  (`capDiscovery`, `DISCOVERY_MAX_FINDINGS_PER_PARK_RUN` = 40) counts only NEW finding keys, ranks association pairs first and DEFERS
+  an association together with its finding — never an association without its finding, never a discarded finding; deferred pairs
+  are re-discovered next run (deterministic order). The pure `discover*` functions are uncapped. `healMissingFindings` recreates the
+  finding for any unreviewed provisional association that lacks one.
+- **Name drift by stable id** (independent of name matching): every maintained or provisional ref still published under its UUID with
+  a different normalized name is flagged — `new_alias` (name resolves nowhere/to the same identity) or `identity_drift` (name now
+  matches ANOTHER catalog identity) — for entertainment (`2b` pass) and for attractions/dining (by UUID against `/children`). Nothing
+  is remapped or overwritten.
+- **Successive renames**: name-drift findings (`provider_name_changed` / `stable_id_now_resolves_elsewhere`) carry the OBSERVED normalized provider name in their key (`…|name:<name>`), so a stable id renamed again opens a new finding even after the earlier one was reviewed; an unchanged name keeps deduplicating.
+- **Replacement UUIDs**: when every ref of a maintained OR provisional entertainment/attraction/dining mapping is absent from a
+  healthy feed and exactly one unclaimed, in-park, correctly typed entity has the same exact name → `replacement_uuid_candidate`
+  (several eligible, entertainment included → `mapping_candidate_ambiguous` for each, never several replacement candidates); never applied.
+- **New dining candidates**: an in-park `RESTAURANT` first seen AFTER the park's baseline (`provider_identity_baseline`,
+  `provider = 'themeparks'`, `canonical_id = 'dining-seen'`), with no catalog match/claim/rejection and not a lounge →
+  `new_catalog_candidate` (dining). The first observation of a park only SEEDS the baseline (no flood from the curated-subset
+  catalog); capped candidates are not baselined, so they surface on a later run. The Queue-Times baseline likewise keeps its previous
+  row for a stable id whose `identity_drift` finding the cap deferred (baseline changes follow the findings that survive the cap).
+- **Queue-Times alias hardening.** The proxy applies a provisional alias only while it is valid at request time
+  (`applyProvisionalQueueTimesAliases` + `liveWaitApi` resolver): current name still equals the alias's recorded name, the MAINTAINED
+  resolver does not already resolve it (maintained aliases/overlays always win), the ride is not a registered variant, and no other
+  row already resolves to that attraction (canonical dedupe; lowest id wins among aliases). Only `name` is restored (original in
+  `dwp_provider_name`); status/wait/timestamps are untouched. The catalog step reconciles aliases against each payload
+  (`planQueueTimesAliasReconciliation`): maintained resolution supersedes (a different attraction also opens `mapping_conflict`);
+  a ride renamed again is re-pointed and re-opened for review under a NEW finding key (`…|rename:<name>`), so a reviewed earlier finding never swallows it; a variant retires it. A superseded alias may be re-applied for a new rename.
+- **Repository-maintained decisions** (no production-DB edits): `apps/web/src/data/providerDiscoveryDecisions.json`, validated by
+  `providerDiscoveryDecisions.ts` (sourced evidence required; `canonicalId: null` = the entity for every identity). Opened by a
+  normal reviewed PR. `rejected`: the match never recurs (merged with DB rejections in discovery), a provisional association for it
+  stops being honoured at runtime at once (`readDiscoveryRuntimeState`, entertainment monitor, QT alias reader), and the next run
+  retires it, writes a durable rejection and resolves its findings (`rejected_by_repository`). `confirmed`: the association is marked
+  confirmed (applied pre-approved if it does not exist yet), its findings resolve (`confirmed_by_repository`) and never reopen; it keeps
+  working until a maintained mapping lands. Reconciliation is idempotent; findings resolved by any review decision are never reopened.
+  DB `audit_status` decisions still work as before.
+- **Findings** (`provider_discovery_findings`, natural key `(park_id, dedupe_key, first_detected_date)`; unchanged discoveries only
+  refresh `last_confirmed_date`). Types / groups: `auto_mapping_applied` (mapping), `mapping_candidate_ambiguous` (mapping),
+  `mapping_conflict` (mapping), `identity_drift` / `replacement_uuid_candidate` / `new_alias` (identity), `new_catalog_candidate`
+  (catalog_gap), `seasonal_data_missing` (seasonal). Every automatic association (including a Queue-Times alias, via `new_alias`)
+  yields a finding; each carries category, park, canonical id/name, provider, entity id/name/type, evidence, limitations,
+  `audit_status` (`unreviewed|confirmed|rejected`) and timestamps; all are PROVISIONAL, single-provider, never independent
+  confirmation. Replacement UUIDs / name drift / conflicts are flagged, never overwritten. `new_catalog_candidate` needs a
+  verified performance today (entertainment) or an open Queue-Times ride with a posted wait, excludes meets/party offerings,
+  creates no catalog entry and leaves provider-only display unchanged (no dining candidates). `seasonal_data_missing` fires only
+  for a CONFIRMED active seasonal window with no provider data (an UNMAPPED show is flagged only when no live SHOW of the park resolves to it through the maintained resolver) (entertainment rank `season`/`party-night`; confirmed overlay
+  runs for attractions); it never infers overlay eligibility, names, dates or closures (Muppets/Cosmic Rewind/Alien Swirling
+  Saucers exclusions stand).
+- **Reconciliation (no catalog maintenance in this phase).** A reviewer either adds a record to `providerDiscoveryDecisions.json` through a reviewed PR (preferred) or
+  sets `provider_discovery_findings.audit_status` (and, optionally, `provider_discovery_associations.review_status`) in the database; there is no write endpoint. The next monitor run
+  (`reconcileDiscovery`) applies the decision: `rejected` findings
+  write a durable `provider_discovery_rejections` row (`canonical_id ''` = every identity) that retires the association and
+  suppresses re-discovery; `confirmed` marks it for adoption by a reviewed PR. Open findings are retained until reconciled
+  (resolved ones stay readable for `DISCOVERY_FINDINGS_RESOLVED_DAYS` = 30).
+- **Provider-only lifecycle** (All Entertainment `source: "provider_only"`, evidence `show_key = provider:{entityId}` in
+  `entertainment_lifecycle_evidence`, state in `provider_only_lifecycle_state`). Same 21-of-30 final inactive/dormant days and
+  day-end finality as 14.5C; unknown (outage, stale-if-error, partial/unhealthy feed, previous-day payload, unreadable
+  timestamp, absent entity, or a feed where validation discarded entities — `absenceReliable === false`: no negative evidence, verified
+  performances still restore) records nothing. STALE-RECORD rule: no performances, no published showtimes and provider
+  `lastUpdated` ≥ 14 days old is a `stale` day (`PROVIDER_ONLY_STALE_RECORD_DAYS`); stale days NEVER count toward the 21 and
+  hide on their own only at ≥ 7 distinct final stale days (`PROVIDER_ONLY_STALE_MIN_DAYS`) since the cycle reset. A verified
+  current performance restores at once, resets the cycle (old evidence cannot re-hide) and, because lifecycle runs before
+  discovery in the same pass, re-opens mapping eligibility. Routine hides/restores are NOT audit events. Pages: the API returns
+  `lifecycleProviderOnlyHidden`; `filterProviderOnlyHiddenEntries` hides only persisted-hidden provider-only cards and shows
+  any that perform in the response itself. Curated, seasonal and legacy lifecycle are untouched.
+- **Operation.** Entertainment: after the 14.5C/D evaluation, same lock, same showtimes payload (no extra ThemeParks call),
+  gated on a fresh, healthy, current-day payload with nothing dropped. Catalog: same `/children` payload plus ONE Queue-Times
+  `queue_times.json` request per park per daily run (`QT_MIN_RIDES_FOR_DISCOVERY` = 8 rides; children ≥ `MIN_CHILDREN_FOR_DRIFT`).
+  Findings per park per run are capped (`DISCOVERY_MAX_FINDINGS_PER_PARK_RUN` = 40; the rest re-surface, de-duplicated). The budget is ONE
+  allowance per park per step shared by every stage (children, Queue-Times, reconciliation re-opens, seasonal gaps: `DiscoveryStepResult.findingBudget`);
+  repository-decided and review-resolved findings (which can never reopen) are excluded before the cap, so they cannot starve new signals.
+  A Queue-Times alias rename and its replacement finding are one unit: with no budget left the rename is deferred whole (the alias keeps its old
+  name and open finding; re-planned next run). The catalog monitor, like the entertainment monitor, ignores repository-rejected provisional associations.
+  Request-path readers fail open on EXPIRED state: the Queue-Times alias cache is never served past its TTL, and the lifecycle-visibility reader
+  withholds provisional associations / provider-only hides once its refresh has failed (curated-lifecycle lists keep their existing stale-OK window).
+  Everything is idempotent and fail-open: a discovery failure never changes the host monitor's result, an unreadable
+  discovery store means "no provisional associations / nothing hidden", and a full provider outage touches no database.
+- **Audit/snapshot.** `GET /api/catalog/lifecycle-audit` adds `discoveryFindings` and `meta.discovery`
+  `{available, limit, returned, total, truncated}`. The snapshot bridge REQUIRES them (unavailable/missing → exit 1; truncated →
+  `complete: false`, exit 2), so unavailable or truncated discovery coverage is never reported as zero findings; findings are
+  retained additively (`discoveryFindings`, schemaVersion unchanged). The monthly audit treats `discoveryFindings` like
+  `catalogFindings`: provisional prompts for verification, adopted only by a reviewed PR with sourced evidence.
+- **Deploy.** Run `pnpm --filter web run db:migrate` against Production AND Preview BEFORE deploying (five new tables; the
+  request path fails open without them, the monitors report discovery `unavailable`).
 
 ## Data Audit maintenance tracker (Phase 14.5E-A)
 

@@ -23,12 +23,20 @@
  * evidence and limitations; and `meta.catalog` = { available, limit, returned, total, truncated }. When the
  * catalog read fails, `catalogFindings` is [] and `meta.catalog.available` is false (never reported as "no findings");
  * the snapshot bridge refuses to publish such a response. Entertainment fields and auth are unchanged.
+ *
+ * Phase 14.8D (additive): `discoveryFindings` — provider-discovery findings (auto_mapping_applied, mapping_candidate_ambiguous,
+ * mapping_conflict, identity_drift, replacement_uuid_candidate, new_alias, new_catalog_candidate, seasonal_data_missing) from
+ * providerDiscoveryStore (every OPEN finding plus those resolved in the last 30 days), each with its `group`, `provisional: true`
+ * and `reviewStatus` (= audit_status), and `meta.discovery` = { available, limit, returned, total, truncated }. An unavailable
+ * discovery read is `available: false` with `discoveryFindings: []` — NEVER "no findings"; the snapshot bridge refuses to
+ * publish it, and a truncated page publishes `complete: false`.
  */
 
 import { NextRequest, NextResponse } from "next/server";
 import { getParkHoursPool } from "@/lib/db";
 import { CATALOG_FINDING_GROUP } from "@/lib/catalogLifecycleDetector";
 import { readCatalogFindingsPage } from "@/lib/catalogLifecycleStore";
+import { readDiscoveryFindingsPage } from "@/lib/providerDiscoveryStore";
 import { LIFECYCLE_AUDIT_MAX_LIMIT, readLifecycleAudit } from "@/lib/entertainmentLifecycleStore";
 import { createPoolExecutor } from "@/lib/parkHoursStore";
 import { authorizeLifecycleAudit } from "@/lib/lifecycleAuditAuth";
@@ -56,11 +64,15 @@ export async function GET(request: NextRequest) {
     const catalogFindings = (page?.findings ?? []).map((f) => ({
       ...f, group: CATALOG_FINDING_GROUP[f.type] ?? null, provisional: true, independentConfirmation: false,
     }));
+    const dPage = await readDiscoveryFindingsPage({ limit });
+    const discoveryFindings = (dPage?.findings ?? []).map((f) => ({ ...f, provisional: true, independentConfirmation: false, reviewStatus: f.auditStatus }));
     return NextResponse.json({
       ...report,
       catalogFindings,
+      discoveryFindings,
       meta: {
         catalog: { available: page !== undefined, limit, returned: catalogFindings.length, total: page?.total ?? 0, truncated: page ? page.total > catalogFindings.length : false },
+        discovery: { available: dPage !== undefined, limit, returned: discoveryFindings.length, total: dPage?.total ?? 0, truncated: dPage ? dPage.total > discoveryFindings.length : false },
         ok: true, generatedAt: new Date().toISOString(), eventLimit: report.eventLimit, eventsReturned, unreviewedTotal: report.unreviewedTotal, eventsTruncated: report.unreviewedTotal > eventsReturned },
     }, { headers: NO_STORE });
   } catch {
