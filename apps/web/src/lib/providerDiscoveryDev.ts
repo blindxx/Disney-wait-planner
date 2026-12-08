@@ -23,6 +23,7 @@ import { ENTERTAINMENT_PLACES } from "./entertainmentSuggestions";
 import { assessParkHealth } from "./entertainmentLifecycleDetector";
 import type { EntertainmentShowtimeEntry, ParkEntertainmentShowtimes } from "./entertainmentShowtimes";
 import { createPoolExecutor } from "./parkHoursStore";
+import { getLifecycleVisibilityState, resetLifecycleReadState } from "./entertainmentLifecycleStore";
 import {
   DISCOVERY_FINDING_TYPES, DISCOVERY_MAX_FINDINGS_PER_PARK_RUN, applyProvisionalQueueTimesAliases, capDiscovery, discoverCatalogChildAssociations, planQueueTimesAliasReconciliation, normProviderName, type CatalogItemRef, discoverAttractionSeasonalGaps,
   discoverEntertainmentAssociations, discoverQueueTimesIdentities, discoverSeasonalEntertainmentGaps, planReconciliation, isRejected,
@@ -547,6 +548,29 @@ export async function runDevProviderDiscoveryStepCases(realPool: Pool): Promise<
     now += 61_000; fail = false;
     check("alias cache: after the backoff a successful read serves aliases again", (await get()).length === 1);
     resetQueueTimesAliasCache();
+  }
+  // ---- expired discovery state is never applied by the lifecycle-visibility reader while its refresh fails (no database needed) ----
+  {
+    resetLifecycleReadState();
+    let now = 5_000_000;
+    let fail = false;
+    const rowsFor = (sql: string): unknown[] => /provider_discovery_associations/.test(sql)
+      ? [{ park_id: "epcot", provider: "themeparks", entity_id: U(1), canonical_id: "epcot:some show", category: "entertainment", kind: "mapping", canonical_name: "Some Show", entity_type: "SHOW", provider_name: "Some Show", status: "provisional", review_status: "unreviewed" }]
+      : /provider_only_lifecycle_state/.test(sql) ? [{ park_id: "epcot", entity_id: U(2) }] : [];
+    const exe = { run: async <T,>(fn: (q: { query: (sql: string) => Promise<{ rows: unknown[]; rowCount: number }> }) => Promise<T>): Promise<T> => { if (fail) throw new Error("db down"); return fn({ query: async (sql: string) => { const rows = rowsFor(sql); return { rows, rowCount: rows.length }; } }); }, abort: () => {} } as unknown as import("./parkHoursStore").PersistExecutor;
+    const get = () => getLifecycleVisibilityState("epcot", { clock: () => now, executor: exe });
+    const a1 = await get();
+    check("visibility cache: a successful read carries the provisional association and the provider-only hide", !!a1 && a1.provisionalAssociations.length === 1 && a1.providerOnlyHidden.length === 1);
+    now += 61_000; fail = true;
+    const a2 = await get();
+    check("visibility cache: the refresh fails after the TTL → the curated state may bridge the blip but discovery fields fail open", !!a2 && a2.provisionalAssociations.length === 0 && a2.providerOnlyHidden.length === 0);
+    now += 1_000;
+    const a3 = await get();
+    check("visibility cache: during the cooldown the expired discovery state is still withheld", !!a3 && a3.provisionalAssociations.length === 0 && a3.providerOnlyHidden.length === 0);
+    now += 61_000; fail = false;
+    const a4 = await get();
+    check("visibility cache: after the cooldown a successful read restores the discovery state", !!a4 && a4.provisionalAssociations.length === 1 && a4.providerOnlyHidden.length === 1);
+    resetLifecycleReadState();
   }
   const n0 = await exec().run(async (q) => { let n = 0; for (const t of [...TABLES, "entertainment_lifecycle_evidence"]) n += Number((await q.query(`SELECT COUNT(*)::int AS n FROM ${t}`)).rows[0].n); return n; });
   if (n0 > 0) return ["real db: refusing to run — discovery/evidence tables are not empty (use a scratch database)"];

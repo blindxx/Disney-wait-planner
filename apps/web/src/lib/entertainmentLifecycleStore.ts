@@ -398,7 +398,13 @@ export async function getLifecycleVisibilityState(
       }
       if (inflight) await inflight;
     }
-    if (cache && clock() - cache.at < STALE_OK_MS) return cache.byPark.get(parkId) ?? emptyVisibilityState();
+    if (cache && clock() - cache.at < STALE_OK_MS) {
+      const cur = cache.byPark.get(parkId) ?? emptyVisibilityState();
+      // Past the TTL the refresh did not succeed (failure/cooldown): the curated-lifecycle lists may bridge the blip (existing policy), but the
+      // discovery fields (provisional associations, provider-only hides) fail open — expired discovery state is never applied.
+      if (clock() - cache.at >= CACHE_TTL_MS) return { ...cur, provisionalAssociations: [], providerOnlyHidden: [] };
+      return cur;
+    }
     return undefined;
   } catch {
     return undefined;
