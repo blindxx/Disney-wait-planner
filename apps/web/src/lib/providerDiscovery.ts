@@ -648,15 +648,15 @@ export function applyProvisionalQueueTimesAliases<T>(body: T, aliases: ReadonlyA
   const byId = new Map(aliases.map((a) => [a.entityId, a]));
   // Keyed by the ROW itself (not its id): a same-id row elsewhere in the payload (lands vs top-level) with another name is never rewritten.
   const applied = new Map<QtRideLike, QtAliasRow>();
-  const takenCanon = new Set<string>();
+  const takenCanon = new Map<string, number>(); // canonical → the ride id that owns it (every eligible row of THAT id may be rewritten)
   for (const r of [...all].sort((x, y) => x.id - y.id)) {
     const a = byId.get(String(r.id));
     if (!a || opts.isRegisteredVariant?.(r.id)) continue;
     if (normProviderName(r.name) !== normProviderName(a.providerName)) continue;
     if (resolve(r.name)) continue;
     const c = canon(a.canonicalId);
-    if ((maintainedCanon.get(c)?.size ?? 0) > 0 || takenCanon.has(c)) continue;
-    takenCanon.add(c);
+    if ((maintainedCanon.get(c)?.size ?? 0) > 0 || (takenCanon.has(c) && takenCanon.get(c) !== r.id)) continue;
+    takenCanon.set(c, r.id);
     applied.set(r, a);
   }
   if (applied.size === 0) return body;

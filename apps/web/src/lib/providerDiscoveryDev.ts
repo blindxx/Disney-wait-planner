@@ -337,6 +337,11 @@ export function runDevProviderDiscoveryReviewFixCases(): string[] {
     const r = applyProvisionalQueueTimesAliases(b, [A], { resolve });
     return (r.lands[0].rides[0] as { name: string }).name === "Space Mountain" && (r.rides[0] as { name: string; dwp_provisional_alias?: boolean }).name === "Pirates of the Caribbean" && (r.rides[0] as { dwp_provisional_alias?: boolean }).dwp_provisional_alias === undefined;
   })());
+  check("same ride id, SAME unresolved name in lands and top-level rides: every eligible revision of that id is aliased (freshness dedupe picks the newest)", (() => {
+    const b = { lands: [{ id: 1, name: "L", rides: [{ ...row, is_open: false, wait_time: 0, last_updated: "2026-12-10T09:00:00Z" }] }], rides: [{ ...row, is_open: true, wait_time: 50, last_updated: "2026-12-10T10:00:00Z" }] };
+    const r = applyProvisionalQueueTimesAliases(b, [A], { resolve: MAINT });
+    return (r.lands[0].rides[0] as { name: string }).name === "Space Mountain" && (r.rides[0] as { name: string }).name === "Space Mountain";
+  })());
   check("an unaliased or unknown body passes through untouched", applyProvisionalQueueTimesAliases(null, [A]) === null && applyProvisionalQueueTimesAliases(body([row]), [], {}) !== undefined);
   const aliasAssoc: ProvisionalAssociation = { parkId: "disneyland", category: "attraction", provider: "queuetimes", kind: "alias", canonicalId: "attraction:space-mountain", canonicalName: "Space Mountain", entityId: "100", entityType: "RIDE", providerName: "Odd Renamed Ride" };
   const planQ = (rides: Array<{ id: number; name: string }>, isVariant = false) => planQueueTimesAliasReconciliation({ parkId: "disneyland", aliases: [aliasAssoc], rides, resolve: (n) => (n === "Space Mountain" ? { canonicalId: "space-mountain" } : n === "Pirates" ? { canonicalId: "pirates" } : null), isRegisteredVariant: () => isVariant });
@@ -408,6 +413,8 @@ export function runDevProviderOnlyLifecycleCases(): string[] {
   check("observe: stale timestamp WITH published showtimes → no observation", observe(poEntry({ lastUpdated: staleAt(20), raw: 2 })) === null);
   check("observe: an unreadable timestamp is never negative evidence", observe(poEntry({ lastUpdated: "garbage" })) === null && observe(poEntry({ lastUpdated: null })) === null);
   check("observe: outage / stale-if-error / previous-day payload (payloadCurrent=false) → nothing", observe(poEntry({ lastUpdated: staleAt(20) }), { payloadCurrent: false }) === null);
+  check("observe: a verified performance under UNHEALTHY park coverage is still an active observation (restoration/cycle reset)", observe(poEntry({ performances: 1 }), { health: unhealthy })?.dayClass === "active");
+  check("observe: unhealthy coverage and no performance → nothing (no negative evidence)", observe(poEntry({ lastUpdated: staleAt(1) }), { health: unhealthy }) === null);
   check("observe: an unhealthy / partial feed → nothing", observe(poEntry({ lastUpdated: staleAt(20) }), { health: unhealthy }) === null);
   check("observe: an entity absent from the feed → nothing", observe(poEntry({ present: false, status: null, lastUpdated: staleAt(20) })) === null);
   check("observe: a stale record with a verified performance is ACTIVE, never stale", observe(poEntry({ performances: 1, lastUpdated: staleAt(30) }))?.dayClass === "active");
