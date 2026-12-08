@@ -1,14 +1,16 @@
 // Phase 14.5E-B1 DEV checks (run manually; no test framework):
 //   node apps/web/scripts/lifecycle-audit-snapshot.dev-cases.mjs   -> prints failing labels, exits 1 on any failure
-import { SnapshotError, assertNoSecret, buildSnapshot, eventId, parseAuditResponse, parsePreviousSnapshot, sanitizeEvidence } from "./lifecycle-audit-snapshot.lib.mjs";
+import { SnapshotError, assertNoSecret, buildSnapshot, discoveryFindingId, eventId, parseAuditResponse, parsePreviousSnapshot, sanitizeEvidence } from "./lifecycle-audit-snapshot.lib.mjs";
 
 const NOW = Date.parse("2026-11-19T12:00:00Z");
 const ev = (o = {}) => ({ parkId: "disneyland", showName: "Paint the Night", eventType: "auto_hide", localDate: "2026-11-10", occurredAt: "2026-11-11T06:10:00.000Z", evidence: { inactiveDays: 21, bases: ["x"] }, coverageLimitations: ["provider evidence only"], ...o });
 const cf = (o = {}) => ({ parkId: "mk", itemKey: "attraction:big-thunder-mountain", itemName: "Big Thunder Mountain Railroad", category: "attraction", type: "refurbishment_extension", group: "refurbishment_reopening", status: "open", firstDetectedDate: "2026-11-15", lastConfirmedDate: "2026-11-18", resolvedDate: null, evidence: { maintainedEnd: "2026-11-13", reopeningDate: null, url: "https://x.test" }, limitations: ["single-provider evidence"], resolutionEvidence: null, auditStatus: "unreviewed", provisional: true, independentConfirmation: false, ...o });
-const body = (events = [ev()], meta = {}, findings = [], catalog = {}) => ({
-  hidden: [], legacyComebacks: [], flagged: [], unreviewedEvents: events, catalogFindings: findings,
+const df = (o = {}) => ({ parkId: "epcot", dedupeKey: "auto_mapping_applied|entertainment|themeparks|epcot:joyful|60cd5f33-55a5-42f2-9f54-541db58149b8", type: "auto_mapping_applied", group: "mapping", category: "entertainment", provider: "themeparks", canonicalId: "epcot:joyful a celebration of the season", canonicalName: "JOYFUL! A Celebration of the Season", entityId: "60cd5f33-55a5-42f2-9f54-541db58149b8", providerName: "JOYFUL! A Celebration of the Season", entityType: "SHOW", status: "open", firstDetectedDate: "2026-12-08", lastConfirmedDate: "2026-12-09", resolvedDate: null, evidence: { basis: "unique deterministic name match", candidates: [{ entityId: "x", rejected: null }], apiKey: "nope" }, limitations: ["provider evidence only"], resolution: null, auditStatus: "unreviewed", reviewStatus: "unreviewed", provisional: true, independentConfirmation: false, ...o });
+const body = (events = [ev()], meta = {}, findings = [], catalog = {}, discovery = [], disc = {}) => ({
+  hidden: [], legacyComebacks: [], flagged: [], unreviewedEvents: events, catalogFindings: findings, discoveryFindings: discovery,
   meta: { ok: true, generatedAt: "2026-11-19T11:59:00.000Z", eventLimit: 1000, eventsReturned: events.length, unreviewedTotal: events.length, eventsTruncated: false,
-    catalog: { available: true, limit: 1000, returned: findings.length, total: findings.length, truncated: false, ...catalog }, ...meta },
+    catalog: { available: true, limit: 1000, returned: findings.length, total: findings.length, truncated: false, ...catalog },
+    discovery: { available: true, limit: 1000, returned: discovery.length, total: discovery.length, truncated: false, ...disc }, ...meta },
 });
 const throws = (fn) => { try { fn(); return false; } catch (e) { return e instanceof SnapshotError; } };
 
@@ -77,6 +79,28 @@ export function runDevLifecycleAuditSnapshotCases() {
   check("a pre-14.8B snapshot (no catalogFindings) is accepted and upgraded additively", upgraded.events.length === 2 && upgraded.catalogFindings.length === 1);
   check("malformed previous catalogFindings refuse overwrite", throws(() => parsePreviousSnapshot({ schemaVersion: 1, events: [], catalogFindings: [{}] })) && throws(() => parsePreviousSnapshot({ schemaVersion: 1, events: [], catalogFindings: "x" })));
   check("secret guard covers catalog findings", throws(() => assertNoSecret(buildSnapshot(null, parseAuditResponse(body([ev()], {}, [cf({ itemName: "leakysecretkey1" })]), NOW), t1), "leakysecretkey1")));
+
+  // ---- Phase 14.8D: discovery findings ----
+  const pd = parseAuditResponse(body([ev()], {}, [], {}, [df()]), NOW);
+  check("discovery finding parses with a stable park-qualified id, group, provisional flag and review status", pd.discoveryFindings.length === 1 && pd.discoveryFindings[0].findingId === discoveryFindingId(pd.discoveryFindings[0]) && pd.discoveryFindings[0].findingId.startsWith("epcot:auto_mapping_applied:2026-12-08:") && pd.discoveryFindings[0].group === "mapping" && pd.discoveryFindings[0].provisional === true && pd.discoveryFindings[0].reviewStatus === "unreviewed" && pd.discoveryFindings[0].independentConfirmation === false);
+  check("discovery evidence is sanitized, provider identity fields kept", !("apiKey" in pd.discoveryFindings[0].evidenceSummary) && pd.discoveryFindings[0].entityId.startsWith("60cd5f33") && pd.discoveryFindings[0].canonicalName.startsWith("JOYFUL"));
+  check("pre-14.8D API (no meta.discovery / discoveryFindings) is rejected, never published as complete", throws(() => { const b = body(); delete b.meta.discovery; parseAuditResponse(b, NOW); }) && throws(() => { const b = body(); delete b.discoveryFindings; parseAuditResponse(b, NOW); }));
+  check("unavailable discovery read is rejected (never reported as zero findings)", throws(() => parseAuditResponse(body([ev()], {}, [], {}, [], { available: false }), NOW)));
+  check("discovery returned/total/truncation inconsistencies rejected", throws(() => parseAuditResponse(body([ev()], {}, [], {}, [df()], { returned: 4 }), NOW)) && throws(() => parseAuditResponse(body([ev()], {}, [], {}, [df()], { total: 9, truncated: false }), NOW)));
+  check("non-provisional / unknown type / group / provider / resolved-without-date / duplicate discovery findings rejected", throws(() => parseAuditResponse(body([ev()], {}, [], {}, [df({ provisional: false })]), NOW)) && throws(() => parseAuditResponse(body([ev()], {}, [], {}, [df({ type: "sustained_closure" })]), NOW)) && throws(() => parseAuditResponse(body([ev()], {}, [], {}, [df({ group: "x" })]), NOW)) && throws(() => parseAuditResponse(body([ev()], {}, [], {}, [df({ provider: "disney" })]), NOW)) && throws(() => parseAuditResponse(body([ev()], {}, [], {}, [df({ status: "resolved" })]), NOW)) && throws(() => parseAuditResponse(body([ev()], {}, [], {}, [df(), df()]), NOW)));
+  const dtr = parseAuditResponse(body([ev()], {}, [], {}, [df()], { total: 2000, truncated: true }), NOW);
+  check("discovery truncation is surfaced as complete=false even when events and catalog are complete", buildSnapshot(null, dtr, "2026-11-19T12:00:00Z").completeness.complete === false);
+  const d1 = buildSnapshot(null, pd, t1);
+  check("a zero-finding discovery fetch is a valid complete snapshot ONLY when the read was available", buildSnapshot(null, parseAuditResponse(body(), NOW), t1).completeness.complete === true && buildSnapshot(null, parseAuditResponse(body(), NOW), t1).completeness.discoveryFindingsTotal === 0);
+  const d2 = buildSnapshot(d1, parseAuditResponse(body([ev()], {}, [], {}, [df({ lastConfirmedDate: "2026-12-10" })]), NOW), t2);
+  check("discovery finding repeat is deduplicated, firstSeenAt kept, current state refreshed", d2.discoveryFindings.length === 1 && d2.discoveryFindings[0].firstSeenAt === t1 && d2.discoveryFindings[0].lastSeenAt === t2 && d2.discoveryFindings[0].lastConfirmedDate === "2026-12-10");
+  const d3 = buildSnapshot(d2, parseAuditResponse(body([ev()]), NOW), t2);
+  check("discovery findings absent from a later fetch are retained (inLatestFetch=false), never deleted", d3.discoveryFindings.length === 1 && d3.discoveryFindings[0].inLatestFetch === false);
+  const d4 = buildSnapshot(d3, parseAuditResponse(body([ev()], {}, [], {}, [df({ firstDetectedDate: "2027-03-01", lastConfirmedDate: "2027-03-02" })]), NOW), t2);
+  check("a new episode on a new date is a distinct discovery finding", d4.discoveryFindings.length === 2);
+  check("catalog and entertainment content are unchanged by the discovery additions", d4.events.length === 1 && d4.catalogFindings.length === 0 && d4.schemaVersion === 1);
+  check("a pre-14.8D snapshot (no discoveryFindings) is accepted and upgraded additively; malformed discoveryFindings refuse overwrite", buildSnapshot(parsePreviousSnapshot({ schemaVersion: 1, events: [{ eventId: "a", firstSeenAt: t1 }] }), pd, t2).discoveryFindings.length === 1 && throws(() => parsePreviousSnapshot({ schemaVersion: 1, events: [], discoveryFindings: [{}] })) && throws(() => parsePreviousSnapshot({ schemaVersion: 1, events: [], discoveryFindings: "x" })));
+  check("secret guard covers discovery findings", throws(() => assertNoSecret(buildSnapshot(null, parseAuditResponse(body([ev()], {}, [], {}, [df({ providerName: "leakysecretkey2" })]), NOW), t1), "leakysecretkey2")));
   return failures;
 }
 

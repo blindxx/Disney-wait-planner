@@ -58,6 +58,8 @@ import {
   type ParkHistoryEvidence,
 } from "./entertainmentHistory";
 import { PARK_TO_RESORT } from "./parkMetadata";
+import { effectiveEntertainmentMapping } from "./provisionalMapping";
+import type { ProvisionalAssociation } from "./providerDiscovery";
 import { getPartyNightState } from "./seasonalEvents";
 import { addDaysToLocalDate, formatResortLocalTime, getResortLocalDate } from "./resortTime";
 import type {
@@ -68,6 +70,7 @@ import type {
   ThemeParksShowtime,
 } from "./themeParksApi";
 import {
+  entertainmentMappingKey,
   getEntertainmentProviderMapping,
   getLegacyProviderMapping,
   isLegacyIdentityEstablished,
@@ -561,6 +564,8 @@ export function normalizeParkEntertainmentShowtimes(
   historyResult: ThemeParksResult<ThemeParksHistoryDaily> | null = null,
   /** Phase 14.5D: effective legacy registry (manual + persisted discovered identities); default = the shipped manual registry. */
   legacyMapping?: EntertainmentProviderMapping[],
+  /** Phase 14.8D: provisional discovered associations; fill ONLY identities the maintained mapping leaves unmapped (maintained always wins). */
+  provisional?: ReadonlyArray<ProvisionalAssociation> | null,
 ): ParkEntertainmentShowtimes {
   const resort = PARK_TO_RESORT[parkId] as ResortId;
   const localDate = getResortLocalDate(resort, instant);
@@ -573,9 +578,10 @@ export function normalizeParkEntertainmentShowtimes(
   const payloadCurrent = fetchedLocalDate === localDate;
   const history = buildParkHistoryEvidence(parkId, resort, historyResult, instant);
   const entries: EntertainmentShowtimeEntry[] = [];
+  const effective = provisional && provisional.length > 0 ? new Map(effectiveEntertainmentMapping(provisional).map((x) => [entertainmentMappingKey(x.parkId, x.dwpName), x])) : null;
   for (const place of ENTERTAINMENT_PLACES) {
     if (place.parkId !== parkId) continue;
-    const m = getEntertainmentProviderMapping(place.name, parkId);
+    const m = effective ? effective.get(entertainmentMappingKey(parkId, place.name)) : getEntertainmentProviderMapping(place.name, parkId);
     if (!m) {
       // Mapping completeness is enforced elsewhere; absent disposition is not provider-checked either.
       entries.push({ dwpName: place.name, parkId, status: "unmapped", performances: [], message: SHOWTIME_STATUS_MESSAGES.unmapped, incomplete: false, unrecognizedTypes: [], provider: [], unmappedReason: "No provider disposition" });

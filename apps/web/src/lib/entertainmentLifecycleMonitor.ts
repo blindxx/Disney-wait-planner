@@ -36,6 +36,12 @@
  * win, then persisted identities) drives observation; the 7-of-14 / 21-of-30 rules are unchanged. A failure
  * of this step never blocks the active lifecycle (manual identities only).
  *
+ * Phase 14.8D (same run, same lock, same payload — no extra provider request): after the evaluation above the monitor
+ * runs `runEntertainmentDiscoveryStep` (providerDiscoveryMonitor.ts): reconciliation of provisional associations,
+ * the provider-only lifecycle (All Entertainment) and provider discovery (provisional mappings + audit findings).
+ * Provisional associations read before the fetch apply to the observation like maintained mappings (maintained wins).
+ * A failure there leaves everything above untouched.
+ *
  * Fail open for NEW hiding: any provider/DB failure leaves state untouched
  * (no hide is ever produced from missing data); reviewed registry decisions are
  * never edited. The monitor never touches the registry JSON, the catalogs, the
@@ -92,8 +98,13 @@ import {
   getThemeParksEntertainmentRefs,
   mergeDiscoveredLegacyIdentities,
   type DiscoveredLegacyIdentity,
+  type EntertainmentProviderMapping,
 } from "./themeParksEntertainmentMapping";
 import { THEMEPARKS_PARKS } from "./themeParksProviders";
+import { runEntertainmentDiscoveryStep, type DiscoveryStepResult } from "./providerDiscoveryMonitor";
+import { readAssociations } from "./providerDiscoveryStore";
+import { effectiveEntertainmentMapping } from "./provisionalMapping";
+import type { ProvisionalAssociation } from "./providerDiscovery";
 import type { ThemeParksHistoryDaily, ThemeParksLive, ThemeParksResult } from "./themeParksApi";
 
 /** Every supported park — derived from the single maintained park list. */
@@ -128,7 +139,14 @@ export interface ParkLifecycleResult {
   /** Observations were made in the resort-local end-of-day window (negatives are final and count). */
   dayEnd: boolean;
   secondary: "none" | "done" | "history_unavailable";
+  /**
+   * Phase 14.8D provider discovery + provider-only lifecycle (same lock, same payload). `unavailable` = the step failed
+   * (e.g. tables not migrated): the lifecycle above is unaffected and nothing was hidden or mapped by it.
+   */
+  discovery: { status: "ok" | "skipped" | "unavailable" | "not_run"; associationsApplied: string[]; findingsOpened: number; superseded: string[]; providerOnlyHidden: string[]; providerOnlyRestored: string[]; notes: string[] };
 }
+
+const noDiscovery = (): ParkLifecycleResult["discovery"] => ({ status: "not_run", associationsApplied: [], findingsOpened: 0, superseded: [], providerOnlyHidden: [], providerOnlyRestored: [], notes: [] });
 
 export interface LifecycleMonitorReport {
   ok: boolean;
@@ -145,9 +163,11 @@ export interface LifecycleMonitorOptions {
   budgetMs?: number;
   providerDeadlineMs?: number;
   /** Test seams. */
-  getShowtimes?: (parkId: ParkId, instant: Date, captureHistory: GetHistory | undefined, captureLive?: (r: ThemeParksResult<ThemeParksLive>) => void) => Promise<ParkEntertainmentShowtimes>;
+  getShowtimes?: (parkId: ParkId, instant: Date, captureHistory: GetHistory | undefined, captureLive?: (r: ThemeParksResult<ThemeParksLive>) => void, provisional?: ReadonlyArray<ProvisionalAssociation>) => Promise<ParkEntertainmentShowtimes>;
   getHistory?: GetHistory;
   getHistoryAccess?: GetHistoryAccess;
+  /** Phase 14.8D test seam: maintained entertainment mapping used by discovery (default: the shipped mapping). */
+  maintainedMapping?: EntertainmentProviderMapping[];
   /** Registry used for reviewed hide decisions (default: the shipped registry). */
   registry?: EntertainmentLifecycleRegistry;
   /** Phase 14.5D test seam: legacy provider-identity registry/catalog (default: the shipped data). */
@@ -327,6 +347,13 @@ async function lockedTx<T>(runDb: RunDb, parkId: ParkId, body: (q: Queryable) =>
   });
 }
 
+/** Provider refs for a show under the effective (maintained + provisional) mapping. */
+function effectiveRefs(parkId: ParkId, showName: string, provisional: ReadonlyArray<ProvisionalAssociation>): string[] {
+  if (provisional.length === 0) return getThemeParksEntertainmentRefs(showName, parkId).map((r) => r.entityId);
+  const m = effectiveEntertainmentMapping(provisional).find((x) => x.parkId === parkId && x.dwpName === showName);
+  return m && m.disposition === "mapped" ? m.provider.map((r) => r.entityId) : [];
+}
+
 let running = false;
 
 /** Resolves to null when a run is already active on this instance. Never throws. */
@@ -343,8 +370,14 @@ export async function runEntertainmentLifecycleMonitor(options: LifecycleMonitor
     const providerDeadlineMs = options.providerDeadlineMs ?? LIFECYCLE_PROVIDER_DEADLINE_MS;
     const histories = new Map<ParkId, ThemeParksResult<ThemeParksHistoryDaily>>();
     const lives = new Map<ParkId, ThemeParksResult<ThemeParksLive>>();
-    const getShowtimes = options.getShowtimes ?? ((parkId: ParkId, at: Date, capture: GetHistory | undefined, captureLive?: (r: ThemeParksResult<ThemeParksLive>) => void) =>
-      getParkEntertainmentShowtimes(parkId, { instant: at, getHistory: capture, getHistoryAccess: options.getHistoryAccess, historyDeadlineMs: LIFECYCLE_HISTORY_DEADLINE_MS, captureLive }));
+    const getShowtimes = options.getShowtimes ?? ((parkId: ParkId, at: Date, capture: GetHistory | undefined, captureLive?: (r: ThemeParksResult<ThemeParksLive>) => void, provisional?: ReadonlyArray<ProvisionalAssociation>) =>
+      getParkEntertainmentShowtimes(parkId, { instant: at, getHistory: capture, getHistoryAccess: options.getHistoryAccess, historyDeadlineMs: LIFECYCLE_HISTORY_DEADLINE_MS, captureLive, provisional }));
+
+    // Phase 14.8D: provisional associations (ThemeParks entertainment mappings) apply to the same observation as to the pages.
+    // One bounded, fail-open read; unavailable (e.g. tables not migrated) → none (maintained mapping only).
+    let provisionalAll: ProvisionalAssociation[] = [];
+    try { provisionalAll = (await runDb(LIFECYCLE_PARK_IDS[0], (q) => readAssociations(q))).filter((a) => a.category === "entertainment" && a.provider === "themeparks"); } catch { provisionalAll = []; }
+    const provisionalFor = (parkId: ParkId) => provisionalAll.filter((a) => a.parkId === parkId);
 
     // ---- 1. FETCH (concurrent; per-park deadline; late results discarded) ----
     const fetched = await Promise.all(LIFECYCLE_PARK_IDS.map(async (parkId): Promise<ParkEntertainmentShowtimes | null> => {
@@ -354,7 +387,7 @@ export async function runEntertainmentLifecycleMonitor(options: LifecycleMonitor
       let timer: ReturnType<typeof setTimeout> | undefined;
       try {
         return await Promise.race([
-          getShowtimes(parkId, instant, capture, (r) => { lives.set(parkId, r); }),
+          getShowtimes(parkId, instant, capture, (r) => { lives.set(parkId, r); }, provisionalFor(parkId)),
           new Promise<null>((r) => { timer = setTimeout(() => r(null), providerDeadlineMs); }),
         ]);
       } catch {
@@ -369,7 +402,7 @@ export async function runEntertainmentLifecycleMonitor(options: LifecycleMonitor
     for (let i = 0; i < LIFECYCLE_PARK_IDS.length; i++) {
       const parkId = LIFECYCLE_PARK_IDS[i];
       const st = fetched[i];
-      const base: ParkLifecycleResult = { parkId, status: "ok", observed: 0, classes: { active: 0, inactive: 0, dormant: 0, silent: 0, unknown: 0 }, hidden: [], restored: [], silenceFlagged: [], registryConflicts: [], registryRestored: [], legacyComebacks: [], legacyRehidden: [], legacyIdentitiesDiscovered: [], legacyIdentityFlags: [], dayEnd: false, secondary: "none" };
+      const base: ParkLifecycleResult = { parkId, status: "ok", observed: 0, classes: { active: 0, inactive: 0, dormant: 0, silent: 0, unknown: 0 }, hidden: [], restored: [], silenceFlagged: [], registryConflicts: [], registryRestored: [], legacyComebacks: [], legacyRehidden: [], legacyIdentitiesDiscovered: [], legacyIdentityFlags: [], dayEnd: false, secondary: "none", discovery: noDiscovery() };
       base.dayEnd = isDayEndWindow(PARK_TO_RESORT[parkId] as ResortId, instant);
       if (Date.now() - startedMs > budgetMs) { parks.push({ ...base, status: "skipped_deadline" }); continue; }
       if (!st || st.error) { parks.push({ ...base, status: "provider_unavailable" }); continue; }
@@ -404,7 +437,7 @@ export async function runEntertainmentLifecycleMonitor(options: LifecycleMonitor
           for (const s of applied.needsSecondary) {
             backfill.push(...historyBackfillObservations({
               parkId, showKey: s.showKey, showName: s.showName,
-              refIds: getThemeParksEntertainmentRefs(s.showName, parkId).map((r) => r.entityId),
+              refIds: effectiveRefs(parkId, s.showName, provisionalFor(parkId)),
               evidence, history: hist,
             }));
           }
@@ -415,6 +448,15 @@ export async function runEntertainmentLifecycleMonitor(options: LifecycleMonitor
             base.hidden.push(...again.hidden); base.restored.push(...again.restored);
             base.silenceFlagged.push(...again.silenceFlagged); base.registryConflicts.push(...again.registryConflicts); base.registryRestored.push(...again.registryRestored);
           }
+        }
+        // Phase 14.8D: provider discovery + provider-only lifecycle (own locked transaction; never affects the result above).
+        try {
+          const d: DiscoveryStepResult = await lockedTx(runDb, parkId, (q) => runEntertainmentDiscoveryStep(q, {
+            parkId, st, liveResult: liveResult ?? null, historyResult: histories.get(parkId) ?? null, instant, dayEnd: base.dayEnd, legacyMapping: legacyOpts.legacyMapping, registry, maintained: options.maintainedMapping,
+          }));
+          base.discovery = { status: d.status, associationsApplied: d.associationsApplied, findingsOpened: d.findingsOpened.length, superseded: d.superseded, providerOnlyHidden: d.providerOnlyHidden, providerOnlyRestored: d.providerOnlyRestored, notes: d.notes };
+        } catch {
+          base.discovery = { ...noDiscovery(), status: "unavailable" };
         }
         parks.push(base);
       } catch (e) {

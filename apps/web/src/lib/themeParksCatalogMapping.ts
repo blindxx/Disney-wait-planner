@@ -317,7 +317,10 @@ export interface MappedCatalogItem {
   provider: CatalogProviderRef[];
 }
 
-export function getMappedCatalogItems(parkId: ParkId): MappedCatalogItem[] {
+/** Phase 14.8D: a provisional (discovered, audit-reviewable) ThemeParks association for a catalog item; maintained mappings always win. */
+export interface ProvisionalCatalogMapping { parkId: ParkId; category: "attraction" | "dining"; canonicalId: string; canonicalName: string; entityId: string; providerName: string }
+
+export function getMappedCatalogItems(parkId: ParkId, provisional: ReadonlyArray<ProvisionalCatalogMapping> = []): MappedCatalogItem[] {
   const out: MappedCatalogItem[] = [];
   const names = new Map(mockAttractionWaits.map((a) => [a.id, a.name]));
   for (const m of ATTRACTION_PROVIDER_MAPPING) {
@@ -328,6 +331,17 @@ export function getMappedCatalogItems(parkId: ParkId): MappedCatalogItem[] {
   for (const m of DINING_PROVIDER_MAPPING) {
     if (m.parkId === parkId && m.disposition === "mapped") {
       out.push({ category: "dining", itemKey: diningItemKey(parkId, m.name), name: m.name, parkId, entityType: "RESTAURANT", provider: m.provider });
+    }
+  }
+  // Provisional associations fill ONLY items the maintained mapping leaves unmapped, and never an entity a maintained mapping already owns.
+  if (provisional.length > 0) {
+    const have = new Set(out.map((o) => o.itemKey));
+    const owned = new Set([...ATTRACTION_PROVIDER_MAPPING, ...DINING_PROVIDER_MAPPING].flatMap((m) => (m.disposition === "mapped" ? m.provider.map((r) => r.entityId.toLowerCase()) : [])));
+    const seen = new Set<string>();
+    for (const a of provisional) {
+      if (a.parkId !== parkId || have.has(a.canonicalId) || owned.has(a.entityId.toLowerCase()) || seen.has(a.entityId.toLowerCase())) continue;
+      seen.add(a.entityId.toLowerCase());
+      out.push({ category: a.category, itemKey: a.canonicalId, name: a.canonicalName, parkId, entityType: a.category === "attraction" ? "ATTRACTION" : "RESTAURANT", provider: [{ entityId: a.entityId.toLowerCase(), providerName: a.providerName }] });
     }
   }
   return out;

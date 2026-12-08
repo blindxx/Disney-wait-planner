@@ -25,6 +25,6 @@ export async function GET(request: NextRequest) {
   // Phase 14.5C: persisted auto-hidden names ride along, bounded, cached and fail-open (undefined = unknown →
   // nothing automatic is hidden). Read first (14.5D follow-up): its persisted legacy identities feed the legacy entries.
   const lifecycle = await getLifecycleVisibilityState(parkId);
-  const result = await getParkAllEntertainment(parkId, { legacyMapping: mergeDiscoveredLegacyIdentities(lifecycle?.legacyIdentities) });
-  return NextResponse.json(lifecycle === undefined ? result : { ...result, lifecycleAutoHidden: lifecycle.autoHidden, lifecycleRegistryRestored: lifecycle.registryRestored, lifecycleLegacyComebacks: lifecycle.legacyComebacks, lifecycleLegacyIdentities: lifecycle.legacyIdentities }, { headers: { "Cache-Control": "no-store, max-age=0" } });
+  const result = await getParkAllEntertainment(parkId, { legacyMapping: mergeDiscoveredLegacyIdentities(lifecycle?.legacyIdentities), provisional: lifecycle?.provisionalAssociations });
+  return NextResponse.json(lifecycle === undefined ? result : { ...result, lifecycleAutoHidden: lifecycle.autoHidden, lifecycleRegistryRestored: lifecycle.registryRestored, lifecycleLegacyComebacks: lifecycle.legacyComebacks, lifecycleLegacyIdentities: lifecycle.legacyIdentities, lifecycleProviderOnlyHidden: lifecycle.providerOnlyHidden }, { headers: { "Cache-Control": "no-store, max-age=0" } });
 }

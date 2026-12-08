@@ -45,7 +45,10 @@ import { PARK_LABELS, PARK_TO_RESORT } from "./parkMetadata";
 import { createPoolExecutor, type Queryable } from "./parkHoursStore";
 import { addDaysToLocalDate, getResortLocalDate } from "./resortTime";
 import { themeParks, type ThemeParksChildren, type ThemeParksLive, type ThemeParksResult } from "./themeParksApi";
-import { getMappedCatalogItems, verifyCatalogProviderIdentity, type MappedCatalogItem } from "./themeParksCatalogMapping";
+import { MIN_CHILDREN_FOR_DRIFT, getMappedCatalogItems, verifyCatalogProviderIdentity, type MappedCatalogItem, type ProvisionalCatalogMapping } from "./themeParksCatalogMapping";
+import { QUEUE_TIMES_PARK_MAP } from "./liveWaitApi";
+import { queueTimesRidesFromBody, runCatalogDiscoveryStep, type DiscoveryStepResult } from "./providerDiscoveryMonitor";
+import { readAssociations } from "./providerDiscoveryStore";
 import { THEMEPARKS_PARKS } from "./themeParksProviders";
 
 export const CATALOG_PARK_IDS = Object.keys(PARK_LABELS) as ParkId[];
@@ -67,6 +70,8 @@ export interface CatalogParkResult {
   identity: "checked" | "unreliable";
   opened: string[];
   resolved: string[];
+  /** Phase 14.8D provider discovery (ThemeParks catalog + Queue-Times identity); never affects the lifecycle result above. */
+  discovery: { status: "ok" | "skipped" | "unavailable" | "not_run"; associationsApplied: string[]; findingsOpened: number; superseded: string[]; notes: string[] };
 }
 
 export interface CatalogMonitorReport {
@@ -86,6 +91,8 @@ export interface CatalogMonitorOptions {
   /** Test seams. */
   getChildren?: (entityId: string) => Promise<ThemeParksResult<ThemeParksChildren>>;
   getLive?: (entityId: string) => Promise<ThemeParksResult<ThemeParksLive>>;
+  /** Phase 14.8D: Queue-Times queue_times.json body for a Queue-Times park id (identity evidence only). null/undefined = unavailable. */
+  getQueueTimes?: (qtParkId: number) => Promise<unknown | null>;
   runDb?: RunDb;
   sleep?: (ms: number) => Promise<void>;
 }
@@ -168,6 +175,15 @@ export async function runCatalogLifecycleMonitor(options: CatalogMonitorOptions 
     const getChildren = options.getChildren ?? ((id: string) => themeParks.getChildren(id));
     const getLive = options.getLive ?? ((id: string) => themeParks.getLive(id));
 
+    const getQueueTimes = options.getQueueTimes ?? (async (qtParkId: number): Promise<unknown | null> => {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), deadlineMs);
+      try {
+        const res = await fetch(`https://queue-times.com/parks/${qtParkId}/queue_times.json`, { cache: "no-store", signal: ctl.signal });
+        return res.ok ? await res.json() : null;
+      } catch { return null; } finally { clearTimeout(t); }
+    });
+
     const withDeadline = async <T,>(p: Promise<T>): Promise<T | null> => {
       let timer: ReturnType<typeof setTimeout> | undefined;
       try {
@@ -181,21 +197,30 @@ export async function runCatalogLifecycleMonitor(options: CatalogMonitorOptions 
 
     const fetched = await Promise.all(CATALOG_PARK_IDS.map(async (parkId) => {
       const id = THEMEPARKS_PARKS[parkId].entityId;
-      const [children, live] = await Promise.all([withDeadline(getChildren(id)), withDeadline(getLive(id))]);
-      return { children, live };
+      const qtId = QUEUE_TIMES_PARK_MAP[`${PARK_TO_RESORT[parkId]}:${parkId}`];
+      const [children, live, qt] = await Promise.all([withDeadline(getChildren(id)), withDeadline(getLive(id)), qtId === undefined ? Promise.resolve(null) : withDeadline(getQueueTimes(qtId))]);
+      return { children, live, qt };
     }));
+
+    // Phase 14.8D: provisional ThemeParks associations for attractions/dining (maintained mapping wins). One bounded, fail-open read.
+    let provisionalCatalog: ProvisionalCatalogMapping[] = [];
+    if (fetched.some((f) => f.live?.ok || f.children?.ok)) try { // only when some provider answered: a full outage touches no database
+      provisionalCatalog = (await runDb(CATALOG_PARK_IDS[0], (q) => readAssociations(q)))
+        .filter((a) => (a.category === "attraction" || a.category === "dining") && a.provider === "themeparks" && a.kind === "mapping")
+        .map((a) => ({ parkId: a.parkId, category: a.category as "attraction" | "dining", canonicalId: a.canonicalId, canonicalName: a.canonicalName, entityId: a.entityId, providerName: a.providerName }));
+    } catch { provisionalCatalog = []; }
 
     const parks: CatalogParkResult[] = [];
     for (let i = 0; i < CATALOG_PARK_IDS.length; i++) {
       const parkId = CATALOG_PARK_IDS[i];
       const resort = PARK_TO_RESORT[parkId] as ResortId;
-      const { children, live } = fetched[i];
-      const base: CatalogParkResult = { parkId, status: "ok", observed: 0, classes: emptyClasses(), identity: "unreliable", opened: [], resolved: [] };
+      const { children, live, qt } = fetched[i];
+      const base: CatalogParkResult = { parkId, status: "ok", observed: 0, classes: emptyClasses(), identity: "unreliable", opened: [], resolved: [], discovery: { status: "not_run", associationsApplied: [], findingsOpened: 0, superseded: [], notes: [] } };
       if (Date.now() - startedMs > budgetMs) { parks.push({ ...base, status: "skipped_deadline" }); continue; }
       const childrenData = children?.ok ? children.data : null;
       if (!live?.ok && !childrenData) { parks.push({ ...base, status: "provider_unavailable" }); continue; }
 
-      const items = getMappedCatalogItems(parkId);
+      const items = getMappedCatalogItems(parkId, provisionalCatalog);
       const health = assessCatalogParkHealth(live ?? null, instant, THEMEPARKS_PARKS[parkId].entityId, resort);
       const verification = verifyCatalogProviderIdentity(parkId, childrenData && children?.ok && children.meta.origin !== "stale" ? childrenData : null, items);
       base.identity = verification.reliable ? "checked" : "unreliable";
@@ -210,6 +235,17 @@ export async function runCatalogLifecycleMonitor(options: CatalogMonitorOptions 
         });
         base.opened.push(...applied.opened);
         base.resolved.push(...applied.resolved);
+        // Phase 14.8D: provider discovery (own locked transaction; a failure never changes the lifecycle result).
+        try {
+          const reliableChildren = childrenData && children?.ok && children.meta.origin !== "stale" && childrenData.droppedEntries === 0 && childrenData.children.length >= MIN_CHILDREN_FOR_DRIFT ? childrenData.children : null;
+          const d: DiscoveryStepResult = await runDb(parkId, async (q) => {
+            if (!(await tryCatalogLifecycleLock(q, parkId))) throw new LockBusyError("catalog lifecycle run already active for park");
+            return runCatalogDiscoveryStep(q, { parkId, today, children: reliableChildren, qtRides: queueTimesRidesFromBody(qt) });
+          });
+          base.discovery = { status: d.status, associationsApplied: d.associationsApplied, findingsOpened: d.findingsOpened.length, superseded: d.superseded, notes: d.notes };
+        } catch {
+          base.discovery = { status: "unavailable", associationsApplied: [], findingsOpened: 0, superseded: [], notes: [] };
+        }
         parks.push(base);
       } catch (e) {
         parks.push({ ...base, status: e instanceof LockBusyError ? "busy" : "db_unavailable" });

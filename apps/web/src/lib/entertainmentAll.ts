@@ -61,6 +61,8 @@ import type { ThemeParksError, ThemeParksHistoryDaily, ThemeParksLive, ThemePark
 import { buildParkHistoryEvidence } from "./entertainmentHistory";
 import { THEMEPARKS_ENTERTAINMENT_MAPPING, legacyProviderEntityIds, type EntertainmentProviderMapping } from "./themeParksEntertainmentMapping";
 import { THEMEPARKS_PARKS } from "./themeParksProviders";
+import { effectiveProvisionalEntityIds } from "./provisionalMapping";
+import type { ProvisionalAssociation } from "./providerDiscovery";
 
 // ============================================
 // TYPES
@@ -141,6 +143,8 @@ export interface ParkAllEntertainment {
   lifecycleAutoHidden?: string[];
   /** Phase 14.5C: registry-hidden names durably overridden by a verified performance (registry record unchanged). */
   lifecycleRegistryRestored?: string[];
+  /** Phase 14.8D: provider-only entity ids (lowercase) the lifecycle monitor persisted as stale/inactive-hidden. Absent = unknown: nothing is hidden. */
+  lifecycleProviderOnlyHidden?: string[];
 }
 
 // ============================================
@@ -176,8 +180,10 @@ export function buildParkAllEntertainment(
   historyResult: ThemeParksResult<ThemeParksHistoryDaily> | null = null,
   /** Phase 14.5D: effective legacy registry (manual + persisted discovered identities); default = shipped manual registry. */
   legacyMapping?: EntertainmentProviderMapping[],
+  /** Phase 14.8D: provisional discovered associations (maintained mapping wins); a provisionally mapped entity is never provider-only. */
+  provisional?: ReadonlyArray<ProvisionalAssociation> | null,
 ): ParkAllEntertainment {
-  const curated = normalizeParkEntertainmentShowtimes(parkId, result, instant, historyResult, legacyMapping);
+  const curated = normalizeParkEntertainmentShowtimes(parkId, result, instant, historyResult, legacyMapping, provisional);
   const history = buildParkHistoryEvidence(parkId, PARK_TO_RESORT[parkId] as ResortId, historyResult, instant);
   const resort = PARK_TO_RESORT[parkId] as ResortId;
   const entries: AllEntertainmentEntry[] = [];
@@ -206,7 +212,7 @@ export function buildParkAllEntertainment(
   const live = result.ok ? result.data : null;
   if (live) {
     // Active mappings AND legacy-registered entities (14.5D) have an identity: never provider-only (no duplicates).
-    const claimed = new Set([...mappedEntityIds(), ...legacyProviderEntityIds(legacyMapping)]);
+    const claimed = new Set([...mappedEntityIds(), ...legacyProviderEntityIds(legacyMapping), ...effectiveProvisionalEntityIds(provisional)]);
     const parkUuid = THEMEPARKS_PARKS[parkId].entityId.toLowerCase();
     const nowMs = instant.getTime();
     const localDate = getResortLocalDate(resort, instant);

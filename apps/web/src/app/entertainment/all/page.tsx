@@ -50,6 +50,7 @@ import { isValidParkId, PARK_TO_RESORT } from "../../../lib/parkMetadata";
 import { getResortLocalDate } from "../../../lib/resortTime";
 import { getPublishedFullSchedule, getPublishedScheduleLines, type PublishedFullSeason } from "../../../lib/publishedPerformanceSchedule";
 import { applyAllEntertainmentSeasonalVisibility, getOffSeasonCuratedEntertainment, makeOffSeasonEntry } from "../../../lib/seasonalVisibility";
+import { filterProviderOnlyHiddenEntries } from "../../../lib/providerOnlyLifecycle";
 import { filterLifecycleHiddenEntries, getLifecycleHiddenNames, legacyIdentityOptions, mergeLegacyComebackEntries, performingNamesFromAllEntries, splitLegacyComebackEntries } from "../../../lib/entertainmentLifecycleVisibility";
 import {
   describeAllEntertainmentEvent,
@@ -442,7 +443,8 @@ export default function AllEntertainmentPage() {
   );
   // Phase 14.5D: persisted legacy comebacks join the live list exactly once (shared validation + provider-only duplicate guard).
   const liveEntries = useMemo(
-    () => filterLifecycleHiddenEntries(mergeLegacyComebackEntries(all?.entries ?? [], all?.legacyEntries, selectedPark, all?.lifecycleLegacyComebacks, legacyIdentityOptions(all?.lifecycleLegacyIdentities)), lifecycleHidden),
+    // Phase 14.8D: persisted stale/inactive-hidden PROVIDER-ONLY records drop out here too (immediately restored by a performance in this same response).
+    () => filterProviderOnlyHiddenEntries(filterLifecycleHiddenEntries(mergeLegacyComebackEntries(all?.entries ?? [], all?.legacyEntries, selectedPark, all?.lifecycleLegacyComebacks, legacyIdentityOptions(all?.lifecycleLegacyIdentities)), lifecycleHidden), all?.lifecycleProviderOnlyHidden),
     [all, lifecycleHidden, selectedPark],
   );
 

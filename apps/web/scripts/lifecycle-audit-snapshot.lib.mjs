@@ -8,6 +8,7 @@
 export const SNAPSHOT_SCHEMA_VERSION = 1;
 export const MAX_RETAINED_EVENTS = 5000;
 export const MAX_RETAINED_CATALOG_FINDINGS = 5000;
+export const MAX_RETAINED_DISCOVERY_FINDINGS = 5000;
 export const MAX_RESPONSE_SKEW_MS = 10 * 60_000;
 export const STALE_AFTER_HOURS = 48;
 
@@ -17,6 +18,12 @@ const EVENT_TYPE = /^[a-z_]{3,48}$/;
 const CATALOG_CATEGORIES = new Set(["attraction", "dining"]);
 const CATALOG_GROUPS = new Set(["closure_status", "refurbishment_reopening", "provider_coverage", "identity"]);
 const CATALOG_STATUSES = new Set(["open", "resolved"]);
+// Phase 14.8D provider discovery findings (contract: AGENTS.md "Provider discovery"; types mirror providerDiscovery.ts).
+const DISCOVERY_CATEGORIES = new Set(["entertainment", "attraction", "dining"]);
+const DISCOVERY_TYPES = new Set(["auto_mapping_applied", "mapping_candidate_ambiguous", "mapping_conflict", "identity_drift", "replacement_uuid_candidate", "new_alias", "new_catalog_candidate", "seasonal_data_missing"]);
+const DISCOVERY_GROUPS = new Set(["mapping", "identity", "catalog_gap", "seasonal"]);
+const DISCOVERY_PROVIDERS = new Set(["themeparks", "queuetimes"]);
+const DISCOVERY_REVIEW = new Set(["unreviewed", "confirmed", "rejected"]);
 const SENSITIVE_KEY = /(key|token|secret|password|passwd|authorization|cookie|credential|url|uri|href|header|email)/i;
 const MAX_STRING = 240;
 const MAX_ITEMS = 60;
@@ -73,6 +80,11 @@ export function catalogFindingId(f) {
   return `${f.parkId}:${f.findingType}:${f.firstDetectedDate}:${f.itemKey.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
 }
 
+/** Mirrors the table's natural key (park, dedupe key, first detected date); a new episode on a new date is a new finding. */
+export function discoveryFindingId(f) {
+  return `${f.parkId}:${f.findingType}:${f.firstDetectedDate}:${f.dedupeKey.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+}
+
 /**
  * Validates an API response (status already checked) and returns sanitized data.
  * Any structural problem throws — a malformed/empty/error body is never publishable.
@@ -108,6 +120,21 @@ export function parseAuditResponse(body, nowMs = Date.now()) {
   if (!catalogCompleteness.findingsTruncated && catalogCompleteness.findingsTotal > catalogCompleteness.findingsReturned) fail("inconsistent catalog truncation metadata");
   if (!completeness.eventsTruncated && completeness.unreviewedTotal > completeness.eventsReturned) fail("inconsistent truncation metadata");
 
+  // Phase 14.8D: discovery findings are REQUIRED too. An API without them, or one reporting the discovery read as unavailable
+  // (e.g. tables not migrated), must never be published as a complete snapshot with "zero findings".
+  const dm = m.discovery;
+  if (!dm || typeof dm !== "object") fail("response lacks meta.discovery (API not deployed with the 14.8D discovery findings?)");
+  if (dm.available !== true) fail("discovery findings are unavailable on the API (database/migration problem); refusing to publish an incomplete snapshot");
+  if (!Array.isArray(body.discoveryFindings)) fail("response.discoveryFindings is not an array");
+  const discoveryCompleteness = {
+    discoveryFindingLimit: nonNegInt(dm.limit, "meta.discovery.limit"),
+    discoveryFindingsReturned: nonNegInt(dm.returned, "meta.discovery.returned"),
+    discoveryFindingsTotal: nonNegInt(dm.total, "meta.discovery.total"),
+    discoveryFindingsTruncated: typeof dm.truncated === "boolean" ? dm.truncated : fail("invalid meta.discovery.truncated"),
+  };
+  if (discoveryCompleteness.discoveryFindingsReturned !== body.discoveryFindings.length) fail("meta.discovery.returned does not match the discoveryFindings array");
+  if (!discoveryCompleteness.discoveryFindingsTruncated && discoveryCompleteness.discoveryFindingsTotal > discoveryCompleteness.discoveryFindingsReturned) fail("inconsistent discovery truncation metadata");
+
   const events = body.unreviewedEvents.map((e) => {
     const ev = { parkId: parkId(e.parkId), showName: str(e.showName, "showName"), eventType: EVENT_TYPE.test(e.eventType) ? e.eventType : fail("invalid eventType"), localDate: dateOrNull(e.localDate) ?? fail("missing localDate"), occurredAt: isoOrNull(e.occurredAt) ?? fail("missing occurredAt") };
     return { eventId: eventId(ev), ...ev, evidenceSummary: sanitizeEvidence(e.evidence) ?? {}, coverageLimitations: (Array.isArray(e.coverageLimitations) ? e.coverageLimitations : []).filter((x) => typeof x === "string").slice(0, MAX_ITEMS).map(cleanString) };
@@ -139,11 +166,40 @@ export function parseAuditResponse(body, nowMs = Date.now()) {
   });
   if (new Set(catalogFindings.map((f) => f.findingId)).size !== catalogFindings.length) fail("duplicate catalog finding identities in response");
 
+  const discoveryFindings = body.discoveryFindings.map((f) => {
+    const df = {
+      parkId: parkId(f.parkId),
+      dedupeKey: str(f.dedupeKey, "dedupeKey"),
+      findingType: DISCOVERY_TYPES.has(f.type) ? f.type : fail("invalid discovery finding type"),
+      group: DISCOVERY_GROUPS.has(f.group) ? f.group : fail("invalid discovery finding group"),
+      category: DISCOVERY_CATEGORIES.has(f.category) ? f.category : fail("invalid discovery category"),
+      provider: DISCOVERY_PROVIDERS.has(f.provider) ? f.provider : fail("invalid discovery provider"),
+      status: CATALOG_STATUSES.has(f.status) ? f.status : fail("invalid discovery finding status"),
+      firstDetectedDate: dateOrNull(f.firstDetectedDate) ?? fail("missing firstDetectedDate"),
+      lastConfirmedDate: dateOrNull(f.lastConfirmedDate) ?? fail("missing lastConfirmedDate"),
+      resolvedDate: dateOrNull(f.resolvedDate),
+    };
+    if (f.provisional !== true) fail("discovery finding is not marked provisional");
+    if (df.status === "resolved" && !df.resolvedDate) fail("resolved discovery finding lacks resolvedDate");
+    const optStr = (v) => (v == null ? null : cleanString(String(v)));
+    return {
+      findingId: discoveryFindingId(df), ...df, provisional: true, independentConfirmation: false,
+      canonicalId: optStr(f.canonicalId), canonicalName: optStr(f.canonicalName), entityId: optStr(f.entityId), providerName: optStr(f.providerName), entityType: optStr(f.entityType),
+      reviewStatus: DISCOVERY_REVIEW.has(f.reviewStatus ?? f.auditStatus) ? (f.reviewStatus ?? f.auditStatus) : "unreviewed",
+      resolution: optStr(f.resolution),
+      evidenceSummary: sanitizeEvidence(f.evidence) ?? {},
+      limitations: (Array.isArray(f.limitations) ? f.limitations : []).filter((x) => typeof x === "string").slice(0, MAX_ITEMS).map(cleanString),
+    };
+  });
+  if (new Set(discoveryFindings.map((f) => f.findingId)).size !== discoveryFindings.length) fail("duplicate discovery finding identities in response");
+
   return {
     generatedAt: m.generatedAt,
     completeness,
     catalogCompleteness,
     catalogFindings,
+    discoveryCompleteness,
+    discoveryFindings,
     hidden: body.hidden.map((r) => ({ parkId: parkId(r.parkId), showName: str(r.showName, "showName"), hiddenLocalDate: dateOrNull(r.hiddenLocalDate), hiddenAt: isoOrNull(r.hiddenAt), hideCount: nonNegInt(r.hideCount, "hideCount"), restoreCount: nonNegInt(r.restoreCount, "restoreCount"), auditFlag: r.auditFlag == null ? null : cleanString(String(r.auditFlag)) })),
     legacyComebacks: body.legacyComebacks.map((r) => ({ parkId: parkId(r.parkId), showName: str(r.showName, "showName"), restoredAt: isoOrNull(r.restoredAt), comebackCount: nonNegInt(r.comebackCount, "comebackCount"), rehideCount: nonNegInt(r.rehideCount, "rehideCount"), lastActiveDate: dateOrNull(r.lastActiveDate) })),
     flagged: body.flagged.map((r) => ({ parkId: parkId(r.parkId), showName: str(r.showName, "showName"), auditFlag: cleanString(String(r.auditFlag)), silentDays: nonNegInt(r.silentDays, "silentDays"), inactiveDays: nonNegInt(r.inactiveDays, "inactiveDays"), status: cleanString(String(r.status)), silenceFlaggedAt: isoOrNull(r.silenceFlaggedAt) })),
@@ -156,6 +212,11 @@ export function parsePreviousSnapshot(json) {
   if (json == null) return null;
   if (typeof json !== "object" || json.schemaVersion !== SNAPSHOT_SCHEMA_VERSION || !Array.isArray(json.events)) fail("existing snapshot is unreadable or has an unknown schemaVersion; refusing to overwrite");
   for (const e of json.events) if (!e || typeof e.eventId !== "string" || typeof e.firstSeenAt !== "string") fail("existing snapshot has malformed events; refusing to overwrite");
+  // discoveryFindings is absent in pre-14.8D snapshots (still valid); when present it must be well formed.
+  if (json.discoveryFindings !== undefined) {
+    if (!Array.isArray(json.discoveryFindings)) fail("existing snapshot has malformed discoveryFindings; refusing to overwrite");
+    for (const f of json.discoveryFindings) if (!f || typeof f.findingId !== "string" || typeof f.firstSeenAt !== "string") fail("existing snapshot has malformed discovery findings; refusing to overwrite");
+  }
   // catalogFindings is absent in pre-14.8B snapshots (still valid, schemaVersion unchanged); when present it must be well formed.
   if (json.catalogFindings !== undefined) {
     if (!Array.isArray(json.catalogFindings)) fail("existing snapshot has malformed catalogFindings; refusing to overwrite");
@@ -193,6 +254,17 @@ export function buildSnapshot(prev, parsed, fetchedAtIso) {
   const catalogFindings = [...fById.values()].map((f) => (fSeen.has(f.findingId) ? f : { ...f, inLatestFetch: false }))
     .sort((a, b) => (a.lastConfirmedDate < b.lastConfirmedDate ? 1 : a.lastConfirmedDate > b.lastConfirmedDate ? -1 : a.findingId < b.findingId ? -1 : 1));
   if (catalogFindings.length > MAX_RETAINED_CATALOG_FINDINGS) fail(`retained catalog findings exceed ${MAX_RETAINED_CATALOG_FINDINGS}; needs a reviewed retention decision`);
+  // Discovery findings (14.8D): same additive rule as catalog findings; never deleted, absent ones marked inLatestFetch=false.
+  const dById = new Map((prev?.discoveryFindings ?? []).map((f) => [f.findingId, f]));
+  const dSeen = new Set();
+  for (const f of parsed.discoveryFindings) {
+    dSeen.add(f.findingId);
+    const old = dById.get(f.findingId);
+    dById.set(f.findingId, { ...f, firstSeenAt: old?.firstSeenAt ?? fetchedAtIso, lastSeenAt: fetchedAtIso, inLatestFetch: true });
+  }
+  const discoveryFindings = [...dById.values()].map((f) => (dSeen.has(f.findingId) ? f : { ...f, inLatestFetch: false }))
+    .sort((a, b) => (a.lastConfirmedDate < b.lastConfirmedDate ? 1 : a.lastConfirmedDate > b.lastConfirmedDate ? -1 : a.findingId < b.findingId ? -1 : 1));
+  if (discoveryFindings.length > MAX_RETAINED_DISCOVERY_FINDINGS) fail(`retained discovery findings exceed ${MAX_RETAINED_DISCOVERY_FINDINGS}; needs a reviewed retention decision`);
   return {
     schemaVersion: SNAPSHOT_SCHEMA_VERSION,
     note: "Read-only sanitized export of /api/catalog/lifecycle-audit for the monthly Data Audit. Findings only: never a catalog, tracker or visibility decision. Reconcile via a reviewed PR against dataAuditTracker.json / entertainmentLifecycleRegistry.json.",
@@ -200,10 +272,11 @@ export function buildSnapshot(prev, parsed, fetchedAtIso) {
     fetchedAt: fetchedAtIso,
     staleAfterHours: STALE_AFTER_HOURS,
     completeness: {
-      ...parsed.completeness, ...parsed.catalogCompleteness,
-      complete: !parsed.completeness.eventsTruncated && !parsed.catalogCompleteness.findingsTruncated,
+      ...parsed.completeness, ...parsed.catalogCompleteness, ...parsed.discoveryCompleteness,
+      complete: !parsed.completeness.eventsTruncated && !parsed.catalogCompleteness.findingsTruncated && !parsed.discoveryCompleteness.discoveryFindingsTruncated,
       retainedEvents: events.length, eventsInLatestFetch: parsed.events.length,
       retainedCatalogFindings: catalogFindings.length, catalogFindingsInLatestFetch: parsed.catalogFindings.length,
+      retainedDiscoveryFindings: discoveryFindings.length, discoveryFindingsInLatestFetch: parsed.discoveryFindings.length,
     },
     hidden: parsed.hidden,
     legacyComebacks: parsed.legacyComebacks,
@@ -211,6 +284,8 @@ export function buildSnapshot(prev, parsed, fetchedAtIso) {
     events,
     catalogNote: "Catalog findings are PROVISIONAL, single-provider (ThemeParks.wiki) audit signals for Attractions/Dining, grouped by category. They never edit plannedClosures.ts, hide or retire a catalog entry; reopening dates are never inferred.",
     catalogFindings,
+    discoveryNote: "Discovery findings are PROVISIONAL provider-discovery signals (automatic provisional mappings, ambiguous/conflicting candidates, identity drift, replacement UUID candidates, aliases, new-catalog candidates, seasonal data gaps). Every auto_mapping_applied needs audit review. They never edit a catalog, mapping, alias map, registry or tracker; reconcile via a reviewed PR and set the finding's audit status.",
+    discoveryFindings,
   };
 }
 

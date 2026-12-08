@@ -405,3 +405,113 @@ CREATE UNIQUE INDEX IF NOT EXISTS catalog_lifecycle_findings_open_uidx
   ON catalog_lifecycle_findings (park_id, item_key, finding_type) WHERE status = 'open';
 CREATE INDEX IF NOT EXISTS catalog_lifecycle_findings_audit_idx
   ON catalog_lifecycle_findings (audit_status, status, updated_at);
+
+-- ============================================
+-- Phase 14.8D — automated provider discovery, provisional associations, provider-only lifecycle
+-- (lib/providerDiscoveryStore.ts). Rerunnable. Readers fail open: a missing table means "no provisional
+-- associations / nothing hidden / unavailable discovery coverage", never a hide.
+-- ============================================
+
+-- Provisional associations (never maintained mappings). One provisional identity per entity and one provisional
+-- mapping per canonical identity; a maintained mapping supersedes (status 'superseded'), a rejection retires ('rejected').
+CREATE TABLE IF NOT EXISTS provider_discovery_associations (
+  park_id             TEXT        NOT NULL,
+  provider            TEXT        NOT NULL,
+  entity_id           TEXT        NOT NULL,
+  canonical_id        TEXT        NOT NULL,
+  category            TEXT        NOT NULL,
+  kind                TEXT        NOT NULL DEFAULT 'mapping',
+  canonical_name      TEXT        NOT NULL,
+  entity_type         TEXT        NOT NULL,
+  provider_name       TEXT        NOT NULL,
+  status              TEXT        NOT NULL DEFAULT 'provisional',
+  review_status       TEXT        NOT NULL DEFAULT 'unreviewed',
+  first_applied_date  DATE        NOT NULL,
+  superseded_reason   TEXT,
+  applied_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (park_id, provider, entity_id, canonical_id),
+  CONSTRAINT provider_discovery_associations_status_chk CHECK (status IN ('provisional', 'superseded', 'rejected')),
+  CONSTRAINT provider_discovery_associations_review_chk CHECK (review_status IN ('unreviewed', 'confirmed', 'rejected')),
+  CONSTRAINT provider_discovery_associations_kind_chk CHECK (kind IN ('mapping', 'alias'))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS provider_discovery_associations_entity_uidx
+  ON provider_discovery_associations (park_id, provider, entity_id) WHERE status = 'provisional' AND kind = 'mapping';
+CREATE UNIQUE INDEX IF NOT EXISTS provider_discovery_associations_canonical_uidx
+  ON provider_discovery_associations (park_id, provider, canonical_id) WHERE status = 'provisional' AND kind = 'mapping';
+
+-- Durable rejection exceptions (canonical_id '' = the entity is rejected for every identity). Prevents rediscovery.
+CREATE TABLE IF NOT EXISTS provider_discovery_rejections (
+  park_id      TEXT        NOT NULL,
+  provider     TEXT        NOT NULL,
+  entity_id    TEXT        NOT NULL,
+  canonical_id TEXT        NOT NULL DEFAULT '',
+  reason       TEXT,
+  rejected_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (park_id, provider, entity_id, canonical_id)
+);
+
+-- Discovery findings (audit-only). At most one OPEN row per (park, dedupe_key); retained until reconciled.
+CREATE TABLE IF NOT EXISTS provider_discovery_findings (
+  park_id             TEXT        NOT NULL,
+  dedupe_key          TEXT        NOT NULL,
+  first_detected_date DATE        NOT NULL,
+  finding_type        TEXT        NOT NULL,
+  category            TEXT        NOT NULL,
+  provider            TEXT        NOT NULL,
+  canonical_id        TEXT,
+  canonical_name      TEXT,
+  entity_id           TEXT,
+  provider_name       TEXT,
+  entity_type         TEXT,
+  status              TEXT        NOT NULL DEFAULT 'open',
+  last_confirmed_date DATE        NOT NULL,
+  resolved_date       DATE,
+  evidence            JSONB       NOT NULL,
+  limitations         JSONB       NOT NULL DEFAULT '[]'::jsonb,
+  resolution          TEXT,
+  audit_status        TEXT        NOT NULL DEFAULT 'unreviewed',
+  opened_at           TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (park_id, dedupe_key, first_detected_date),
+  CONSTRAINT provider_discovery_findings_type_chk CHECK (finding_type = ANY (ARRAY['auto_mapping_applied', 'mapping_candidate_ambiguous', 'mapping_conflict', 'identity_drift', 'replacement_uuid_candidate', 'new_alias', 'new_catalog_candidate', 'seasonal_data_missing'])),
+  CONSTRAINT provider_discovery_findings_status_chk CHECK (status IN ('open', 'resolved')),
+  CONSTRAINT provider_discovery_findings_audit_chk CHECK (audit_status IN ('unreviewed', 'confirmed', 'rejected'))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS provider_discovery_findings_open_uidx
+  ON provider_discovery_findings (park_id, dedupe_key) WHERE status = 'open';
+CREATE INDEX IF NOT EXISTS provider_discovery_findings_audit_idx
+  ON provider_discovery_findings (status, audit_status, updated_at);
+
+-- Stable-id baseline (Queue-Times ride id → canonical attraction that resolved through MAINTAINED data).
+CREATE TABLE IF NOT EXISTS provider_identity_baseline (
+  park_id         TEXT NOT NULL,
+  provider        TEXT NOT NULL,
+  entity_id       TEXT NOT NULL,
+  canonical_id    TEXT NOT NULL,
+  provider_name   TEXT NOT NULL,
+  first_seen_date DATE NOT NULL,
+  last_seen_date  DATE NOT NULL,
+  PRIMARY KEY (park_id, provider, entity_id)
+);
+
+-- Provider-only show lifecycle state (All Entertainment). Evidence reuses entertainment_lifecycle_evidence
+-- (show_key 'provider:{entityId}'). Routine hides/restores create no audit events or findings.
+CREATE TABLE IF NOT EXISTS provider_only_lifecycle_state (
+  park_id              TEXT        NOT NULL,
+  entity_id            TEXT        NOT NULL,
+  provider_name        TEXT        NOT NULL,
+  status               TEXT        NOT NULL DEFAULT 'visible',
+  reason               TEXT,
+  cycle_reset_date     DATE,
+  last_active_date     DATE,
+  hidden_local_date    DATE,
+  hide_count           INTEGER     NOT NULL DEFAULT 0,
+  restore_count        INTEGER     NOT NULL DEFAULT 0,
+  inactive_days        INTEGER     NOT NULL DEFAULT 0,
+  stale_days           INTEGER     NOT NULL DEFAULT 0,
+  evaluated_local_date DATE,
+  updated_at           TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (park_id, entity_id),
+  CONSTRAINT provider_only_lifecycle_state_status_chk CHECK (status IN ('visible', 'hidden'))
+);

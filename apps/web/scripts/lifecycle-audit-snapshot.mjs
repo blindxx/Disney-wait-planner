@@ -47,7 +47,7 @@ async function main() {
   writeFileSync(`${out}.tmp`, serialized);
   renameSync(`${out}.tmp`, out); // atomic: a partial write can never replace a good snapshot
   const c = snapshot.completeness;
-  console.log(`snapshot written: ${c.eventsInLatestFetch} events fetched, ${c.retainedEvents} retained, ${snapshot.hidden.length} hidden, ${snapshot.flagged.length} flagged, ${snapshot.legacyComebacks.length} legacy comebacks, ${c.catalogFindingsInLatestFetch} catalog findings fetched (${snapshot.catalogFindings.filter((f) => f.status === "open" && f.inLatestFetch).length} open), ${c.retainedCatalogFindings} retained`);
+  console.log(`snapshot written: ${c.eventsInLatestFetch} events fetched, ${c.retainedEvents} retained, ${snapshot.hidden.length} hidden, ${snapshot.flagged.length} flagged, ${snapshot.legacyComebacks.length} legacy comebacks, ${c.catalogFindingsInLatestFetch} catalog findings fetched (${snapshot.catalogFindings.filter((f) => f.status === "open" && f.inLatestFetch).length} open), ${c.retainedCatalogFindings} retained, ${c.discoveryFindingsInLatestFetch} discovery findings fetched (${snapshot.discoveryFindings.filter((f) => f.status === "open" && f.inLatestFetch).length} open), ${c.retainedDiscoveryFindings} retained`);
   if (!c.complete) {
     console.error(`INCOMPLETE: API returned ${c.eventsReturned} of ${c.unreviewedTotal} unreviewed events and ${c.findingsReturned} of ${c.findingsTotal} catalog findings (limit ${c.eventLimit}/${c.findingLimit}). Snapshot marked complete=false.`);
     return 2;

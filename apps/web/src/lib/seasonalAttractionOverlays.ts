@@ -213,7 +213,7 @@ function windowFor(o: SeasonalAttractionOverlay, today: string): OverlayWindow {
  * record for the same attraction + name (see header). Closed records and
  * time-specific variants are never superseded.
  */
-function isSupersededOpenRun(o: SeasonalAttractionOverlay, today: string): boolean {
+export function isSupersededOpenRun(o: SeasonalAttractionOverlay, today: string): boolean {
   if (o.timeSpecific || o.endDate !== null || o.startDate === null) return false;
   const key = overlayNameKey(o.overlayName);
   return SEASONAL_ATTRACTION_OVERLAYS.some(

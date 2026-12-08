@@ -38,6 +38,8 @@ import {
 } from "./entertainmentLifecycleDetector";
 import { createPoolExecutor, type PersistExecutor, type Queryable } from "./parkHoursStore";
 import type { DiscoveredLegacyIdentity } from "./themeParksEntertainmentMapping";
+import { readDiscoveryRuntimeState, type DiscoveryRuntimeState } from "./providerDiscoveryStore";
+import type { ProvisionalAssociation } from "./providerDiscovery";
 
 // ============================================
 // WRITE SIDE
@@ -297,7 +299,13 @@ export interface LifecycleVisibilityState {
   legacyComebacks: string[];
   /** Persisted validated legacy provider identities for the park (14.5D follow-up); empty when none/unknown. */
   legacyIdentities: DiscoveredLegacyIdentity[];
+  /** Phase 14.8D: provisional discovered ThemeParks associations (maintained mapping wins); empty when none/unknown. */
+  provisionalAssociations: ProvisionalAssociation[];
+  /** Phase 14.8D: provider-only entity ids persisted as stale/inactive-hidden (lowercase); empty when none/unknown. */
+  providerOnlyHidden: string[];
 }
+
+const emptyVisibilityState = (): LifecycleVisibilityState => ({ autoHidden: [], registryRestored: [], legacyComebacks: [], legacyIdentities: [], provisionalAssociations: [], providerOnlyHidden: [] });
 
 let cache: { at: number; byPark: Map<string, LifecycleVisibilityState> } | null = null;
 let inflight: Promise<void> | null = null;
@@ -327,14 +335,35 @@ async function refresh(clock: () => number, executor: PersistExecutor, deadlineM
     if (idRes === "timeout") { try { idExec.abort(); } catch { /* best effort */ } }
     else if (Array.isArray(idRes)) identities = idRes;
   }
+  // Phase 14.8D: provisional associations + provider-only hidden ids: separate, best-effort, bounded transaction (any failure → none).
+  let discovery: DiscoveryRuntimeState | null = null;
+  const dExec = identityExecutor?.() ?? null;
+  if (dExec) {
+    let dTimer: ReturnType<typeof setTimeout> | undefined;
+    const dWork = dExec.run((q) => readDiscoveryRuntimeState(q)).catch(() => null);
+    const dRes = await Promise.race([dWork, new Promise<"timeout">((r) => { dTimer = setTimeout(() => r("timeout"), deadlineMs); })]);
+    if (dTimer) clearTimeout(dTimer);
+    if (dRes === "timeout") { try { dExec.abort(); } catch { /* best effort */ } }
+    else if (dRes) discovery = dRes;
+  }
+  for (const a of discovery?.associations ?? []) {
+    const cur = byPark.get(a.parkId) ?? emptyVisibilityState();
+    cur.provisionalAssociations.push(a);
+    byPark.set(a.parkId, cur);
+  }
+  for (const [pk, ids] of Object.entries(discovery?.providerOnlyHidden ?? {})) {
+    const cur = byPark.get(pk) ?? emptyVisibilityState();
+    cur.providerOnlyHidden.push(...ids);
+    byPark.set(pk, cur);
+  }
   for (const id of identities) {
-    const cur = byPark.get(id.parkId) ?? { autoHidden: [], registryRestored: [], legacyComebacks: [], legacyIdentities: [] };
+    const cur = byPark.get(id.parkId) ?? emptyVisibilityState();
     cur.legacyIdentities.push(id);
     byPark.set(id.parkId, cur);
   }
   for (const r of res.rows) {
     const k = String(r.park_id);
-    const cur = byPark.get(k) ?? { autoHidden: [], registryRestored: [], legacyComebacks: [], legacyIdentities: [] };
+    const cur = byPark.get(k) ?? emptyVisibilityState();
     if (r.status === "auto_hidden") cur.autoHidden.push(String(r.show_name));
     if (r.status === "legacy_comeback") cur.legacyComebacks.push(String(r.show_name));
     if (r.restored === true) cur.registryRestored.push(String(r.show_name));
@@ -369,7 +398,7 @@ export async function getLifecycleVisibilityState(
       }
       if (inflight) await inflight;
     }
-    if (cache && clock() - cache.at < STALE_OK_MS) return cache.byPark.get(parkId) ?? { autoHidden: [], registryRestored: [], legacyComebacks: [], legacyIdentities: [] };
+    if (cache && clock() - cache.at < STALE_OK_MS) return cache.byPark.get(parkId) ?? emptyVisibilityState();
     return undefined;
   } catch {
     return undefined;
