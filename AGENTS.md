@@ -1314,8 +1314,9 @@ No new dataset, alias table, visibility rule, DB table or env var; `/api/tom/{as
   performances, operating hours, provider status, maintained event associations + `rankToday`, `section`
   (`regular|party`) and the `official` block for shows with a published schedule. `eventMeets` = party meets/offerings
   (`available:false` on a party date is NOT absence). Optional `show` narrows by the canonical resolver (hidden matches
-  reported; unmatched → `matched:false`). Attribution: `attributions` lists ThemeParks.wiki (and Queue-Times when a meet wait
-  is present). Overall deadline 9 s → `error:"unavailable"`.
+  reported; unmatched → `matched:false`). Attribution: `attributions` lists ThemeParks.wiki for any successful provider response, valid-empty included
+  (`allEntertainmentPresentsProviderData`; `meta.provider_backed` is the stricter "usable facts present" flag), and Queue-Times when a
+  meet wait is present. Overall deadline 9 s → `error:"unavailable"`.
 - `GET /api/tom/seasonal-events?park=&[event=][&date=][&year=]` (park and/or event required) — registry only (no provider):
   festivals, holiday seasons, select-night parties, `admission` + `admissionRequirement`, every recorded season
   (historical/in-progress/upcoming, nulls stay null, `eventNights` null = unconfirmed), associated curated entertainment,

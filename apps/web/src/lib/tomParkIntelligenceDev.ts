@@ -80,6 +80,10 @@ export async function runDevTomParkIntelligenceCases(): Promise<string[]> {
   check("ent: provider failure never claims lifecycle hides as live records", failed.hidden.every((h) => !h.liveRecord));
   check("ent: scope/date are resort-local today", failed.scope === "today_only" && failed.localDate === "2026-12-09" && failed.park === "mk");
 
+  // Attribution follows the shared page rule: any successful provider response (even valid-empty) is provider data.
+  const emptyT = compose("epcot", allFor("epcot", [], NOW), lc(), NOW);
+  check("ent: valid-empty successful response still carries ThemeParks attribution (provider_backed stays false)", emptyT.error === null && emptyT.attributions.some((a) => a.name === "ThemeParks.wiki") && !emptyT.meta.provider_backed);
+
   // Out-of-season party show on a non-party date (MNSSHP 2026 ended) → hidden with reason, never listed.
   const HOCUS = "Hocus Pocus Villain Spelltacular";
   const mkAll = allFor("mk", [liveEntry("mk", mapped("mk", HOCUS), HOCUS, [], "CLOSED")], NOW);

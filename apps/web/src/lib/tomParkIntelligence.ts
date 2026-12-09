@@ -27,7 +27,7 @@ import { resolveCanonicalIdentity } from "./plannerContextSnapshot";
 import { normalizeKey } from "./plansMatching";
 import { THEMEPARKS_ATTRIBUTION_NAME, THEMEPARKS_ATTRIBUTION_URL } from "./themeParksProviders";
 import { getParkAllEntertainment } from "./entertainmentAllService";
-import { allEntryLocationLabel, allEntryProviderStatus, type AllEntertainmentEntry, type ParkAllEntertainment } from "./entertainmentAll";
+import { allEntertainmentPresentsProviderData, allEntryLocationLabel, allEntryProviderStatus, type AllEntertainmentEntry, type ParkAllEntertainment } from "./entertainmentAll";
 import { getParkEventMeets } from "./eventExclusiveMeetsService";
 import type { EventMeetEntry, ParkEventMeets } from "./eventExclusiveMeets";
 import { getLifecycleVisibilityState, type LifecycleVisibilityState } from "./entertainmentLifecycleStore";
@@ -393,7 +393,7 @@ export function composeTomEntertainment(input: {
 
   return {
     source: "ThemeParks.wiki + DWP maintained data via Disney Wait Planner",
-    attributions: [...(providerBacked || (meets?.error === null && meets.partyDate) ? [THEMEPARKS_ATTRIBUTION] : []), ...(meetsPresentQt ? [QUEUE_TIMES_ATTRIBUTION] : [])],
+    attributions: [...(allEntertainmentPresentsProviderData(all) || (meets?.error === null && meets.partyDate) ? [THEMEPARKS_ATTRIBUTION] : []), ...(meetsPresentQt ? [QUEUE_TIMES_ATTRIBUTION] : [])],
     scope: "today_only",
     park: parkId,
     parkName: PARK_LABELS[parkId],
