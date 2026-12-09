@@ -32,7 +32,7 @@ import { filterAllEntertainment, showtimesRegionId, toggleExpanded } from "./ent
 import { getEntertainmentForPark } from "./entertainmentSuggestions";
 import { getPublishedFullSchedule, getPublishedScheduleLines } from "./publishedPerformanceSchedule";
 import { getResortLocalDate } from "./resortTime";
-import { SEASONAL_ENTERTAINMENT_EVENTS, SEASONAL_PROVIDER_ONLY_EVENTS } from "./seasonalEntertainment";
+import { SEASONAL_ENTERTAINMENT_EVENTS, SEASONAL_PROVIDER_ONLY_EVENTS, type SeasonalEntertainmentAssociation } from "./seasonalEntertainment";
 import { SEASONAL_EVENTS, type SeasonalEventDefinition, type SeasonalEventSeasonRecord } from "./seasonalEventData";
 import { getSeasonalEvent, getSeasonalEventSeasonStatus, listSeasonalEventSeasons } from "./seasonalEvents";
 import { applyAllEntertainmentSeasonalVisibility, getOffSeasonCuratedEntertainment, makeOffSeasonEntry } from "./seasonalVisibility";
@@ -146,7 +146,19 @@ export function effectiveEventBrowseFilters(eventValue: string, opts: { land?: s
  * Deduped.
  */
 export function getAllEntryEventIds(entry: AllEntertainmentEntry, parkId: ParkId): string[] {
-  let associations: { eventId: string }[] = [];
+  const ids = new Set<string>();
+  for (const a of getEntryEventAssociations(entry, parkId)) ids.add(rootEventId(a.eventId));
+  return [...ids];
+}
+
+/**
+ * Phase 15.1: the raw maintained associations (event id + party/season kind) of an entry at `parkId`, restricted to
+ * events that host the park. Same sources as `getAllEntryEventIds` (curated: canonical name; provider-only: park +
+ * exact UUID); exported so server consumers (Tom intelligence API) never re-implement the lookup. Child offerings keep
+ * their own event id here (roots are resolved only by `getAllEntryEventIds`).
+ */
+export function getEntryEventAssociations(entry: AllEntertainmentEntry, parkId: ParkId): SeasonalEntertainmentAssociation[] {
+  let associations: SeasonalEntertainmentAssociation[] = [];
   if (entry.source === "provider_only") {
     if (entry.id.startsWith(PROVIDER_ID_PREFIX)) {
       const uuid = entry.id.slice(PROVIDER_ID_PREFIX.length).toLowerCase();
@@ -155,12 +167,7 @@ export function getAllEntryEventIds(entry: AllEntertainmentEntry, parkId: ParkId
   } else if (entry.source === "curated") {
     associations = SEASONAL_ENTERTAINMENT_EVENTS[entry.name] ?? [];
   }
-  const ids = new Set<string>();
-  for (const a of associations) {
-    const ev = getSeasonalEvent(a.eventId);
-    if (ev && ev.parkIds.includes(parkId)) ids.add(rootEventId(a.eventId));
-  }
-  return [...ids];
+  return associations.filter((a) => getSeasonalEvent(a.eventId)?.parkIds.includes(parkId));
 }
 
 /**

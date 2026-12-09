@@ -179,7 +179,7 @@ export type SeasonalSuggestionContext = {
  * and the previous year's (cross-year seasons). Only returns "not_scheduled"
  * when a record actually covers that part of the calendar.
  */
-function eventStateOnDate(
+export function eventStateOnDate(
   event: SeasonalEventDefinition,
   date: string,
   instant: Date,

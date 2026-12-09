@@ -1290,6 +1290,49 @@ Same today-only/rollover/mapped-only rules as the planner-derived enrichment
 `meta.provider_backed`; Tom reports `context_used: ["dwp_showtimes_lookup"]`
 and `/api/tom/ask` then returns `meta.attribution`.
 
+### Park & Entertainment intelligence (Phase 15.1)
+
+Four planner-independent, read-only, server-to-server routes for Tom, composed ONLY from existing maintained
+services/resolvers (`apps/web/src/lib/tomParkIntelligence.ts`; thin routes under `app/api/tom/`). Auth is shared
+(`tomApiAuth.ts`): required `x-dwp-catalog-api-key` = `DWP_CATALOG_API_KEY`, timing-safe, 500 unset / 401 wrong; each query
+parameter may appear once (400). Park is a structured canonical `ParkId` (`mk|epcot|hs|ak|disneyland|dca`); DWP never
+parses a question. Responses are `no-store`; provider failure/timeout is a 200 with `error`/per-day `unavailable`
+(never fabricated, never "confirmed none"). All dates are resort-local; every payload carries `localDate`.
+No new dataset, alias table, visibility rule, DB table or env var; `/api/tom/{ask,showtimes}`, `/api/entertainment/*` and
+`/api/park-hours` are unchanged. Only extensions of existing sources: `getEntryEventAssociations`
+(`allEntertainmentEventFilter.ts`, now also used by `getAllEntryEventIds`) and the exported `eventStateOnDate`
+(`seasonalEntertainment.ts`).
+
+- `GET /api/tom/entertainment?park=&[show=]` — TODAY only. `getParkAllEntertainment` + `getParkEventMeets` +
+  `getLifecycleVisibilityState` (read first, like `/api/entertainment/all`; unreadable → `lifecycleKnown:false`, nothing
+  automatic hidden, fail-open). `entries` = exactly what All Entertainment would list with the show-more toggle OFF (same
+  predicates, same order: lifecycle → provider-only lifecycle → out-of-season → confirmed-inactive/official
+  no-performance; legacy comebacks exempt from daily filters; a verified same-day performance overrides as on the pages);
+  a DEV parity case guards this. `hidden` lists every non-listed show with `reason` (`lifecycle_hidden`,
+  `provider_only_lifecycle_hidden`, `out_of_season`, `official_no_performance`, `confirmed_inactive_today`) and `liveRecord`.
+  Entries carry source (`curated|provider_only|legacy_comeback`), land/venue/location, status, `incomplete`,
+  performances, operating hours, provider status, maintained event associations + `rankToday`, `section`
+  (`regular|party`) and the `official` block for shows with a published schedule. `eventMeets` = party meets/offerings
+  (`available:false` on a party date is NOT absence). Optional `show` narrows by the canonical resolver (hidden matches
+  reported; unmatched → `matched:false`). Attribution: `attributions` lists ThemeParks.wiki (and Queue-Times when a meet wait
+  is present). Overall deadline 9 s → `error:"unavailable"`.
+- `GET /api/tom/seasonal-events?park=&[event=][&date=][&year=]` (park and/or event required) — registry only (no provider):
+  festivals, holiday seasons, select-night parties, `admission` + `admissionRequirement`, every recorded season
+  (historical/in-progress/upcoming, nulls stay null, `eventNights` null = unconfirmed), associated curated entertainment,
+  `onDate` (past dates answerable and labelled `temporal`; unannounced seasons `unknown`) and `partyNight` for park + date.
+- `GET /api/tom/performances?park=&[show=][&date=][&days=1-14][&full=1]` — official published schedules
+  (Disney-owned sources; no provider): per day `availability` `performing|not_performing|unknown` (unknown NEVER means not
+  performing), times (`[]` + performing = date-only), performers + `performerLabel`, season completeness/sources, `next`
+  confirmed date, optional grouped `fullSchedule`. Official data outranks provider showtimes for covered shows.
+- `GET /api/tom/park-hours?park=&[date=][&days=1-7]` — `getParkHoursForDate` per resort-local date: `regular` (provider
+  OPERATING) and `additional` windows (early entry/extended/ticketed events) verbatim with the provider's own
+  `description` as the only label (never inferred from `type`), `status` `hours|closed|not_yet_available|unavailable`
+  (+ reason/stale/error) kept distinct, registry `partyEvents` context. Deadline 6 s → `unavailable/request_failed`.
+- Tom reports usage via `context_used` signals `dwp_entertainment`, `dwp_seasonal_events`, `dwp_performances`,
+  `dwp_park_hours` (constants in the module); `/api/tom/ask` attribution is unchanged until Phase 15.2 wires them.
+  Change response shapes only together with Tom's parser. DEV checks: `runDevTomParkIntelligenceCases()`
+  (`tomParkIntelligenceDev.ts`).
+
 ### Link Preview service
 
 `/api/link-preview` performs server-side metadata fetching. Preserve:
