@@ -89,6 +89,12 @@ export async function runDevTomParkIntelligenceCases(): Promise<string[]> {
   check("ent: confirmed out-of-season party show is hidden (reason out_of_season)", !names(mkT).includes(HOCUS) && hiddenOf(mkT, HOCUS)?.reason === "out_of_season");
   check("ent: lifecycleKnown reflects persisted state", mkT.freshness.lifecycleKnown && !compose("mk", mkAll, undefined, NOW).freshness.lifecycleKnown);
 
+  // liveRecord reflects actual provider presence: an unmapped registry-hidden show is in the inventory but has no provider record.
+  const muppets = "The Muppets Take Carthay Circle";
+  const dcaT = compose("dca", allFor("dca", [], NOW), lc(), NOW);
+  check("ent: unmapped registry-hidden catalog show reports liveRecord=false", hiddenOf(dcaT, muppets)?.reason === "lifecycle_hidden" && hiddenOf(dcaT, muppets)?.liveRecord === false);
+  check("ent: hidden show present in the provider payload reports liveRecord=true", hiddenOf(mkT, HOCUS)?.liveRecord === true);
+
   // Registry hide + verified-performance restore (same rule as the pages).
   const reg = [...getRegistryHiddenNames("disneyland").restorable][0];
   const dlAll = allFor("disneyland", [], NOW);

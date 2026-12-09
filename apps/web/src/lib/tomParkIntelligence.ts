@@ -184,7 +184,7 @@ export interface TomHiddenEntertainment {
   name: string;
   source: TomEntertainmentSource;
   reason: TomHiddenReason;
-  /** False when the show has no live provider record today (e.g. synthesized out-of-season catalog entry). */
+  /** False when the provider published no record for the show today (unmapped/omitted catalog entry or synthesized out-of-season entry). */
   liveRecord: boolean;
 }
 
@@ -339,8 +339,9 @@ export function composeTomEntertainment(input: {
   const kept = new Set(afterProvider.map((e) => e.id));
 
   const hidden: TomHiddenEntertainment[] = [];
-  const hide = (e: AllEntertainmentEntry, reason: TomHiddenReason, liveRecord = true) =>
-    hidden.push({ name: e.name, source: e.source === "curated" ? "curated" : "provider_only", reason, liveRecord });
+  // liveRecord = the provider actually published the show today (a catalog entry the provider omitted, e.g. an unmapped show, has none).
+  const hide = (e: AllEntertainmentEntry, reason: TomHiddenReason) =>
+    hidden.push({ name: e.name, source: e.source === "curated" ? "curated" : "provider_only", reason, liveRecord: e.showtime.provider.some((r) => r.present) });
 
   for (const e of merged) {
     if (!keptCurated.has(e.id)) hide(e, "lifecycle_hidden");
@@ -361,7 +362,7 @@ export function composeTomEntertainment(input: {
   if (all.entries.length > 0 || all.error === null) {
     const existing = new Set(merged.map((e) => e.id));
     for (const place of getOffSeasonCuratedEntertainment(parkId, today, existing, instant, lifecycleHidden)) {
-      hide(makeOffSeasonEntry(place, parkId), "out_of_season", false);
+      hide(makeOffSeasonEntry(place, parkId), "out_of_season");
     }
   }
 
