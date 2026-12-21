@@ -116,6 +116,11 @@ const CREDIT_LINE = new RegExp(
   `^([\\s>*_\\-•#]*(?:[A-Za-z’']+\\s+){0,3}?(?:powered by|courtesy of|via|from|by|sources?|credits?|attribution)\\b\\s*:?\\s*)` +
   `(${TOKEN_SRC}(?:${SEP_SRC}${TOKEN_SRC})*)([\\s.!*_)\\]]*)$`, "i");
 const TOKEN_RE = new RegExp(TOKEN_SRC, "gi");
+// Credit segment inside a longer (combined source) paragraph: an explicit credit lead-in + provider names that END the segment
+// (end of line, or a separator such as " · ", "|", ";", " — "). Prose like "…via ThemeParks.wiki, which…" or a mixed list does not qualify.
+const INLINE_CREDIT = new RegExp(
+  `\\b(?:data via|powered by|courtesy of|via|sources?:|credits?:|attribution:)\\s*(${TOKEN_SRC}(?:${SEP_SRC}${TOKEN_SRC})*)` +
+  `(?=[\\s.!*_)\\]]*(?:$|[·|•;]|\\s[—–-]\\s))`, "gi");
 
 function providerForToken(token: string): TomProviderAttribution | undefined {
   if (/^https?:\/\//i.test(token)) return providerForUrl(token);
@@ -124,7 +129,21 @@ function providerForToken(token: string): TomProviderAttribution | undefined {
   return e ? strip(e) : undefined;
 }
 
-/** Splits an answer into plain text and inline provider credits (credit lines only); text is preserved byte-for-byte. */
+/** Ranges (in `line`) of provider-name runs that form a credit: a whole credit line, or credit segments of a combined source paragraph. */
+function creditRuns(line: string): Array<{ start: number; end: number }> {
+  const out: Array<{ start: number; end: number }> = [];
+  const whole = CREDIT_LINE.exec(line);
+  if (whole) out.push({ start: whole[1].length, end: whole[1].length + whole[2].length });
+  else {
+    for (const m of line.matchAll(INLINE_CREDIT)) {
+      const start = (m.index ?? 0) + m[0].lastIndexOf(m[1]);
+      out.push({ start, end: start + m[1].length });
+    }
+  }
+  return out;
+}
+
+/** Splits an answer into plain text and inline provider credits (credit lines / credit segments only); text is preserved byte-for-byte. */
 export function segmentTomAnswer(text: string): { segments: TomAnswerSegment[]; credited: TomProviderAttribution[] } {
   const segments: TomAnswerSegment[] = [];
   const creditedIds = new Set<string>();
@@ -132,20 +151,25 @@ export function segmentTomAnswer(text: string): { segments: TomAnswerSegment[]; 
   const lines = text.split("\n");
   lines.forEach((line, i) => {
     const nl = i < lines.length - 1 ? "\n" : "";
-    const m = CREDIT_LINE.exec(line);
-    const tokens = m ? [...m[2].matchAll(TOKEN_RE)] : [];
-    const resolved = tokens.map((t) => providerForToken(t[0]));
-    if (!m || tokens.length === 0 || resolved.some((r) => !r) || tokens.map((t) => t[0]).join("").length === 0) { push(line + nl); return; }
-    push(m[1]);
     let cursor = 0;
-    tokens.forEach((t, k) => {
-      push(m[2].slice(cursor, t.index));
-      const a = resolved[k]!;
-      creditedIds.add(a.provider);
-      segments.push({ kind: "provider", text: a.name, attribution: a });
-      cursor = (t.index ?? 0) + t[0].length;
-    });
-    push(m[2].slice(cursor) + m[3] + nl);
+    for (const run of creditRuns(line)) {
+      const runText = line.slice(run.start, run.end);
+      const tokens = [...runText.matchAll(TOKEN_RE)];
+      const resolved = tokens.map((t) => providerForToken(t[0]));
+      if (tokens.length === 0 || resolved.some((r) => !r) || run.start < cursor) continue;
+      push(line.slice(cursor, run.start));
+      let c = 0;
+      tokens.forEach((t, k) => {
+        push(runText.slice(c, t.index));
+        const a = resolved[k]!;
+        creditedIds.add(a.provider);
+        segments.push({ kind: "provider", text: a.name, attribution: a });
+        c = (t.index ?? 0) + t[0].length;
+      });
+      push(runText.slice(c));
+      cursor = run.end;
+    }
+    push(line.slice(cursor) + nl);
   });
   return { segments, credited: REGISTRY.filter((r) => creditedIds.has(r.provider)).map(strip) };
 }
@@ -198,5 +222,18 @@ export function runDevTomProviderAttributionCases(): string[] {
   check("prose mentions are not credits; mixed lines and non-provider sources stay plain", names("According to ThemeParks.wiki the show runs at 5.") === "" && names("Data via ThemeParks.wiki and Disney.com") === "" && names("Source: Disney Parks Blog") === "");
   check("official source links and headings/bullets/blank lines pass through the segmenter untouched", (() => { const t = "## Hours\n\n- 9 AM\n    - indented\n\nSource: https://disneyparksblog.com/x\n\n\nData via ThemeParks.wiki"; return segmentTomAnswer(t).segments.map((s) => s.text).join("") === t && names(t) === "ThemeParks.wiki"; })());
   check("inline provider credit URL is never a preview candidate; official link is", isProviderUrl("https://queue-times.com") && !isProviderUrl("https://disneyparksblog.com/a"));
+
+  // ── combined source paragraph (PR #240 follow-up) ──
+  const COMBINED = "Source for the official times: Disney's published schedule (https://disneyparksblog.com/example) · Data via ThemeParks.wiki (https://themeparks.wiki) and Queue-Times (https://queue-times.com).";
+  const comb = segmentTomAnswer(collapseProviderCitations(COMBINED));
+  check("combined: Tom's source paragraph credits ThemeParks.wiki and Queue-Times once each, as clickable segments", comb.credited.map((c) => c.name).join() === "ThemeParks.wiki,Queue-Times" && comb.segments.filter((s) => s.kind === "provider").length === 2);
+  check("combined: official link, wording and separators preserved byte-for-byte (provider URLs collapse to names only)", comb.segments.map((s) => s.text).join("") === "Source for the official times: Disney's published schedule (https://disneyparksblog.com/example) · Data via ThemeParks.wiki and Queue-Times." && !isProviderUrl("https://disneyparksblog.com/example"));
+  check("combined: no footer duplicate with metadata (new, legacy) or without it; footer keeps a provider the paragraph omits",
+    footerAttributions(normalizeAttributions([TP, QT]), comb.credited).length === 0 && footerAttributions(normalizeAttributions(undefined, TP), comb.credited).length === 0 && footerAttributions(undefined, comb.credited).length === 0 &&
+    footerAttributions(normalizeAttributions([TP, QT]), segmentTomAnswer("Hours · Data via ThemeParks.wiki.").credited).map((a) => a.name).join() === "Queue-Times");
+  check("combined: 'via Queue-Times' segment after a pipe / semicolon", names("Times: Disney schedule | Data via Queue-Times") === "Queue-Times" && names("Disney schedule; Powered by ThemeParks.wiki.") === "ThemeParks.wiki");
+  check("combined: prose and mixed lists are not credits", names("Hours come via ThemeParks.wiki, which updates often.") === "" && names("Disney schedule · Data via ThemeParks.wiki and Disney.com") === "" && names("Disney's published schedule (https://disneyparksblog.com/example) only.") === "");
+  check("combined: official-only paragraph credits no provider", names(collapseProviderCitations("Source for the official times: Disney's published schedule (https://disneyparksblog.com/example).")) === "");
+  check("combined: standalone credit line behavior unchanged", names("Data via ThemeParks.wiki and Queue-Times.") === "ThemeParks.wiki,Queue-Times" && names("Source: ThemeParks.wiki") === "ThemeParks.wiki");
   return failures;
 }

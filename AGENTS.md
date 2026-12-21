@@ -1369,7 +1369,7 @@ No new dataset, alias table, visibility rule, DB table or env var; `/api/tom/{as
   `segmentTomAnswer`) renders its providers as clickable names in place and counts as credited — this is how Queue-Times is credited with
   current Tom, which does not emit `dwp_queue_times`. The footer (`footerAttributions`) lists only meta/stored providers NOT already credited
   inline, so each provider appears once; prose mentions and mixed lines (provider + non-provider) are plain text and credit nothing; official-only
-  answers show no provider credit. Computed at render time, so stored history and legacy `themeParksAttribution`/`meta.attribution` data work unchanged. article/Disney URLs keep linkified text and previews. Tom's text is `white-space: pre-wrap`:
+  answers show no provider credit. Credit SEGMENTS inside a combined source paragraph ("Source for the official times: Disney's published schedule (url) · Data via ThemeParks.wiki (url) and Queue-Times (url).") qualify when an explicit lead-in ("Data via", "Powered by", "Courtesy of", "Source(s):") is followed by provider names that end the segment (end of line or a " · " / "|" / ";" / " — " separator); the official link and wording are untouched. Computed at render time, so stored history and legacy `themeParksAttribution`/`meta.attribution` data work unchanged. article/Disney URLs keep linkified text and previews. Tom's text is `white-space: pre-wrap`:
   headings, bullets, indentation and blank lines pass through untouched (verified with a long response at 1280 px and 390 px).
   DEV: `runDevTomProviderAttributionCases()`.
 - **Tom requirements (not in this repo).** Report `dwp_entertainment` / `dwp_park_hours` in `context_used` only when the DWP
