@@ -1678,10 +1678,10 @@
       "name": "Entertainment at Canada Mill Stage",
       "topic": "identity",
       "audit": {
-        "status": "pending_implementation",
+        "status": "resolved",
         "episode": 1,
-        "action": "Land the one-identity Canada Mill Stage (Phase 15.5A); resolve once the PR is open and reviewed.",
-        "lastReviewed": "2026-12-21"
+        "lastReviewed": "2026-12-21",
+        "resolvedOn": "2026-12-21"
       },
       "history": [
         {
@@ -1722,6 +1722,29 @@
               "note": "Catalog entry, mapping, display-name record and DEV cases.",
               "ref": "apps/web/src/lib/seasonalEntertainmentDisplayNames.ts"
             }
+          ]
+        },
+        {
+          "date": "2026-12-21",
+          "kind": "resolved",
+          "status": "resolved",
+          "episode": 1,
+          "summary": "PR #241 opened with the one-identity Canada Mill Stage (both provider SHOWs mapped, aliases, date-aware Canadian Holiday Voyageurs display name 2026-11-27 – 12-30) and verified: DEV cases and production build pass.",
+          "decision": "Resolved at the maintainer's request on PR open; the resolution reaches main when the PR merges.",
+          "evidence": [
+            {
+              "date": "2026-12-21",
+              "note": "Catalog entry, mapping and display-name record.",
+              "ref": "apps/web/src/lib/seasonalEntertainmentDisplayNames.ts"
+            },
+            {
+              "date": "2026-12-21",
+              "note": "Explicit two-ref SHOW mapping.",
+              "ref": "apps/web/src/lib/themeParksEntertainmentMapping.ts"
+            }
+          ],
+          "relatedPrs": [
+            "blindxx/Disney-wait-planner#241"
           ]
         }
       ]
