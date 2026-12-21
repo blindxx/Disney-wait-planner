@@ -102,6 +102,65 @@ export function normalizeAttributions(raw: unknown, legacy?: unknown): TomProvid
   return REGISTRY.filter((r) => wanted.has(r.provider)).map(strip);
 }
 
+// ── Inline credits (Phase 15.3 review fix) ─────────────────────────────────
+// Current Tom answers carry their own credit line ("Data via ThemeParks.wiki and Queue-Times") and do not emit the
+// `dwp_queue_times` signal. A credit LINE is therefore the in-text evidence of a provider credit: its provider names render
+// as clickable links in place, count as credited, and the footer lists only providers not already credited there — each
+// provider appears once. Non-credit prose mentions are plain text and never create a credit.
+
+export type TomAnswerSegment = { kind: "text"; text: string } | { kind: "provider"; text: string; attribution: TomProviderAttribution };
+
+const TOKEN_SRC = `(?:${ALIAS_ALT}|https?:\\/\\/[^\\s,)\\]]+)`;
+const SEP_SRC = "(?:\\s*,\\s*and\\s+|\\s*,\\s*|\\s*&\\s*|\\s*\\+\\s*|\\s*\\/\\s*|\\s+and\\s+)";
+const CREDIT_LINE = new RegExp(
+  `^([\\s>*_\\-•#]*(?:[A-Za-z’']+\\s+){0,3}?(?:powered by|courtesy of|via|from|by|sources?|credits?|attribution)\\b\\s*:?\\s*)` +
+  `(${TOKEN_SRC}(?:${SEP_SRC}${TOKEN_SRC})*)([\\s.!*_)\\]]*)$`, "i");
+const TOKEN_RE = new RegExp(TOKEN_SRC, "gi");
+
+function providerForToken(token: string): TomProviderAttribution | undefined {
+  if (/^https?:\/\//i.test(token)) return providerForUrl(token);
+  const t = token.toLowerCase();
+  const e = REGISTRY.find((r) => r.aliases.some((a) => a.toLowerCase() === t));
+  return e ? strip(e) : undefined;
+}
+
+/** Splits an answer into plain text and inline provider credits (credit lines only); text is preserved byte-for-byte. */
+export function segmentTomAnswer(text: string): { segments: TomAnswerSegment[]; credited: TomProviderAttribution[] } {
+  const segments: TomAnswerSegment[] = [];
+  const creditedIds = new Set<string>();
+  const push = (t: string) => { if (t) { const last = segments[segments.length - 1]; if (last && last.kind === "text") last.text += t; else segments.push({ kind: "text", text: t }); } };
+  const lines = text.split("\n");
+  lines.forEach((line, i) => {
+    const nl = i < lines.length - 1 ? "\n" : "";
+    const m = CREDIT_LINE.exec(line);
+    const tokens = m ? [...m[2].matchAll(TOKEN_RE)] : [];
+    const resolved = tokens.map((t) => providerForToken(t[0]));
+    if (!m || tokens.length === 0 || resolved.some((r) => !r) || tokens.map((t) => t[0]).join("").length === 0) { push(line + nl); return; }
+    push(m[1]);
+    let cursor = 0;
+    tokens.forEach((t, k) => {
+      push(m[2].slice(cursor, t.index));
+      const a = resolved[k]!;
+      creditedIds.add(a.provider);
+      segments.push({ kind: "provider", text: a.name, attribution: a });
+      cursor = (t.index ?? 0) + t[0].length;
+    });
+    push(m[2].slice(cursor) + m[3] + nl);
+  });
+  return { segments, credited: REGISTRY.filter((r) => creditedIds.has(r.provider)).map(strip) };
+}
+
+/** Footer credits: server/stored attributions minus providers already credited inline — each provider once. */
+export function footerAttributions(attributions: TomProviderAttribution[] | undefined, credited: TomProviderAttribution[]): TomProviderAttribution[] {
+  const have = new Set(credited.map((c) => c.provider));
+  return normalizeAttributions(attributions).filter((a) => !have.has(a.provider));
+}
+
+/** Persisted chat message → attributions (new array, or the legacy boolean flag). */
+export function normalizeStoredAttributions(candidate: { attributions?: unknown; themeParksAttribution?: unknown }): TomProviderAttribution[] {
+  return normalizeAttributions(candidate.attributions, candidate.themeParksAttribution === true ? { provider: "themeparks" } : undefined);
+}
+
 /** DEV checks (run manually; returns failing labels). */
 export function runDevTomProviderAttributionCases(): string[] {
   const failures: string[] = [];
@@ -120,5 +179,24 @@ export function runDevTomProviderAttributionCases(): string[] {
   const a = normalizeAttributions([{ provider: "queue-times", name: "Evil", url: "https://evil.example" }, { provider: "themeparks" }, { provider: "themeparks" }, { provider: "other", url: "https://x" }, null, "x"]);
   check("normalize: known providers only, canonical name/URL, deduplicated, registry order", a.length === 2 && a[0].name === "ThemeParks.wiki" && a[0].url === "https://themeparks.wiki" && a[1].name === "Queue-Times" && a[1].url === "https://queue-times.com");
   check("normalize: legacy single attribution accepted; malformed ignored", normalizeAttributions(undefined, { provider: "themeparks", name: "ThemeParks.wiki", url: "https://themeparks.wiki" }).length === 1 && normalizeAttributions("x", 5).length === 0 && normalizeAttributions(undefined, undefined).length === 0);
+
+  // ── inline credits / footer merge (review fix) ──
+  const names = (t: string) => segmentTomAnswer(t).credited.map((c) => c.name).join();
+  const foot = (a: unknown, t: string, legacy?: unknown) => footerAttributions(normalizeAttributions(a, legacy), segmentTomAnswer(t).credited).map((x) => x.name).join();
+  const TP = { provider: "themeparks" }, QT = { provider: "queue-times" };
+  check("inline: 'Data via ThemeParks.wiki and Queue-Times' credits both, clickable segments, text unchanged",
+    names("Hours are 9–9.\n\nData via ThemeParks.wiki and Queue-Times.") === "ThemeParks.wiki,Queue-Times" &&
+    segmentTomAnswer("Data via ThemeParks.wiki and Queue-Times.").segments.filter((s) => s.kind === "provider").length === 2 &&
+    segmentTomAnswer("Hours are 9–9.\n\nData via ThemeParks.wiki and Queue-Times.\n").segments.map((s) => s.text).join("") === "Hours are 9–9.\n\nData via ThemeParks.wiki and Queue-Times.\n");
+  check("inline: Queue-Times credit works without any Tom signal/meta (current Tom main)", names("*Waits via Queue-Times.com*") === "Queue-Times" && foot(undefined, "Wait times from Queue-Times") === "");
+  check("inline: markdown / URL credit forms collapse then credit", names(collapseProviderCitations("Data via [ThemeParks.wiki](https://themeparks.wiki), Queue-Times (https://queue-times.com)")) === "ThemeParks.wiki,Queue-Times" && names("Source: https://themeparks.wiki") === "ThemeParks.wiki");
+  check("footer: meta + inline never duplicate (both inline → empty footer; one inline → only the other)",
+    foot([TP, QT], "Data via ThemeParks.wiki and Queue-Times.") === "" && foot([TP, QT], "Data via ThemeParks.wiki.") === "Queue-Times" && foot([TP, QT], "No credit line here.") === "ThemeParks.wiki,Queue-Times");
+  check("footer: legacy single meta.attribution and legacy stored flag still render once", foot(undefined, "Plain.", TP) === "ThemeParks.wiki" && foot(undefined, "Data via ThemeParks.wiki", TP) === "" &&
+    normalizeStoredAttributions({ themeParksAttribution: true }).map((a) => a.name).join() === "ThemeParks.wiki" && normalizeStoredAttributions({ attributions: [QT, TP, TP] }).map((a) => a.name).join() === "ThemeParks.wiki,Queue-Times" && normalizeStoredAttributions({}).length === 0);
+  check("official-only answer: no meta, no credit line → no provider credit at all", names("Disney's official schedule: 5:15 PM, 6:30 PM.\nSource: Disney Parks Blog (https://disneyparksblog.com/a)") === "" && foot(undefined, "Official schedule only.") === "");
+  check("prose mentions are not credits; mixed lines and non-provider sources stay plain", names("According to ThemeParks.wiki the show runs at 5.") === "" && names("Data via ThemeParks.wiki and Disney.com") === "" && names("Source: Disney Parks Blog") === "");
+  check("official source links and headings/bullets/blank lines pass through the segmenter untouched", (() => { const t = "## Hours\n\n- 9 AM\n    - indented\n\nSource: https://disneyparksblog.com/x\n\n\nData via ThemeParks.wiki"; return segmentTomAnswer(t).segments.map((s) => s.text).join("") === t && names(t) === "ThemeParks.wiki"; })());
+  check("inline provider credit URL is never a preview candidate; official link is", isProviderUrl("https://queue-times.com") && !isProviderUrl("https://disneyparksblog.com/a"));
   return failures;
 }

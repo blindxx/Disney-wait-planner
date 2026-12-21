@@ -44,7 +44,7 @@ import {
   shouldReleaseTomLoadingOnCompletion,
 } from "@/lib/syncHelper";
 import { getUserId } from "@/lib/syncIdentity";
-import { collapseProviderCitations, isProviderUrl, normalizeAttributions, providerLabelForUrl, type TomProviderAttribution } from "@/lib/tomProviderAttribution";
+import { collapseProviderCitations, footerAttributions, isProviderUrl, normalizeAttributions, normalizeStoredAttributions, providerLabelForUrl, segmentTomAnswer, type TomProviderAttribution } from "@/lib/tomProviderAttribution";
 
 /** Pre-10.4 global (non-profile-scoped) chat cache — read-only migration fallback for the "default" profile. */
 const LEGACY_CHAT_STORAGE_KEY = "dwp.tomChat.v1";
@@ -146,7 +146,7 @@ function normalizeStoredMessage(raw: unknown): ChatMessage | undefined {
   return {
     id, role, text,
     sources: sources.length > 0 ? sources : undefined,
-    ...(role === "tom" ? withAttributions(normalizeAttributions(candidate.attributions, candidate.themeParksAttribution === true ? { provider: "themeparks" } : undefined)) : {}),
+    ...(role === "tom" ? withAttributions(normalizeStoredAttributions(candidate)) : {}),
   };
 }
 
@@ -265,9 +265,7 @@ function splitTrailingPunctuation(url: string): { url: string; trailing: string 
  * Only well-formed http:/https: URLs become links; everything else (including
  * javascript:, data:, and other unsafe schemes) is left as plain text.
  */
-function linkifyText(rawText: string): React.ReactNode[] {
-  // Provider citations collapse to the provider name (credit links render under the answer); whitespace is untouched.
-  const text = collapseProviderCitations(rawText);
+function linkifyPlain(text: string, keyBase: string): React.ReactNode[] {
   const parts: React.ReactNode[] = [];
   let lastIndex = 0;
   let key = 0;
@@ -279,7 +277,7 @@ function linkifyText(rawText: string): React.ReactNode[] {
 
     if (isSafeHttpUrl(url)) {
       parts.push(
-        <a key={key++} className="tom-link" href={url} target="_blank" rel="noopener noreferrer">
+        <a key={`${keyBase}-${key++}`} className="tom-link" href={url} target="_blank" rel="noopener noreferrer">
           {providerLabelForUrl(url) ?? url}
         </a>
       );
@@ -291,6 +289,28 @@ function linkifyText(rawText: string): React.ReactNode[] {
   }
   if (lastIndex < text.length) parts.push(text.slice(lastIndex));
   return parts;
+}
+
+/**
+ * Renders Tom's text: provider citations collapse to the provider name; a credit line ("Data via ThemeParks.wiki and
+ * Queue-Times") renders its providers as clickable names in place and reports them as `credited`, so the footer never
+ * repeats them. Whitespace is untouched.
+ */
+function renderTomText(rawText: string): { nodes: React.ReactNode[]; credited: TomProviderAttribution[] } {
+  const { segments, credited } = segmentTomAnswer(collapseProviderCitations(rawText));
+  const nodes: React.ReactNode[] = [];
+  segments.forEach((seg, i) => {
+    if (seg.kind === "provider") {
+      nodes.push(
+        <a key={`p${i}`} className="tom-link" href={seg.attribution.url} target="_blank" rel="noopener noreferrer">
+          {seg.text}
+        </a>
+      );
+    } else {
+      nodes.push(...linkifyPlain(seg.text, `t${i}`));
+    }
+  });
+  return { nodes, credited };
 }
 
 /** Unique, in-order safe http(s) URLs found in Tom's response text — the candidates for preview cards (provider sites are credits, never cards). */
@@ -1715,23 +1735,26 @@ export default function TomChatPage() {
             </div>
           )}
 
-          {messages.map((message) => (
+          {messages.map((message) => {
+            const rendered = message.role === "tom" ? renderTomText(message.text) : null;
+            const footer = rendered ? footerAttributions(message.attributions, rendered.credited) : [];
+            return (
             <div key={message.id}>
               <div className={`tom-bubble-row ${message.role}`}>
                 {message.role === "tom" && (
                   <img className="tom-avatar-msg" src={TOM_AVATAR_SRC} alt="" aria-hidden="true" />
                 )}
                 <div className={`tom-bubble ${message.role}`}>
-                  {message.role === "tom" ? linkifyText(message.text) : message.text}
+                  {rendered ? rendered.nodes : message.text}
                 </div>
               </div>
               {message.role === "tom" && (
                 <LinkPreviewCards urls={extractSafeUrls(message.text)} onCardsChange={handlePreviewCardsChange} />
               )}
-              {message.role === "tom" && message.attributions && message.attributions.length > 0 && (
+              {footer.length > 0 && (
                 <div className="tom-attribution" style={{ marginLeft: "38px", fontSize: "12px", color: "var(--text-muted)" }}>
                   Powered by{" "}
-                  {message.attributions.map((a, i, all) => (
+                  {footer.map((a, i, all) => (
                     <span key={a.provider}>
                       {i > 0 && (i === all.length - 1 ? " and " : ", ")}
                       <a href={a.url} target="_blank" rel="noopener noreferrer" style={{ color: "var(--text-muted)", textDecoration: "underline" }}>
@@ -1763,7 +1786,8 @@ export default function TomChatPage() {
                 </div>
               )}
             </div>
-          ))}
+            );
+          })}
 
           {loading && (
             <div className="tom-bubble-row tom">
