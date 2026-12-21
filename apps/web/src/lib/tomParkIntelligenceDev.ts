@@ -137,6 +137,25 @@ export async function runDevTomParkIntelligenceCases(): Promise<string[]> {
     check("ent: official confirmed non-performance day → hidden (official_no_performance), not listed", !names(t).includes(CP) && hiddenOf(t, CP)?.reason === "official_no_performance");
   }
 
+  // Phase 15.3 identity parity: the provider's festival-named Candlelight SHOW is the ONE curated "Candlelight Processional" identity
+  // everywhere (All Entertainment, showtimes entry, Tom) — never a second provider-only card. Official precedence is unchanged.
+  const CP_PROVIDER_ID = "15041177-f4eb-4a2f-ba20-a143134e9694", CP_PROVIDER_NAME = "Candlelight Processional at EPCOT International Festival of the Holidays";
+  {
+    const live = [liveEntry("epcot", CP_PROVIDER_ID, CP_PROVIDER_NAME, [perf(`${cpListed.date}T19:00:00-05:00`)])];
+    const all = allFor("epcot", live, cpAt);
+    const cands = all.entries.filter((e) => /candlelight/i.test(e.name));
+    check("15.3 parity: All Entertainment lists Candlelight exactly once, curated, under the canonical name",
+      cands.length === 1 && cands[0].source === "curated" && cands[0].name === CP && all.entries.every((e) => e.source !== "provider_only" || !/candlelight/i.test(e.name)));
+    const t = compose("epcot", all, lc(), cpAt);
+    const tc = t.entries.filter((e) => /candlelight/i.test(e.name));
+    check("15.3 parity: Tom entertainment lists the same single curated entry, with the official block still attached",
+      tc.length === 1 && tc[0].name === CP && tc[0].source === "curated" && tc[0].official?.state === "performance");
+    check("15.3 parity: Tom entries equal the page entries for Candlelight (same names, no provider-only twin in hidden either)",
+      !t.hidden.some((h) => /candlelight at epcot/i.test(h.name)) && tc[0].name === cands[0].name);
+    const onlyOfficial = compose("epcot", allFor("epcot", [], cpAt), lc(), cpAt).entries.filter((e) => /candlelight/i.test(e.name));
+    check("15.3 parity: the same single identity appears whether or not the provider record is present", onlyOfficial.length === 1 && onlyOfficial[0].name === CP);
+  }
+
   // Party night: MVMCP confirmed night → party section + partyNight confirmed.
   const mvmcp = SEASONAL_EVENT_SEASONS.find((s) => s.eventId === "mvmcp" && s.seasonYear === 2026)!;
   const night = mvmcp.eventNights!.find((n) => n >= "2026-12-09")!;

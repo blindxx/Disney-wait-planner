@@ -940,9 +940,9 @@ export async function runDevTomScheduleContextCases(): Promise<string[]> {
     c = await build([day("d1", "2027-04-17", "epcot")]);
     check("14.6C: unplanned unknown shows are omitted (no published block at all)", c?.published_performances === undefined && !JSON.stringify(c).includes("published_performances"));
 
-    // Date-only (finale) keeps times:[] + the source note; no performer fields.
+    // Finale (15.3): inherits the run's official times; keeps the source note; no performer fields.
     c = await build([day("d1", "2027-02-27", "epcot")]);
-    check("14.6C: date-only performance sends times [] (never a fabricated time) and the source note", shows(c)[0]?.state === "performance" && shows(c)[0].times?.length === 0 &&
+    check("15.3: Broadway finale sends the official run times (17:15/18:30/19:45), the source note and no performer fields", shows(c)[0]?.state === "performance" && shows(c)[0].times?.join() === "17:15,18:30,19:45" &&
       shows(c)[0].performers === undefined && /Newsies/.test(shows(c)[0].note ?? "") && tomAccepts(c?.published_performances));
 
     // Year boundary + several days: exact dates only, no carry-forward across seasons.

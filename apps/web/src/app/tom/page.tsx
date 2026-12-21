@@ -44,7 +44,7 @@ import {
   shouldReleaseTomLoadingOnCompletion,
 } from "@/lib/syncHelper";
 import { getUserId } from "@/lib/syncIdentity";
-import ThemeParksAttribution from "@/components/ThemeParksAttribution";
+import { collapseProviderCitations, isProviderUrl, normalizeAttributions, providerLabelForUrl, type TomProviderAttribution } from "@/lib/tomProviderAttribution";
 
 /** Pre-10.4 global (non-profile-scoped) chat cache — read-only migration fallback for the "default" profile. */
 const LEGACY_CHAT_STORAGE_KEY = "dwp.tomChat.v1";
@@ -117,8 +117,8 @@ interface ChatMessage {
   role: ChatRole;
   text: string;
   sources?: TomSource[];
-  /** Answer used ThemeParks-backed schedule data (server `meta.attribution`); rendered as provider attribution, not a source. */
-  themeParksAttribution?: boolean;
+  /** Provider credits for provider-backed facts the answer used (server `meta.attributions`, Phase 15.3); rendered as deduplicated provider-name links, not sources. */
+  attributions?: TomProviderAttribution[];
 }
 
 interface StoredChatState {
@@ -132,6 +132,8 @@ function generateId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
+const withAttributions = (a: TomProviderAttribution[]) => (a.length > 0 ? { attributions: a } : {});
+
 /** Validates one persisted message, dropping anything malformed rather than failing the whole restore. */
 function normalizeStoredMessage(raw: unknown): ChatMessage | undefined {
   if (!raw || typeof raw !== "object") return undefined;
@@ -144,7 +146,7 @@ function normalizeStoredMessage(raw: unknown): ChatMessage | undefined {
   return {
     id, role, text,
     sources: sources.length > 0 ? sources : undefined,
-    ...(role === "tom" && candidate.themeParksAttribution === true ? { themeParksAttribution: true } : {}),
+    ...(role === "tom" ? withAttributions(normalizeAttributions(candidate.attributions, candidate.themeParksAttribution === true ? { provider: "themeparks" } : undefined)) : {}),
   };
 }
 
@@ -263,7 +265,9 @@ function splitTrailingPunctuation(url: string): { url: string; trailing: string 
  * Only well-formed http:/https: URLs become links; everything else (including
  * javascript:, data:, and other unsafe schemes) is left as plain text.
  */
-function linkifyText(text: string): React.ReactNode[] {
+function linkifyText(rawText: string): React.ReactNode[] {
+  // Provider citations collapse to the provider name (credit links render under the answer); whitespace is untouched.
+  const text = collapseProviderCitations(rawText);
   const parts: React.ReactNode[] = [];
   let lastIndex = 0;
   let key = 0;
@@ -276,7 +280,7 @@ function linkifyText(text: string): React.ReactNode[] {
     if (isSafeHttpUrl(url)) {
       parts.push(
         <a key={key++} className="tom-link" href={url} target="_blank" rel="noopener noreferrer">
-          {url}
+          {providerLabelForUrl(url) ?? url}
         </a>
       );
     } else {
@@ -289,7 +293,7 @@ function linkifyText(text: string): React.ReactNode[] {
   return parts;
 }
 
-/** Unique, in-order safe http(s) URLs found in Tom's response text — the candidates for preview cards. */
+/** Unique, in-order safe http(s) URLs found in Tom's response text — the candidates for preview cards (provider sites are credits, never cards). */
 function extractSafeUrls(text: string): string[] {
   const seen = new Set<string>();
   const result: string[] = [];
@@ -297,7 +301,7 @@ function extractSafeUrls(text: string): string[] {
   URL_PATTERN.lastIndex = 0;
   while ((match = URL_PATTERN.exec(text)) !== null) {
     const { url } = splitTrailingPunctuation(match[0]);
-    if (isSafeHttpUrl(url) && !seen.has(url)) {
+    if (isSafeHttpUrl(url) && !isProviderUrl(url) && !seen.has(url)) {
       seen.add(url);
       result.push(url);
     }
@@ -1465,7 +1469,7 @@ export default function TomChatPage() {
           role: "tom",
           text: answer,
           sources: sources.length > 0 ? sources : undefined,
-          ...(data?.meta?.attribution?.provider === "themeparks" ? { themeParksAttribution: true } : {}),
+          ...withAttributions(normalizeAttributions(data?.meta?.attributions, data?.meta?.attribution)),
         },
       ]);
       return true;
@@ -1724,9 +1728,17 @@ export default function TomChatPage() {
               {message.role === "tom" && (
                 <LinkPreviewCards urls={extractSafeUrls(message.text)} onCardsChange={handlePreviewCardsChange} />
               )}
-              {message.role === "tom" && message.themeParksAttribution && (
-                <div style={{ marginLeft: "38px", fontSize: "12px", color: "var(--text-muted)" }}>
-                  <ThemeParksAttribution style={{ fontSize: "inherit", color: "var(--text-muted)", opacity: 1, textDecoration: "underline" }} />
+              {message.role === "tom" && message.attributions && message.attributions.length > 0 && (
+                <div className="tom-attribution" style={{ marginLeft: "38px", fontSize: "12px", color: "var(--text-muted)" }}>
+                  Powered by{" "}
+                  {message.attributions.map((a, i, all) => (
+                    <span key={a.provider}>
+                      {i > 0 && (i === all.length - 1 ? " and " : ", ")}
+                      <a href={a.url} target="_blank" rel="noopener noreferrer" style={{ color: "var(--text-muted)", textDecoration: "underline" }}>
+                        {a.name}
+                      </a>
+                    </span>
+                  ))}
                 </div>
               )}
               {message.sources && message.sources.length > 0 && (

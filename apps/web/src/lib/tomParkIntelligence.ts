@@ -25,7 +25,7 @@ import { addDaysToLocalDate, getResortLocalDate } from "./resortTime";
 import { isValidIsoCalendarDate } from "./plannerWarnings";
 import { resolveCanonicalIdentity } from "./plannerContextSnapshot";
 import { normalizeKey } from "./plansMatching";
-import { THEMEPARKS_ATTRIBUTION_NAME, THEMEPARKS_ATTRIBUTION_URL } from "./themeParksProviders";
+import { QUEUE_TIMES_ATTRIBUTION_NAME, QUEUE_TIMES_ATTRIBUTION_URL, THEMEPARKS_ATTRIBUTION_NAME, THEMEPARKS_ATTRIBUTION_URL } from "./themeParksProviders";
 import { getParkAllEntertainment } from "./entertainmentAllService";
 import { allEntertainmentPresentsProviderData, allEntryLocationLabel, allEntryProviderStatus, type AllEntertainmentEntry, type ParkAllEntertainment } from "./entertainmentAll";
 import { getParkEventMeets } from "./eventExclusiveMeetsService";
@@ -86,7 +86,7 @@ export const TOM_PERFORMANCES_USED_SIGNAL = "dwp_performances";
 export const TOM_PARK_HOURS_USED_SIGNAL = "dwp_park_hours";
 
 const THEMEPARKS_ATTRIBUTION = { name: THEMEPARKS_ATTRIBUTION_NAME, url: THEMEPARKS_ATTRIBUTION_URL };
-const QUEUE_TIMES_ATTRIBUTION = { name: "Queue-Times", url: "https://queue-times.com" };
+const QUEUE_TIMES_ATTRIBUTION = { name: QUEUE_TIMES_ATTRIBUTION_NAME, url: QUEUE_TIMES_ATTRIBUTION_URL };
 
 type Failure = { ok: false; status: 400; error: string };
 export type TomIntelligenceResult<T> = { ok: true; data: T } | Failure;

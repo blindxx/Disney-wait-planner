@@ -30,6 +30,10 @@ export const THEMEPARKS_ATTRIBUTION_NAME = "ThemeParks.wiki";
 export const THEMEPARKS_ATTRIBUTION_TEXT = `Powered by ${THEMEPARKS_ATTRIBUTION_NAME}`;
 export const THEMEPARKS_ATTRIBUTION_URL = "https://themeparks.wiki";
 
+/** Queue-Times credit (Phase 15.3: single constant for Tom attribution; the Wait Times page keeps its own existing footer link). */
+export const QUEUE_TIMES_ATTRIBUTION_NAME = "Queue-Times";
+export const QUEUE_TIMES_ATTRIBUTION_URL = "https://queue-times.com";
+
 export interface ThemeParksDestinationConfig {
   /** ThemeParks.wiki destination entity UUID. */
   entityId: string;

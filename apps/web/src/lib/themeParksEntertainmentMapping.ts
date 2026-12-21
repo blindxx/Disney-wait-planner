@@ -227,13 +227,26 @@ export const THEMEPARKS_ENTERTAINMENT_MAPPING: EntertainmentProviderMapping[] = 
   mapped("Disney's Not-So-Spooky Spectacular", "mk", show("05ca3e51-580b-44ca-8046-7d3e57a6d248", "Disney’s Not-So-Spooky Spectacular at Mickey's Not-So-Scary Halloween Party")),
   mapped("Hocus Pocus Villain Spelltacular", "mk", show("6d74b3d9-f977-4c9b-8114-93969b51b105", "Hocus Pocus Villain Spelltacular")),
   // Phase 14.4B: Mickey's Very Merry Christmas Party SHOW records (provider names carry an "at Mickey's Very Merry Christmas Party" suffix).
-  mapped("Minnie's Wonderful Christmastime Fireworks", "mk", show("bb28947d-a747-44f0-ac71-1fa8188f4cee", "Minnie's Wonderful Christmastime Fireworks at Mickey's Very Merry Christmas Party")),
-  mapped("Mickey's Most Merriest Celebration", "mk", show("767b8357-ce52-4e09-810f-30ee81f8136c", "Mickey's Most Merriest Celebration at Mickey's Very Merry Christmas Party")),
+  // Phase 15.3: the provider also publishes a plain-named twin SHOW (same park parent and coordinates, verified 2026-12-21) —
+  // the same show, so both records belong to the one DWP entry (like the Christmas parade) instead of surfacing as a provider-only duplicate.
+  mapped(
+    "Minnie's Wonderful Christmastime Fireworks", "mk",
+    show("bb28947d-a747-44f0-ac71-1fa8188f4cee", "Minnie's Wonderful Christmastime Fireworks at Mickey's Very Merry Christmas Party"),
+    show("42054821-053b-4994-aec5-da4de9c68aba", "Minnie's Wonderful Christmastime Fireworks"),
+  ),
+  mapped(
+    "Mickey's Most Merriest Celebration", "mk",
+    show("767b8357-ce52-4e09-810f-30ee81f8136c", "Mickey's Most Merriest Celebration at Mickey's Very Merry Christmas Party"),
+    show("b036a7e0-07bf-4544-aee0-4fd2d44a670e", "Mickey's Most Merriest Celebration"),
+  ),
   mapped("Frozen Holiday Surprise", "mk", show("46a67154-8d90-427a-ad5c-700b41d90966", "Frozen Holiday Surprise")),
 
   // ---- EPCOT ----
   mapped("Luminous The Symphony of Us", "epcot", show("3dbf1ff2-eee0-44a9-8cd9-22bf920e81e9", "Luminous The Symphony of Us")),
-  unmapped("Candlelight Processional", "epcot", `${NOT_IN_PROVIDER} (Christmas seasonal)`),
+  // Phase 15.3: the provider publishes the Holidays run as "Candlelight Processional at EPCOT International Festival of the Holidays"
+  // (verified 2026-12-21, /children + /live, OPERATING with performances). It is the same DWP show — mapping it here (instead of leaving it
+  // provider-only) is what stops the duplicate card; seasonal association, lifecycle exemption and official-schedule precedence are unchanged.
+  mapped("Candlelight Processional", "epcot", show("15041177-f4eb-4a2f-ba20-a143134e9694", "Candlelight Processional at EPCOT International Festival of the Holidays")),
   // Maintenance 2026-12-08: SHOW record verified in EPCOT (OPERATING, published performance times); seasonal association/visibility unchanged.
   mapped("JOYFUL! A Celebration of the Season", "epcot", show("60cd5f33-55a5-42f2-9f54-541db58149b8", "JOYFUL! A Celebration of the Season")),
   unmapped("Disney on Broadway Concert Series", "epcot", `${NOT_IN_PROVIDER} (Festival of the Arts concert run; EPCOT children verified 2026-11-16, no matching SHOW)`),
@@ -868,9 +881,15 @@ export function runDevThemeParksEntertainmentMappingCases(): string[] {
     check("14.4B mapping: MK Christmas parade → standalone + party SHOW records (both, same DWP show)",
       ids("Mickey's Once Upon a Christmastime Parade", "mk") === "1a6e4b4a-fdf4-4379-83e4-741c9f5c343e,99baf196-9dfc-4b13-af77-025e87ac2a7d");
     check("14.4B mapping: Minnie's Wonderful Christmastime Fireworks → its provider SHOW",
-      ids("Minnie's Wonderful Christmastime Fireworks", "mk") === "bb28947d-a747-44f0-ac71-1fa8188f4cee");
+      ids("Minnie's Wonderful Christmastime Fireworks", "mk") === "bb28947d-a747-44f0-ac71-1fa8188f4cee,42054821-053b-4994-aec5-da4de9c68aba");
     check("14.4B mapping: Mickey's Most Merriest Celebration → its provider SHOW",
-      ids("Mickey's Most Merriest Celebration", "mk") === "767b8357-ce52-4e09-810f-30ee81f8136c");
+      ids("Mickey's Most Merriest Celebration", "mk") === "767b8357-ce52-4e09-810f-30ee81f8136c,b036a7e0-07bf-4544-aee0-4fd2d44a670e");
+    check("15.3 identity: Candlelight Processional maps to the provider's festival-named SHOW (one identity, no provider-only duplicate); plain-named MK twin records belong to their DWP entries",
+      ids("Candlelight Processional", "epcot") === "15041177-f4eb-4a2f-ba20-a143134e9694" &&
+      resolveDwpEntertainmentFromThemeParksId("15041177-f4eb-4a2f-ba20-a143134e9694")?.dwpName === "Candlelight Processional" &&
+      resolveDwpEntertainmentFromThemeParksId("42054821-053b-4994-aec5-da4de9c68aba")?.dwpName === "Minnie's Wonderful Christmastime Fireworks" &&
+      resolveDwpEntertainmentFromThemeParksId("b036a7e0-07bf-4544-aee0-4fd2d44a670e")?.dwpName === "Mickey's Most Merriest Celebration" &&
+      ENTERTAINMENT_PLACES.filter((p) => /candlelight/i.test(p.name)).length === 1);
     check("14.4B mapping: Mickey's Mix Magic → fireworks + projection SHOW records",
       ids("Mickey's Mix Magic", "disneyland") === "d252d547-a3e4-4ae4-b6ea-e8e4b0849512,3178251f-4570-4ebf-ae2f-fb28edc7534f");
     check("14.4B mapping: DCA Clubhouse Live has its own DCA UUID, distinct from the Hollywood Studios one",
@@ -881,7 +900,6 @@ export function runDevThemeParksEntertainmentMappingCases(): string[] {
       ["Main Street Electrical Parade", "disneyland"],
       ["Remember… Dreams Come True", "disneyland"], ["The Muppets Take Carthay Circle", "dca"],
       ["Frightfully Fun Parade", "dca"],
-      ["Candlelight Processional", "epcot"],
     ];
     check("14.4B preserved: genuinely unmapped entries stay unmapped with a reason (never invented)",
       stillUnmapped.every(([n, p]) => { const m = getEntertainmentProviderMapping(n, p); return m?.disposition === "unmapped" && m.reason.trim() !== ""; }));
@@ -906,13 +924,12 @@ export function runDevThemeParksEntertainmentMappingCases(): string[] {
     check("14.4B scope: the DCA festival acts and the Holiday Toy Drummers stay provider-only (not curated, not mapped)",
       ["4b7f57a0-c841-43d1-8abb-d13a3b7f2597", "2fdd02e8-3835-4ef8-bd07-4c3332fb84fa", "e9c263c4-80dc-4431-bfc9-581a0ff1f578"]
         .every((id) => resolveDwpEntertainmentFromThemeParksId(id) === null));
-    check("14.6B mapping: Garden Rocks and Eat to the Beat are curated EPCOT entries mapped to their verified SHOW records (no longer provider-only); Candlelight/Disney on Broadway stay unmapped (no provider SHOW)",
+    check("14.6B mapping: Garden Rocks and Eat to the Beat are curated EPCOT entries mapped to their verified SHOW records (no longer provider-only); Disney on Broadway stays unmapped (no provider SHOW; Candlelight maps since Phase 15.3)",
       ids("Garden Rocks Concert Series", "epcot") === "0e35a7a2-c2cd-451b-88e2-afc9d370e69e" &&
       ids("Eat to the Beat Concert Series", "epcot") === "d6bb186c-382f-4ae6-bc76-fde8f141ed69" &&
       resolveDwpEntertainmentFromThemeParksId("0e35a7a2-c2cd-451b-88e2-afc9d370e69e")?.dwpName === "Garden Rocks Concert Series" &&
       resolveDwpEntertainmentFromThemeParksId("d6bb186c-382f-4ae6-bc76-fde8f141ed69")?.dwpName === "Eat to the Beat Concert Series" &&
       ENTERTAINMENT_PLACES.filter((p) => /garden rocks|eat to the beat/i.test(p.name)).length === 2 &&
-      getThemeParksEntertainmentRefs("Candlelight Processional", "epcot").length === 0 &&
       getThemeParksEntertainmentRefs("Disney on Broadway Concert Series", "epcot").length === 0);
     check("14.4B scope: Hurry Home is not catalogued without verified provider identity",
       !ENTERTAINMENT_PLACES.some((p) => /hurry home/i.test(p.name)));
@@ -940,7 +957,7 @@ export function runDevThemeParksEntertainmentMappingCases(): string[] {
     q.mk!.children = q.mk!.children.filter((c) => c.entityId !== party.entityId);
     const rq = verifyEntertainmentMapping(q);
     check("14.4B drift: ended-event entity missing → entity_missing error, UUID kept (not deleted/remapped)",
-      kinds(rq, "error").includes("entity_missing") && ids("Mickey's Most Merriest Celebration", "mk") === party.entityId);
+      kinds(rq, "error").includes("entity_missing") && ids("Mickey's Most Merriest Celebration", "mk").split(",").includes(party.entityId));
     // Provider failure: no children for any park → every mapping unverified, nothing marked verified.
     const none = verifyEntertainmentMapping({});
     check("14.4B provider failure: no payloads → park_payload_missing for each mapped park, nothing verified",

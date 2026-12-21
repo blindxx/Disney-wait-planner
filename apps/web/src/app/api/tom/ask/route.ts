@@ -33,17 +33,18 @@
  * ThemeParks.wiki; failures degrade to "unavailable" and never block the ask.
  * Enrichment is optional and bounded by SCHEDULE_ENRICHMENT_DEADLINE_MS: past it
  * (or on rejection) Tom is asked without schedule context/attribution.
- * `meta.attribution` (ThemeParks.wiki; not a research source) is returned only
- * when schedule data was sent AND Tom reports (`context_used`) that the answer
- * used it.
+ * `meta.attributions` (provider credits: ThemeParks.wiki / Queue-Times; not research
+ * sources; legacy `meta.attribution` = the ThemeParks entry) are returned only when Tom
+ * reports (`context_used`) that the answer used provider-backed data — see
+ * lib/tomAskAttribution.ts (Phase 15.3).
  *
  * Upstream: POST ${TOM_API_URL}/api/ask
  */
 
 import { NextRequest, NextResponse } from "next/server";
 import { timingSafeEqual } from "crypto";
-import { buildTomScheduleContextWithDeadline, scheduleUsedByAnswer, showtimesLookupUsedByAnswer } from "@/lib/tomScheduleContext";
-import { THEMEPARKS_ATTRIBUTION_NAME, THEMEPARKS_ATTRIBUTION_URL } from "@/lib/themeParksProviders";
+import { buildTomScheduleContextWithDeadline } from "@/lib/tomScheduleContext";
+import { resolveAskAttributions } from "@/lib/tomAskAttribution";
 import { checkTomRateLimit, getTrustedClientIp } from "@/lib/tomRateLimit";
 
 export const dynamic = "force-dynamic";
@@ -185,15 +186,12 @@ export async function POST(request: NextRequest) {
 
   const sources = Array.isArray(data.sources) ? data.sources : [];
 
-  // Provider attribution is distinct from research `sources`, and only when the
-  // answer actually used ThemeParks-backed schedule data (Tom reports this via
-  // `context_used`); planner-only answers never carry it.
-  // Phase 12.8.1: Tom's own targeted /api/tom/showtimes lookups are reported
-  // via context_used "dwp_showtimes_lookup" (Tom sets it only for responses
-  // with meta.provider_backed === true).
-  const attribution = scheduleUsedByAnswer(schedule, data) || showtimesLookupUsedByAnswer(data)
-    ? { provider: "themeparks", name: THEMEPARKS_ATTRIBUTION_NAME, url: THEMEPARKS_ATTRIBUTION_URL }
-    : undefined;
+  // Provider attribution is distinct from research `sources`, and only when the answer actually used provider-backed
+  // data (Tom reports this via `context_used`; see lib/tomAskAttribution.ts). Phase 15.3: `meta.attributions` is the
+  // deduplicated list (ThemeParks.wiki and/or Queue-Times); `meta.attribution` stays the legacy single ThemeParks credit.
+  // Planner-only, registry-only (seasonal events) and official-schedule-only answers carry none.
+  const attributions = resolveAskAttributions(schedule, data);
+  const themeParks = attributions.find((a) => a.provider === "themeparks");
 
-  return NextResponse.json({ answer, sources, meta: { ok: true, ...(attribution ? { attribution } : {}) } });
+  return NextResponse.json({ answer, sources, meta: { ok: true, ...(themeParks ? { attribution: themeParks } : {}), ...(attributions.length > 0 ? { attributions } : {}) } });
 }

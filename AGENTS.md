@@ -994,8 +994,9 @@ point at an existing `ENTERTAINMENT_PLACES` entry by exact `(parkId, name)`, nam
 (Arts 2027), Candlelight Processional (Holidays 2026), Garden Rocks Concert Series (Flower &
 Garden 2026) and Eat to the Beat Concert Series (Food & Wine 2026). Garden Rocks and Eat to the
 Beat were promoted from provider-only to curated, mapped entries (SHOW UUIDs unchanged; their
-provider-only rows were removed so no card is duplicated); Candlelight and Disney on Broadway have
-no provider SHOW and stay unmapped.
+provider-only rows were removed so no card is duplicated); Disney on Broadway has no provider SHOW
+and stays unmapped. Candlelight was unmapped until Phase 15.3, when the provider published its
+festival-named SHOW and it was mapped (see "Phase 15.3").
 
 - **Three-valued resolution** (`getPublishedPerformanceDay`): `performance` (listed day inside the
   record's window), `no_performance` (inside a `complete` record's window, not listed), `unknown`
@@ -1005,7 +1006,8 @@ no provider SHOW and stay unmapped.
   carry a previous season forward (a date resolves only from the record whose own window contains
   it; Garden Rocks / Eat to the Beat 2027 and Candlelight 2027 are deliberately absent until
   Disney publishes them), never state a time the source does not state (`times: []` = confirmed
-  date-only; Eat to the Beat/Garden Rocks 2026 and the Broadway finale nights are date-only).
+  date-only; Eat to the Beat/Garden Rocks 2026 are date-only). The Broadway finale nights (Feb 27–Mar 1,
+  2027) inherit the run's official 5:15/6:30/7:45 PM times since Phase 15.3 (see below).
 - **Authority.** For these offerings the official schedule decides Waits & Shows
   (`isEntertainmentHiddenToday`) and default All Entertainment
   (`applyAllEntertainmentSeasonalVisibility`) visibility: confirmed performance → shown (never out
@@ -1330,9 +1332,44 @@ No new dataset, alias table, visibility rule, DB table or env var; `/api/tom/{as
   `description` as the only label (never inferred from `type`), `status` `hours|closed|not_yet_available|unavailable`
   (+ reason/stale/error) kept distinct, registry `partyEvents` context. Deadline 6 s → `unavailable/request_failed`.
 - Tom reports usage via `context_used` signals `dwp_entertainment`, `dwp_seasonal_events`, `dwp_performances`,
-  `dwp_park_hours` (constants in the module); `/api/tom/ask` attribution is unchanged until Phase 15.2 wires them.
+  `dwp_park_hours` (constants in the module); `/api/tom/ask` attribution for `dwp_entertainment` / `dwp_park_hours` is wired
+  in Phase 15.3 (see "Phase 15.3").
   Change response shapes only together with Tom's parser. DEV checks: `runDevTomParkIntelligenceCases()`
   (`tomParkIntelligenceDev.ts`).
+
+### Park Intelligence repair (Phase 15.3)
+
+- **Provider identity.** A provider SHOW that is the same show as a curated entry belongs in the entry's explicit mapping
+  (`themeParksEntertainmentMapping.ts`), never left provider-only: an unclaimed SHOW is surfaced by All Entertainment as a
+  provider-only card, so a name variant duplicates the show on every consumer (All Entertainment, showtimes, Tom). Mapping is the
+  one fix point — no alias/fuzzy merging. EPCOT "Candlelight Processional" maps to
+  `15041177-f4eb-4a2f-ba20-a143134e9694` ("… at EPCOT International Festival of the Holidays"); the Magic Kingdom plain-named twin SHOWs of
+  Minnie's Wonderful Christmastime Fireworks (`42054821-…`) and Mickey's Most Merriest Celebration (`b036a7e0-…`) are second refs of their
+  entries (like the Christmas parade). Audit method: unclaimed provider SHOWs whose normalized name equals or contains a catalog name,
+  verified by park parent/coordinates; six-park `/children` audit 2026-12-21 found only these. Seasonal association, lifecycle
+  exemption and official-schedule precedence are unchanged. DEV: the "15.3 parity" cases in `runDevTomParkIntelligenceCases()` and
+  the 15.3 mapping case. Tracker: DA-0013, DA-0014, DA-0023, DA-0024.
+- **Broadway finale.** Verified 2026-12-21 against the Disney Parks Blog schedule post: "Each night will feature three
+  performances … 5:15 p.m., 6:30 p.m., and 7:45 p.m." for the run Jan 15–Mar 1, 2027, with the Feb 27/28/Mar 1 finale listed in the same
+  schedule. The finale days therefore carry NO empty-time override (they inherit the season times); the Newsies note is kept and no
+  performer is asserted (unannounced). Re-verify if Disney publishes distinct finale times.
+- **Ask Tom attribution.** `lib/tomAskAttribution.ts` (`resolveAskAttributions`) decides `meta.attributions` (deduplicated
+  `[{provider,name,url}]`; legacy `meta.attribution` stays the ThemeParks entry). Credit only for provider-backed signals in Tom's
+  `context_used`: ThemeParks.wiki for `schedule` (with provider-backed context), `dwp_showtimes_lookup`, `dwp_entertainment`,
+  `dwp_park_hours` (Tom reports those two only for responses with `meta.provider_backed === true`); Queue-Times only for
+  `dwp_queue_times` together with `dwp_entertainment` (Tom sets it when the entertainment response's `attributions` list Queue-Times).
+  `dwp_seasonal_events`, `dwp_performances` and `published_schedule` (registry/official) never attribute. DEV:
+  `runDevTomAskAttributionCases()`.
+- **Tom page rendering.** `lib/tomProviderAttribution.ts` (client-safe) holds the provider registry. The page shows "Powered by
+  <ThemeParks.wiki> and <Queue-Times>" as deduplicated clickable names under the answer (canonical name/URL from the registry; a
+  server or stored value cannot inject a link; legacy stored `themeParksAttribution` is migrated on read). Provider citations in the
+  text ("Name (url)", "[Name](url)") collapse to the name, a bare provider URL renders as its name link, and provider sites are
+  never link-preview candidates; article/Disney URLs keep linkified text and previews. Tom's text is `white-space: pre-wrap`:
+  headings, bullets, indentation and blank lines pass through untouched (verified with a long response at 1280 px and 390 px).
+  DEV: `runDevTomProviderAttributionCases()`.
+- **Tom requirements (not in this repo).** Report `dwp_entertainment` / `dwp_park_hours` in `context_used` only when the DWP
+  response had `meta.provider_backed === true`; add `dwp_queue_times` when the entertainment response's `attributions` include
+  Queue-Times; keep `dwp_seasonal_events` / `dwp_performances` for registry/official-only answers.
 
 ### Link Preview service
 
