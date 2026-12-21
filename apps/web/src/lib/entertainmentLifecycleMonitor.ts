@@ -48,6 +48,7 @@
  * legacy catalog, Smart Entry, My Plans or sync.
  */
 
+import { isSeasonalProviderRefOutOfRun } from "./seasonalEntertainmentDisplayNames";
 import type { ParkId, ResortId } from "@disney-wait-planner/shared";
 import { ENTERTAINMENT_LIFECYCLE_REGISTRY, type EntertainmentLifecycleRegistry } from "./entertainmentLifecycleRegistry";
 import {
@@ -454,6 +455,7 @@ export async function runEntertainmentLifecycleMonitor(options: LifecycleMonitor
               parkId, showKey: s.showKey, showName: s.showName,
               refIds: effectiveRefs(parkId, s.showName, provisionalFor(parkId), legacyOpts.legacyMapping),
               evidence, history: hist,
+              refEligibleOn: (id, date) => !isSeasonalProviderRefOutOfRun(parkId, s.showName, id, date),
             }));
           }
           base.secondary = evidence?.usable ? "done" : "history_unavailable";

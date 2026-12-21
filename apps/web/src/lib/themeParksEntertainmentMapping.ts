@@ -249,6 +249,12 @@ export const THEMEPARKS_ENTERTAINMENT_MAPPING: EntertainmentProviderMapping[] = 
   mapped("Candlelight Processional", "epcot", show("15041177-f4eb-4a2f-ba20-a143134e9694", "Candlelight Processional at EPCOT International Festival of the Holidays")),
   // Maintenance 2026-12-08: SHOW record verified in EPCOT (OPERATING, published performance times); seasonal association/visibility unchanged.
   mapped("JOYFUL! A Celebration of the Season", "epcot", show("60cd5f33-55a5-42f2-9f54-541db58149b8", "JOYFUL! A Celebration of the Season")),
+  // Phase 15.5A: the Canada Mill Stage — year-round stage record plus the run-only holiday record (identical showtimes, verified 2026-12-21).
+  // One identity; the Voyageurs record's absence outside the run is not incompleteness (seasonalEntertainmentDisplayNames.ts).
+  mapped("Entertainment at Canada Mill Stage", "epcot",
+    show("6e70f3fb-faab-41b1-8d26-b85d1c5cfa26", "Entertainment at Canada Mill Stage"),
+    show("ec3e507a-86a4-4a87-9fff-457893613ed7", "Canada Pavilion – Canadian Holiday Voyageurs"),
+  ),
   unmapped("Disney on Broadway Concert Series", "epcot", `${NOT_IN_PROVIDER} (Festival of the Arts concert run; EPCOT children verified 2026-11-16, no matching SHOW)`),
   // Phase 14.6B: promoted from provider-only; SHOW records verified in EPCOT /children 2026-11-19 (festival-named provider records, same UUIDs as before).
   mapped("Garden Rocks Concert Series", "epcot", show("0e35a7a2-c2cd-451b-88e2-afc9d370e69e", "Garden Rocks Concert Series at EPCOT International Flower & Garden Festival")),

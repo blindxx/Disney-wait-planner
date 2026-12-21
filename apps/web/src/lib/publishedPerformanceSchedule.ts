@@ -415,6 +415,11 @@ export interface PublishedScheduleGroup {
   /** Only set when this group's times differ from the season's common times: its own times, or "Times not published". */
   timesText: string | null;
   note?: string;
+  /** Only with `includePast` (Phase 15.5A, Tom full=1): the group's dates split around today. Either may be "" (none). */
+  pastDates?: string;
+  upcomingDates?: string;
+  pastCount?: number;
+  upcomingCount?: number;
 }
 
 export interface PublishedFullSeason {
@@ -439,20 +444,25 @@ export interface PublishedFullSeason {
  * upcoming on the resort-local day (ended seasons are history, never offered as a current schedule), with performance
  * days grouped by identical (performers, times, note) — a pairing that alternates days stays one row — and dates
  * compacted. Date-only days stay date-only; nothing is invented. null when the show has nothing current to show.
+ * Default (All Entertainment cards): remaining dates only (today onward). `includePast` (Tom full=1, Phase 15.5A) lists every
+ * date of the in-progress/upcoming season — past ones too, split per group into `pastDates`/`upcomingDates` — so a season is
+ * answerable end to end; ended seasons stay excluded either way.
  */
 export function getPublishedFullSchedule(
   parkId: ParkId | undefined | null,
   name: string,
   instant: Date,
   records: readonly PublishedScheduleSeason[] = PUBLISHED_PERFORMANCE_SCHEDULES,
+  options: { includePast?: boolean } = {},
 ): PublishedFullSeason[] | null {
+  const includePast = options.includePast === true;
   if (!parkId || !hasPublishedSchedule(parkId, name, records)) return null;
   const resort = PARK_TO_RESORT[parkId] as ResortId;
   const today = getResortLocalDate(resort, instant);
   const out: PublishedFullSeason[] = [];
   for (const r of records.filter((x) => x.parkId === parkId && x.name === name && x.windowEnd >= today).sort((a, b) => (a.windowStart < b.windowStart ? -1 : 1))) {
     const status = r.windowStart <= today ? "in_progress" as const : "upcoming" as const;
-    const shown = r.days.filter((d) => d.date >= today).sort((a, b) => (a.date < b.date ? -1 : 1));
+    const shown = r.days.filter((d) => includePast || d.date >= today).sort((a, b) => (a.date < b.date ? -1 : 1));
     if (shown.length === 0) continue;
     const groups = new Map<string, { days: PublishedPerformanceDay[]; times: string[] }>();
     for (const d of shown) {
@@ -476,6 +486,12 @@ export function getPublishedFullSchedule(
         performers: g.days[0].performers ?? [],
         timesText: withTimes.size === 0 || (commonKey !== null && g.times.join(",") === commonKey) ? null : (g.times.length > 0 ? g.times.map(formatPublishedTime).join(" • ") : "Times not published"),
         ...(g.days[0].note ? { note: g.days[0].note } : {}),
+        ...(includePast ? {
+          pastDates: formatPublishedDateList(g.days.filter((d) => d.date < today).map((d) => d.date)),
+          upcomingDates: formatPublishedDateList(g.days.filter((d) => d.date >= today).map((d) => d.date)),
+          pastCount: g.days.filter((d) => d.date < today).length,
+          upcomingCount: g.days.filter((d) => d.date >= today).length,
+        } : {}),
       })),
       omittedPastDates: r.days.length - shown.length,
       completeness: r.completeness,
@@ -651,6 +667,15 @@ export const DEV_PUBLISHED_PERFORMANCE_SCHEDULE_CASES: DevPublishedScheduleCase[
   { label: "full schedule, in-progress season lists today onward only and counts the earlier dates left out (Candlelight Dec 10 → 13 omitted, starts with Neil Patrick Harris)", ok: () => {
     const [s] = getPublishedFullSchedule(EP, CPR, new Date("2026-12-10T17:00:00Z"))!;
     return s.status === "in_progress" && s.omittedPastDates === 13 && s.groups[0].performers.join() === "Neil Patrick Harris" && s.groups[0].dates === "Dec 10–12" && s.groups.reduce((n, g) => n + g.count, 0) === 21;
+  } },
+  { label: "full schedule 15.5A: default (All Entertainment) still omits past dates; includePast lists the whole in-progress season and splits each group into past/upcoming; ended seasons stay excluded either way", ok: () => {
+    const now = new Date("2026-12-10T17:00:00Z");
+    const def = getPublishedFullSchedule(EP, CPR, now)![0];
+    const all = getPublishedFullSchedule(EP, CPR, now, undefined, { includePast: true })![0];
+    const total = all.groups.reduce((n, g) => n + g.count, 0);
+    return def.omittedPastDates === 13 && def.groups.every((g) => g.pastDates === undefined) && total === 34 && all.omittedPastDates === 0 &&
+      all.groups.reduce((n, g) => n + (g.pastCount ?? 0), 0) === 13 && all.groups.reduce((n, g) => n + (g.upcomingCount ?? 0), 0) === 21 &&
+      getPublishedFullSchedule(EP, CPR, new Date("2026-12-31T17:00:00Z"), undefined, { includePast: true }) === null;
   } },
   { label: "full schedule, expired / unannounced seasons: nothing is offered (Garden Rocks & Eat to the Beat after their 2026 runs, Candlelight/Broadway after theirs, unrecorded shows)", ok: () => {
     const n = new Date("2026-11-19T17:00:00Z");

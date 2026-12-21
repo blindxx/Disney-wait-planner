@@ -33,6 +33,7 @@
  *   session. Nothing writes to this key anymore.
  */
 
+import { dropFailedQuestionMessage } from "../../lib/tomChatRetry";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
@@ -1528,7 +1529,8 @@ export default function TomChatPage() {
     const requestAuthenticatedUserId = authenticatedUserIdRef.current;
     conversationInteractedRef.current = false;
     setInput("");
-    setMessages((prev) => [...prev, { id: generateId(), role: "user", text: question }]);
+    const questionMessageId = generateId();
+    setMessages((prev) => [...prev, { id: questionMessageId, role: "user", text: question }]);
     void sendQuestion(question).then((ok) => {
       // Keep the failed question in the input box so it can be retried or
       // edited — but only if the conversation wasn't reset, and the
@@ -1538,6 +1540,10 @@ export default function TomChatPage() {
         sessionIdRef.current === requestSessionId &&
         !isIdentityStaleForRequest(requestAuthenticatedUserId, authenticatedUserIdRef.current)
       ) {
+        // Phase 15.5A: the question returns to the input box, so its bubble leaves the history — resending would otherwise
+        // stack a duplicate user bubble. Removed by id (never by text), and only in this same-session/same-identity branch;
+        // successful turns and other sessions' histories are never touched.
+        setMessages((prev) => dropFailedQuestionMessage(prev, questionMessageId));
         setInput(question);
       }
     });

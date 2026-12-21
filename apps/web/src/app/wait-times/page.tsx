@@ -26,6 +26,7 @@ Reviewers should verify that:
  *   Desktop — 3-column grid, wider container, tighter density
  */
 
+import { getEntertainmentDisplayNameAt } from "../../lib/entertainmentDisplayName";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -568,7 +569,7 @@ function EntertainmentCard({
           overflow: "hidden",
         }}
       >
-        {entertainment.name}
+        {getEntertainmentDisplayNameAt(entertainment.parkId, entertainment.name, now)}
       </div>
       {entertainment.land && (
         <div

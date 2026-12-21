@@ -95,7 +95,6 @@ export const PROVIDER_ENTERTAINMENT_LOCATIONS: ProviderEntertainmentLocation[] =
   loc("epcot", "ea730d0c-7723-429d-89a4-9e76f053f5ac", "World Showcase", "Mexico"), // Mariachi Cobre
   loc("epcot", "c5f6c7e4-d5cd-4d71-8e02-57d8bb43b3ba", "World Showcase", "The American Adventure"), // Voices of Liberty
   loc("epcot", "296d164a-8b9a-49d3-a285-637b86731260", "World Showcase", "Japan"), // Matsuriza
-  loc("epcot", "6e70f3fb-faab-41b1-8d26-b85d1c5cfa26", "World Showcase", "Canada"), // Entertainment at Canada Mill Stage
   loc("epcot", "8e1a9a60-9311-4f79-b6a8-1b5172e4f7c9", "World Showcase", "Germany"), // Entertainment at Germany Gazebo
   loc("epcot", "41aba635-48e4-43bf-9bb1-3b811b5705d0", "World Showcase", "United Kingdom"), // Rose & Crown Pub Musician
   loc("epcot", "33bd3bad-6803-4c5e-97ac-f7e31261a604", "World Showcase", "Norway"), // Meet Anna and Elsa at Royal Sommerhus
