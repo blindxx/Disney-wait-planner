@@ -116,6 +116,7 @@ function pick(month: string, daysOfMonth: number[], performers?: string[], extra
 
 const V = "2026-11-19";
 const DPB = "https://disneyparksblog.com";
+const FINALE_NOTE = "Special Finale Concert: Seize the Day! A Newsies Celebration (finale performer details to be announced)";
 
 // ── Official data (verified 2026-11-19; month/day only sources take their year from the dated title/post) ──
 
@@ -124,7 +125,7 @@ export const PUBLISHED_PERFORMANCE_SCHEDULES: PublishedScheduleSeason[] = [
   {
     parkId: "epcot", name: "Disney on Broadway Concert Series", seasonYear: 2027, eventId: "epcot-festival-of-the-arts",
     windowStart: "2027-01-15", windowEnd: "2027-03-01", completeness: "complete", performerLabel: "Featuring",
-    completenessBasis: "Official schedule dates every pairing (Jan 15–Feb 26) plus the finale (Feb 27–Mar 1): all 46 dates of the run; \"Each night will feature three performances\".",
+    completenessBasis: "Official schedule dates every pairing (Jan 15–Feb 26) plus the finale (Feb 27–Mar 1): all 46 dates of the run; \"Each night will feature three performances\" (5:15, 6:30 and 7:45 p.m.) for the run through March 1.",
     times: ["17:15", "18:30", "19:45"],
     sources: [
       { title: "EPCOT Festival of the Arts 2027 Disney on Broadway Concert Series Schedule", url: `${DPB}/disney-experiences/epcot-festival-of-the-arts-2027-disney-on-broadway-concert-series-schedule/`, publishedDate: "2026-11-10", verifiedOn: V },
@@ -139,9 +140,13 @@ export const PUBLISHED_PERFORMANCE_SCHEDULES: PublishedScheduleSeason[] = [
       ...pick("2027-02", [2, 3, 6, 7, 10, 11], ["Sierra Boggess", "Norm Lewis"]),
       ...pick("2027-02", [12, 14, 15, 18, 19, 22, 25], ["Kara Lindsay", "Mason Reeves"]),
       ...pick("2027-02", [13, 16, 17, 20, 21, 23, 24, 26], ["Caissie Levy", "Ryan McCartan"]),
-      // Finale: the source names the concert but says its details are still to come, so no times are asserted.
-      ...pick("2027-02", [27, 28], undefined, { times: [], note: "Special Finale Concert: Seize the Day! A Newsies Celebration (finale performance details to be announced)" }),
-      ...pick("2027-03", [1], undefined, { times: [], note: "Special Finale Concert: Seize the Day! A Newsies Celebration (finale performance details to be announced)" }),
+      // Finale (Feb 27–Mar 1): re-verified 2026-12-21 against the Disney Parks Blog schedule post (Disney-owned). The post states "Each night will
+      // feature three performances at the America Gardens Theatre starting at 5:15 p.m., 6:30 p.m., and 7:45 p.m." for the run "January 15 through
+      // March 1, 2027" and lists the finale dates inside that same schedule, so the finale nights inherit the season times (no empty override).
+      // The finale's PERFORMERS are not published ("Special Finale Concert: Seize the Day! A Newsies Celebration"; more finale details "to come"),
+      // so no performer names are asserted and the source's note is kept.
+      ...pick("2027-02", [27, 28], undefined, { note: FINALE_NOTE }),
+      ...pick("2027-03", [1], undefined, { note: FINALE_NOTE }),
     ].sort((a, b) => (a.date < b.date ? -1 : 1)),
   },
   // Candlelight Processional — EPCOT International Festival of the Holidays 2026.
@@ -555,10 +560,11 @@ export const DEV_PUBLISHED_PERFORMANCE_SCHEDULE_CASES: DevPublishedScheduleCase[
     const r = getPublishedPerformanceDay(EP, ETTB, "2026-10-12");
     return r.state === "performance" && r.times.length === 0 && r.performers.join() === "The Fray";
   } },
-  { label: "date-only finale: Disney on Broadway Feb 27, 2027 performs but overrides the season times with none", ok: () => {
-    const r = getPublishedPerformanceDay(EP, DOB, "2027-02-27");
-    return r.state === "performance" && r.times.length === 0 && /Newsies/.test(r.note ?? "");
-  } },
+  { label: "15.3 finale: Disney on Broadway Feb 27–Mar 1, 2027 inherit the official run times (5:15/6:30/7:45 PM), keep the Newsies note and assert no performers", ok: () =>
+    ["2027-02-27", "2027-02-28", "2027-03-01"].every((d) => {
+      const r = getPublishedPerformanceDay(EP, DOB, d);
+      return r.state === "performance" && r.times.map(formatPublishedTime).join() === "5:15 PM,6:30 PM,7:45 PM" && r.performers.length === 0 && /Newsies/.test(r.note ?? "");
+    }) },
   { label: "negative: Garden Rocks Mar 10, 2026 (inside the festival, not in the full lineup) is a confirmed non-performance day", ok: () => st(GR, "2026-03-10") === "no_performance" && st(GR, "2026-03-04") === "no_performance" && st(GR, "2026-03-07") === "performance" },
   { label: "no daily inference: Garden Rocks 2026 performs on 53 of the festival's 90 days", ok: () => rec(GR).days.length === 53 && rec(GR).days.length < span("2026-03-04", "2026-06-01").length },
   { label: "complete nightly runs cover their whole window (DoB 46 dates, Candlelight 34, Eat to the Beat 82)", ok: () =>
@@ -630,11 +636,11 @@ export const DEV_PUBLISHED_PERFORMANCE_SCHEDULE_CASES: DevPublishedScheduleCase[
       season.groups[0].dates === "Jan 15, 17–18, 21–22, 25–26" && season.groups[0].performers.join() === "Michael James Scott,Marisha Wallace" && season.groups[0].timesText === null &&
       season.groups[2].dates === "Jan 29, 31 – Feb 1, 4–5, 8–9" && season.omittedPastDates === 0 && season.completeness === "complete" && season.source.url.startsWith("https://disneyparksblog.com/");
   } },
-  { label: "full schedule, date-only entries never get a time: Broadway finale nights say 'Times not published' with the note; Eat to the Beat/Garden Rocks seasons say times are not published", ok: () => {
+  { label: "full schedule, date-only entries never get a time: Eat to the Beat/Garden Rocks seasons say times are not published; the Broadway finale nights (15.3) now show the run's official times with the note and no performers", ok: () => {
     const fin = getPublishedFullSchedule(EP, DOB, new Date("2026-11-19T17:00:00Z"))![0].groups[6];
     const e = getPublishedFullSchedule(EP, ETTB, new Date("2026-10-01T17:00:00Z"))![0];
     const g = getPublishedFullSchedule(EP, GR, new Date("2026-03-10T17:00:00Z"))![0];
-    return fin.dates === "Feb 27 – Mar 1" && fin.timesText === "Times not published" && /Newsies/.test(fin.note ?? "") && fin.performers.length === 0 &&
+    return fin.dates === "Feb 27 – Mar 1" && fin.timesText === null && /Newsies/.test(fin.note ?? "") && fin.performers.length === 0 &&
       e.timesNotPublished && e.commonTimes === null && e.groups.every((x) => x.timesText === null) && g.timesNotPublished && g.groups.every((x) => x.timesText === null);
   } },
   { label: "full schedule, Candlelight: 15 narrator groups (34 dates) with shared times; cross-month runs read 'Nov 29 – Dec 1'", ok: () => {

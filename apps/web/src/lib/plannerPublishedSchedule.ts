@@ -178,9 +178,9 @@ export const DEV_PLANNER_PUBLISHED_SCHEDULE_CASES: DevPlannerPublishedScheduleCa
     const e = r.find((x) => x.name === "Eat to the Beat Concert Series");
     return !!e && e.state === "performance" && e.lines[0] === "Performing (times not published)" && e.lines.some((l) => /The Fray/.test(l)) && !e.lines.some((l) => /[AP]M/.test(l));
   } },
-  { label: "date-only finale: Broadway Feb 27, 2027 has no times, keeps the source-stated note", ok: () => {
+  { label: "15.3 finale: Broadway Feb 27, 2027 shows the run's official times and keeps the source-stated Newsies note (no performer names)", ok: () => {
     const r = rows("2027-02-27", "epcot");
-    return r[0]?.lines[0] === "Performing (times not published)" && r[0].lines.some((l) => /Newsies/.test(l));
+    return !!r[0] && /5:15 PM/.test(r[0].lines.join(" ")) && !/times not published/i.test(r[0].lines.join(" ")) && r[0].lines.some((l) => /Newsies/.test(l));
   } },
   { label: "negative: a PLANNED Garden Rocks on a confirmed non-performance day says so (official schedule)", ok: () => {
     const r = getPlannerPublishedScheduleRows("2026-03-10", "epcot", "WDW", [{ name: "Garden Rocks", type: "entertainment" }], new Date("2026-03-01T17:00:00Z"));

@@ -816,12 +816,12 @@
       "resort": "WDW",
       "parkId": "epcot",
       "name": "Candlelight Processional",
-      "topic": "seasonal",
+      "topic": "identity",
       "audit": {
-        "status": "resolved",
-        "episode": 1,
-        "lastReviewed": "2026-11-19",
-        "resolvedOn": "2026-11-19"
+        "status": "pending_implementation",
+        "episode": 2,
+        "action": "Land the Candlelight Processional provider mapping (Phase 15.3); resolve once the PR is open and reviewed.",
+        "lastReviewed": "2026-12-21"
       },
       "history": [
         {
@@ -886,6 +886,37 @@
           "relatedPrs": [
             "blindxx/Disney-wait-planner#223"
           ]
+        },
+        {
+          "date": "2026-12-21",
+          "kind": "reopened",
+          "status": "open",
+          "episode": 2,
+          "topic": "identity",
+          "reopenReason": "new_evidence",
+          "summary": "The provider now publishes the Holidays run as a SHOW named \"Candlelight Processional at EPCOT International Festival of the Holidays\" (OPERATING with performance times). Because the entry was unmapped, that record surfaced as a provider-only card beside the curated \"Candlelight Processional\" (duplicate EPCOT cards on All Entertainment, showtimes and Tom).",
+          "evidence": [
+            {
+              "date": "2026-12-21",
+              "note": "ThemeParks.wiki EPCOT children + live: SHOW 15041177-f4eb-4a2f-ba20-a143134e9694, OPERATING with three performances.",
+              "url": "https://api.themeparks.wiki/v1/entity/15041177-f4eb-4a2f-ba20-a143134e9694/live"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-21",
+          "kind": "status_changed",
+          "status": "pending_implementation",
+          "episode": 2,
+          "summary": "Phase 15.3 implemented on branch: explicit EPCOT mapping to the festival-named SHOW (one identity everywhere). Seasonal association, lifecycle exemption and official-schedule precedence unchanged; no fuzzy/alias merging.",
+          "decision": "Hold as pending_implementation until the PR is open and reviewed.",
+          "evidence": [
+            {
+              "date": "2026-12-21",
+              "note": "Explicit EPCOT SHOW mapping and parity regression.",
+              "ref": "apps/web/src/lib/themeParksEntertainmentMapping.ts"
+            }
+          ]
         }
       ]
     },
@@ -897,10 +928,10 @@
       "name": "Disney on Broadway Concert Series",
       "topic": "seasonal",
       "audit": {
-        "status": "resolved",
-        "episode": 1,
-        "lastReviewed": "2026-11-19",
-        "resolvedOn": "2026-11-19"
+        "status": "pending_implementation",
+        "episode": 2,
+        "action": "Land the finale-times correction (Phase 15.3); resolve once the PR is open and reviewed.",
+        "lastReviewed": "2026-12-21"
       },
       "history": [
         {
@@ -964,6 +995,37 @@
           ],
           "relatedPrs": [
             "blindxx/Disney-wait-planner#223"
+          ]
+        },
+        {
+          "date": "2026-12-21",
+          "kind": "reopened",
+          "status": "open",
+          "episode": 2,
+          "topic": "seasonal",
+          "reopenReason": "new_evidence",
+          "summary": "Re-verification of the Feb 27–Mar 1, 2027 Newsies finale: Disney's schedule post states \"Each night will feature three performances … starting at 5:15 p.m., 6:30 p.m., and 7:45 p.m.\" for the run \"January 15 through March 1, 2027\" and lists the finale dates inside that schedule. The 14.6B record overrode the finale nights with empty times (date-only), so they showed \"times not published\". Finale performers remain unannounced.",
+          "evidence": [
+            {
+              "date": "2026-12-21",
+              "note": "Disney Parks Blog (Disney-owned) schedule post: run Jan 15–Mar 1, three nightly performances at 5:15/6:30/7:45 p.m.; \"February 27, 28 and March 1 – Special Finale Concert: Seize the Day! A Newsies Celebration\"; more finale details still to come.",
+              "url": "https://disneyparksblog.com/disney-experiences/epcot-festival-of-the-arts-2027-disney-on-broadway-concert-series-schedule/"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-21",
+          "kind": "status_changed",
+          "status": "pending_implementation",
+          "episode": 2,
+          "summary": "Phase 15.3 implemented on branch: the finale nights drop the empty-time override and inherit the run's official times; the Newsies note is kept and no performers are asserted.",
+          "decision": "Hold as pending_implementation until the PR is open and reviewed.",
+          "evidence": [
+            {
+              "date": "2026-12-21",
+              "note": "Finale day records without the empty-time override.",
+              "ref": "apps/web/src/lib/publishedPerformanceSchedule.ts"
+            }
           ]
         }
       ]
@@ -1512,6 +1574,98 @@
           ],
           "relatedPrs": [
             "blindxx/Disney-wait-planner#237"
+          ]
+        }
+      ]
+    },
+    {
+      "trackerId": "DA-0023",
+      "type": "entertainment",
+      "resort": "WDW",
+      "parkId": "mk",
+      "name": "Minnie's Wonderful Christmastime Fireworks",
+      "topic": "identity",
+      "audit": {
+        "status": "pending_implementation",
+        "episode": 1,
+        "action": "Land the plain-named twin provider mapping (Phase 15.3); resolve once the PR is open and reviewed.",
+        "lastReviewed": "2026-12-21"
+      },
+      "history": [
+        {
+          "date": "2026-12-21",
+          "kind": "opened",
+          "status": "open",
+          "episode": 1,
+          "topic": "identity",
+          "summary": "Provider audit for Candlelight-style duplicates (exact-name only, no fuzzy matching): the provider publishes a plain-named twin SHOW (42054821-053b-4994-aec5-da4de9c68aba) beside the party-named record already mapped, with the same Magic Kingdom parent and coordinates. The twin was unclaimed, so it could surface as a provider-only card with the same name as the curated show.",
+          "evidence": [
+            {
+              "date": "2026-12-21",
+              "note": "ThemeParks.wiki Magic Kingdom children: SHOW 42054821-053b-4994-aec5-da4de9c68aba named \"Minnie's Wonderful Christmastime Fireworks\" (same parent and coordinates as bb28947d-a747-44f0-ac71-1fa8188f4cee); /live status CLOSED (off-season).",
+              "url": "https://api.themeparks.wiki/v1/entity/42054821-053b-4994-aec5-da4de9c68aba/live"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-21",
+          "kind": "status_changed",
+          "status": "pending_implementation",
+          "episode": 1,
+          "summary": "Phase 15.3 implemented on branch: the twin SHOW is a second ref of the one DWP entry (like Mickey's Once Upon a Christmastime Parade). Seasonal party association and lifecycle rules unchanged.",
+          "decision": "Hold as pending_implementation until the PR is open and reviewed.",
+          "evidence": [
+            {
+              "date": "2026-12-21",
+              "note": "Second SHOW ref on the existing mapping.",
+              "ref": "apps/web/src/lib/themeParksEntertainmentMapping.ts"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trackerId": "DA-0024",
+      "type": "entertainment",
+      "resort": "WDW",
+      "parkId": "mk",
+      "name": "Mickey's Most Merriest Celebration",
+      "topic": "identity",
+      "audit": {
+        "status": "pending_implementation",
+        "episode": 1,
+        "action": "Land the plain-named twin provider mapping (Phase 15.3); resolve once the PR is open and reviewed.",
+        "lastReviewed": "2026-12-21"
+      },
+      "history": [
+        {
+          "date": "2026-12-21",
+          "kind": "opened",
+          "status": "open",
+          "episode": 1,
+          "topic": "identity",
+          "summary": "Provider audit for Candlelight-style duplicates (exact-name only, no fuzzy matching): the provider publishes a plain-named twin SHOW (b036a7e0-07bf-4544-aee0-4fd2d44a670e) beside the party-named record already mapped, with the same Magic Kingdom parent and coordinates. The twin was unclaimed, so it could surface as a provider-only card with the same name as the curated show.",
+          "evidence": [
+            {
+              "date": "2026-12-21",
+              "note": "ThemeParks.wiki Magic Kingdom children: SHOW b036a7e0-07bf-4544-aee0-4fd2d44a670e named \"Mickey's Most Merriest Celebration\" (same parent and coordinates as 767b8357-ce52-4e09-810f-30ee81f8136c); /live status CLOSED (off-season).",
+              "url": "https://api.themeparks.wiki/v1/entity/b036a7e0-07bf-4544-aee0-4fd2d44a670e/live"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-21",
+          "kind": "status_changed",
+          "status": "pending_implementation",
+          "episode": 1,
+          "summary": "Phase 15.3 implemented on branch: the twin SHOW is a second ref of the one DWP entry (like Mickey's Once Upon a Christmastime Parade). Seasonal party association and lifecycle rules unchanged.",
+          "decision": "Hold as pending_implementation until the PR is open and reviewed.",
+          "evidence": [
+            {
+              "date": "2026-12-21",
+              "note": "Second SHOW ref on the existing mapping.",
+              "ref": "apps/web/src/lib/themeParksEntertainmentMapping.ts"
+            }
           ]
         }
       ]

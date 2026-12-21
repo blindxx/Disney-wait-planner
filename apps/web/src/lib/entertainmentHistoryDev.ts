@@ -28,6 +28,7 @@ import type { ThemeParksHistoryDaily, ThemeParksLive, ThemeParksResult, ThemePar
 const HEA = "22b78ed9-a692-47cb-b6a4-6d1224ff67e3";
 const STARLIGHT = "d69261dc-62b8-434c-83bd-93649b43c408";
 const MINNIE_FW = "bb28947d-a747-44f0-ac71-1fa8188f4cee"; // party-associated curated show (MVMCP)
+const MINNIE_FW_TWIN = "42054821-053b-4994-aec5-da4de9c68aba"; // plain-named twin record of the same show (Phase 15.3: second ref of the one entry)
 const BLUEY_SHOW = "95a9cde3-ff1f-40a3-8276-2477ded688f8";
 const BLUEY_ATTR = "888525b0-5a6f-4b8e-9f07-b6a32812b04d";
 const JOIN_SANTA = "418c2111-36d4-4f07-86b2-8058014a263c"; // registered party meet (no Queue-Times record)
@@ -126,7 +127,7 @@ export function runDevHistoryAssistedFilteringCases(): string[] {
   // Seasonal rules, provider-only entries, party-rank override, event browsing
   {
     const place = ENTERTAINMENT_PLACES.find((p) => p.name === "Minnie's Wonderful Christmastime Fireworks")!;
-    const r = normalizeParkEntertainmentShowtimes("mk", liveOf([...quorum(), entry(MINNIE_FW, [])], MK_NOW), MK_NOW, hist({ [MINNIE_FW]: HEA_ROWS }));
+    const r = normalizeParkEntertainmentShowtimes("mk", liveOf([...quorum(), entry(MINNIE_FW, []), entry(MINNIE_FW_TWIN, [])], MK_NOW), MK_NOW, hist({ [MINNIE_FW]: HEA_ROWS, [MINNIE_FW_TWIN]: HEA_ROWS }));
     const e = find(r, place.name);
     check("registry-confirmed party-night show stays visible even with supportive history", hiddenBy(e) && !isEntertainmentHiddenToday(place, "WDW", MK_TODAY, r.entries, MK_NOW));
     const heaPlace = ENTERTAINMENT_PLACES.find((p) => p.name === "Happily Ever After")!;
