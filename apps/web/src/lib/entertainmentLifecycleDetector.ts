@@ -371,14 +371,24 @@ export function historyBackfillObservations(args: {
   refIds: string[];
   evidence: ParkHistoryEvidence | null;
   history: ThemeParksResult<ThemeParksHistoryDaily> | null;
+  /**
+   * Phase 15.5A: whether a ref is part of the show on that resort-local date (run-only seasonal refs are eligible only inside
+   * their run). Default: every ref on every date. A day uses only its eligible refs, so an expired seasonal ref neither adds
+   * activity for, nor blocks, a day in which it was not part of the show.
+   */
+  refEligibleOn?: (entityId: string, date: string) => boolean;
 }): ShowDayObservation[] {
   const { evidence, history, refIds } = args;
   if (!evidence || !evidence.usable || !history || !history.ok || refIds.length === 0) return [];
-  const byRef = refIds.map((id) => history.data.entities.find((e) => e.entityId.toLowerCase() === id.toLowerCase()));
-  if (byRef.some((e) => !e || e.droppedDays > 0)) return [];
+  const eligible = args.refEligibleOn ?? (() => true);
+  const entityOf = (id: string) => history.data.entities.find((e) => e.entityId.toLowerCase() === id.toLowerCase());
   const out: ShowDayObservation[] = [];
   for (const date of evidence.usablePriorDays) {
-    const rows = byRef.map((e) => e!.days.find((d) => d.date === date));
+    const ids = refIds.filter((id) => eligible(id, date));
+    if (ids.length === 0) continue;
+    const ents = ids.map(entityOf);
+    if (ents.some((e) => !e || e.droppedDays > 0)) continue;
+    const rows = ents.map((e) => e!.days.find((d) => d.date === date));
     const performed = rows.some((r) => !!r && isActive(r));
     const dark = rows.every((r) => !!r && !isActive(r) && isDark(r));
     if (!performed && !dark) continue;

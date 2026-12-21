@@ -61,7 +61,7 @@ import { PARK_TO_RESORT } from "./parkMetadata";
 import { effectiveEntertainmentMapping } from "./provisionalMapping";
 import type { ProvisionalAssociation } from "./providerDiscovery";
 import { getPartyNightState } from "./seasonalEvents";
-import { isSeasonalProviderRefOutOfRun } from "./seasonalEntertainmentDisplayNames";
+import { filterEligibleProviderRefs } from "./seasonalEntertainmentDisplayNames";
 import { addDaysToLocalDate, formatResortLocalTime, getResortLocalDate } from "./resortTime";
 import type {
   ThemeParksError,
@@ -469,15 +469,18 @@ export function entryFromMapping(
     return { ...base, status: "unavailable", performances: [], message: SHOWTIME_STATUS_MESSAGES.unavailable, incomplete: true, unrecognizedTypes: [], provider: [] };
   }
   const byId = new Map(live.entries.map((e) => [e.entityId.toLowerCase(), e]));
+  // Phase 15.5A: run-only provider refs outside their confirmed run are not part of the mapping for this date — they add no
+  // showtimes/hours/evidence and their absence is not incompleteness. Every downstream consumer reads `provider` / these refs.
+  const refs = filterEligibleProviderRefs(m.parkId, m.dwpName, m.provider, localDate);
   const provider: EntertainmentShowtimeProviderRef[] = [];
   const raw: ThemeParksShowtime[] = [];
   let anyAbsent = false;
   let anyDropped = false;
   let anyProviderOperating = false;
   const scans: DayActivityScan[] = [];
-  for (const ref of m.provider) {
+  for (const ref of refs) {
     const e = byId.get(ref.entityId.toLowerCase());
-    if (!e && !isSeasonalProviderRefOutOfRun(m.parkId, m.dwpName, ref.entityId, localDate)) anyAbsent = true;
+    if (!e) anyAbsent = true;
     if (e && e.droppedShowtimes > 0) anyDropped = true;
     if (e?.status?.toUpperCase() === "OPERATING") anyProviderOperating = true;
     const showtimes = e?.showtimes ?? [];
@@ -504,14 +507,14 @@ export function entryFromMapping(
   // says it is operating while publishing no times is ambiguous).
   const liveClean =
     payloadCurrent && !payloadStale && !incomplete && !anyProviderOperating &&
-    m.provider.length > 0 && scans.length === m.provider.length &&
+    refs.length > 0 && scans.length === refs.length &&
     scans.every((s) => !s.activeToday && !s.uncertain);
   // Then EVERY ref needs support from one route: the feed extends past today
   // (14.4.1), or ThemeParks history corroborates (14.4.2). History can also
   // veto either route when today's own history row shows activity.
   let inactivityBasis: InactivityBasis | undefined;
   let historyCandidate = false;
-  if (liveClean && !m.provider.some((r) => historyShowsActivityToday(history, r.entityId))) {
+  if (liveClean && !refs.some((r) => historyShowsActivityToday(history, r.entityId))) {
     const allForward = scans.every((s) => s.forwardHorizon);
     if (allForward) {
       inactivityBasis = "forward_horizon";
@@ -519,7 +522,7 @@ export function entryFromMapping(
       historyCandidate = true;
       const todayParty = getPartyNightState(m.parkId, localDate);
       const published = countEntitiesActiveToday(live, resort, localDate) >= MIN_PUBLISHED_ENTITIES_TODAY;
-      const bases = m.provider.map((r, i) => (scans[i].forwardHorizon ? "forward_horizon" as const : published ? historySupportForRef(history, r.entityId, todayParty) : null));
+      const bases = refs.map((r, i) => (scans[i].forwardHorizon ? "forward_horizon" as const : published ? historySupportForRef(history, r.entityId, todayParty) : null));
       if (bases.every((b) => b !== null)) inactivityBasis = bases.includes("history_party") ? "history_party" : bases.includes("history_weekly") ? "history_weekly" : bases.includes("history") ? "history" : "forward_horizon";
     }
   }

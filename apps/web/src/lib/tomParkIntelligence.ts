@@ -22,7 +22,7 @@
 import type { ParkId, ResortId } from "@disney-wait-planner/shared";
 import { PARK_LABELS, PARK_TO_RESORT, isValidParkId } from "./parkMetadata";
 import { addDaysToLocalDate, getResortLocalDate } from "./resortTime";
-import { resolveEntertainmentDisplayName } from "./seasonalEntertainmentDisplayNames";
+import { resolveEntertainmentDisplayName, resolveSeasonalNameLookup, seasonalLookupMessage, type SeasonalNameLookup } from "./seasonalEntertainmentDisplayNames";
 import { isValidIsoCalendarDate } from "./plannerWarnings";
 import { resolveCanonicalIdentity } from "./plannerContextSnapshot";
 import { normalizeKey } from "./plansMatching";
@@ -243,7 +243,17 @@ export interface TomEntertainment {
     meets: TomEventMeetSummary[];
     offerings: TomEventMeetSummary[];
   } | null;
-  requested_show?: { input: string; matched: boolean; names: string[] };
+  requested_show?: {
+    input: string;
+    matched: boolean;
+    names: string[];
+    /**
+     * Phase 15.5A: present when `input` is a seasonal act name (e.g. Canadian Holiday Voyageurs). `in_run`: it is the stage's act today
+     * (normal entries). `before_run` / `outside_confirmed_run`: the act is NOT performing — `entries` is empty (the stage's other acts are
+     * never returned for it); ask for the canonical stage name to see what is on the stage today.
+     */
+    seasonal?: { act: string; canonicalName: string; status: SeasonalNameLookup["status"]; runStart: string | null; runEnd: string | null; message: string };
+  };
   meta: { ok: true; provider_backed: boolean; count: number; hiddenCount: number };
   note: string;
 }
@@ -380,6 +390,7 @@ export function composeTomEntertainment(input: {
   let requested: TomEntertainment["requested_show"];
   let hiddenOut = hidden;
   if (input.show !== undefined) {
+    const seasonal = resolveSeasonalNameLookup(parkId, input.show, today);
     const wantKey = entertainmentKey(input.show, resort);
     const wantNorm = normalizeKey(input.show);
     const matches = (name: string, source: TomEntertainmentSource) =>
@@ -388,6 +399,16 @@ export function composeTomEntertainment(input: {
     hiddenOut = hidden.filter((h) => matches(h.name, h.source));
     const names = [...new Set([...entries.map((e) => e.name), ...hiddenOut.map((h) => h.name)])];
     requested = { input: input.show, matched: names.length > 0, names };
+    if (seasonal) {
+      requested.seasonal = { act: seasonal.displayName, canonicalName: seasonal.canonicalName, status: seasonal.status, runStart: seasonal.runStart, runEnd: seasonal.runEnd, message: seasonalLookupMessage(seasonal) };
+      if (seasonal.status !== "in_run") {
+        // The act is not on the stage today: never answer with the stage's other performances.
+        entries = [];
+        hiddenOut = [];
+        requested.matched = true;
+        requested.names = [seasonal.canonicalName];
+      }
+    }
   }
 
   const meets = input.meets ?? null;

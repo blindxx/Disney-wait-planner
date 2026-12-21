@@ -1390,8 +1390,16 @@ No new dataset, alias table, visibility rule, DB table or env var; `/api/tom/{as
   "Canadian Holiday Voyageurs" only inside its confirmed resort-local window (2026-11-27–12-30, Disney Parks Blog "Each day of the
   festival"); otherwise the canonical name. Presentation only — `entry.name`/ids/lookups stay canonical, pages use
   `getEntertainmentDisplayNameAt`, Tom entries carry `displayName` beside canonical `name`. The run-only Voyageurs record's
-  absence outside the run is not incompleteness (`isSeasonalProviderRefOutOfRun`, used by `entryFromMapping`); inside the run
-  a missing ref still is. The stage has NO festival association (year-round, so lifecycle tracking stays active). Other acts
+  absence outside the run is not incompleteness; inside the run a missing ref still is. ONE shared resolver decides ref
+  eligibility per resort-local date (`filterEligibleProviderRefs` / `isSeasonalProviderRefOutOfRun`): `entryFromMapping` drops
+  an out-of-run ref entirely, so showtimes, operating hours, inactivity evidence (`confirmedNoActivityToday`, forward horizon,
+  history support) and lifecycle classification (`entry.provider`) never see it, and `historyBackfillObservations` takes a
+  per-date `refEligibleOn` (a day uses only its eligible refs, so an expired ref neither adds activity nor blocks a valid day).
+  New consumers of a mapping's `provider` refs must go through it. An EXPLICIT lookup by a seasonal act name
+  (`resolveSeasonalNameLookup`: display name or provider spelling, never the canonical stage name) outside its confirmed run
+  returns NO entries (never the stage's other act) and `requested_show.seasonal` `{status: in_run | before_run |
+  outside_confirmed_run, runStart, runEnd, message}` on both `/api/tom/entertainment` and `/api/tom/showtimes` (the latter makes no
+  provider fetch); the canonical stage name/alias keeps returning the stage. Planner/identity alias matching is unchanged. The stage has NO festival association (year-round, so lifecycle tracking stays active). Other acts
   on the stage (e.g. The Gabie Country Band, announced Jan 13–Feb 21, 2027) are different performances: no alias, no
   record, never inferred; a new run needs a new record with an official source. Tracker: DA-0025.
   DEV: `runDevSeasonalEntertainmentDisplayNameCases()` (`seasonalEntertainmentDisplayNamesDev.ts`).

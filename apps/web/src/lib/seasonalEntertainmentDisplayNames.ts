@@ -25,6 +25,8 @@ export type SeasonalEntertainmentDisplayName = {
   /** Exact canonical catalog name (ENTERTAINMENT_PLACES). */
   canonicalName: string;
   displayName: string;
+  /** Exact act names an explicit lookup may use for this seasonal run (display name + provider spellings); matched by normalized text only. */
+  lookupNames: string[];
   /** Provider SHOW ids that exist only for the run (lowercase). */
   providerEntityIds: string[];
   seasonYear: number;
@@ -42,6 +44,7 @@ export const SEASONAL_ENTERTAINMENT_DISPLAY_NAMES: SeasonalEntertainmentDisplayN
     parkId: "epcot",
     canonicalName: "Entertainment at Canada Mill Stage",
     displayName: "Canadian Holiday Voyageurs",
+    lookupNames: ["Canadian Holiday Voyageurs", "Canada Pavilion – Canadian Holiday Voyageurs"],
     providerEntityIds: ["ec3e507a-86a4-4a87-9fff-457893613ed7"],
     seasonYear: 2026,
     startDate: "2026-11-27",
@@ -68,6 +71,49 @@ export function isSeasonalProviderRefOutOfRun(parkId: ParkId, canonicalName: str
   const id = entityId.toLowerCase();
   const own = recordsFor(parkId, canonicalName).filter((r) => r.providerEntityIds.includes(id));
   return own.length > 0 && !own.some((r) => localDate >= r.startDate && localDate <= r.endDate);
+}
+
+/** Refs usable on `localDate`: run-only provider refs outside their run are dropped (no activity, no absence, no hours, no evidence). */
+export function filterEligibleProviderRefs<T extends { entityId: string }>(parkId: ParkId, canonicalName: string, refs: readonly T[], localDate: string): T[] {
+  return refs.filter((r) => !isSeasonalProviderRefOutOfRun(parkId, canonicalName, r.entityId, localDate));
+}
+
+const norm = (v: string): string => v.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+
+export type SeasonalLookupStatus = "in_run" | "before_run" | "outside_confirmed_run";
+export interface SeasonalNameLookup {
+  displayName: string;
+  canonicalName: string;
+  status: SeasonalLookupStatus;
+  /** Window of the current/next/last recorded run (the one that explains `status`); null when none is recorded. */
+  runStart: string | null;
+  runEnd: string | null;
+}
+
+/**
+ * Explicit lookup by a seasonal act name (display name or provider spelling), NOT the canonical stage name. Null when `input` is not a
+ * seasonal act name of this park. `in_run`: the act is the stage's act today. Otherwise the act is not performing on the stage:
+ * `before_run` (a later run is recorded) or `outside_confirmed_run` (every recorded run has ended; nothing is inferred for new ones).
+ */
+export function resolveSeasonalNameLookup(parkId: ParkId, input: string, localDate: string): SeasonalNameLookup | null {
+  const want = norm(input);
+  if (!want) return null;
+  const recs = SEASONAL_ENTERTAINMENT_DISPLAY_NAMES.filter((r) => r.parkId === parkId && r.lookupNames.some((n) => norm(n) === want));
+  if (recs.length === 0) return null;
+  const base = { displayName: recs[0].displayName, canonicalName: recs[0].canonicalName };
+  const live = recs.find((r) => localDate >= r.startDate && localDate <= r.endDate);
+  if (live) return { ...base, status: "in_run", runStart: live.startDate, runEnd: live.endDate };
+  const next = recs.filter((r) => r.startDate > localDate).sort((a, b) => (a.startDate < b.startDate ? -1 : 1))[0];
+  if (next) return { ...base, status: "before_run", runStart: next.startDate, runEnd: next.endDate };
+  const last = recs.filter((r) => r.endDate < localDate).sort((a, b) => (a.endDate < b.endDate ? 1 : -1))[0];
+  return { ...base, status: "outside_confirmed_run", runStart: last?.startDate ?? null, runEnd: last?.endDate ?? null };
+}
+
+/** Tom-facing sentence for a seasonal act lookup (shared with the showtimes lookup). */
+export function seasonalLookupMessage(l: SeasonalNameLookup): string {
+  if (l.status === "in_run") return `${l.displayName} is the act on ${l.canonicalName} during its confirmed run (${l.runStart} to ${l.runEnd}).`;
+  if (l.status === "before_run") return `${l.displayName} is not performing today: its confirmed run is ${l.runStart} to ${l.runEnd}. Ask for ${l.canonicalName} to see what is on that stage today.`;
+  return `${l.displayName} is not performing today: no confirmed run covers today${l.runEnd ? ` (its last recorded run ended ${l.runEnd})` : ""}, and no new run is assumed. Ask for ${l.canonicalName} to see what is on that stage today.`;
 }
 
 export function validateSeasonalEntertainmentDisplayNames(records: readonly SeasonalEntertainmentDisplayName[] = SEASONAL_ENTERTAINMENT_DISPLAY_NAMES): string[] {

@@ -33,6 +33,7 @@
 
 import type { ParkId, ResortId } from "@disney-wait-planner/shared";
 import { getResortLocalDate } from "./resortTime";
+import { resolveSeasonalNameLookup, seasonalLookupMessage, type SeasonalNameLookup } from "./seasonalEntertainmentDisplayNames";
 import { PARK_LABELS, PARK_TO_RESORT, isValidParkId } from "./parkMetadata";
 import { comparePlannerDateToResortToday } from "./resortTime";
 import { resolveCanonicalIdentity } from "./plannerContextSnapshot";
@@ -481,6 +482,8 @@ export interface TomShowtimesLookupShow {
   matched: boolean;
   /** Canonical DWP name when matched. */
   name: string | null;
+  /** Phase 15.5A: set when `input` is a seasonal act name; `before_run` / `outside_confirmed_run` means the act is not performing today (no entries are returned). */
+  seasonal?: { act: string; canonicalName: string; status: "in_run" | "before_run" | "outside_confirmed_run"; runStart: string | null; runEnd: string | null; message: string };
 }
 
 export interface TomShowtimesLookup {
@@ -542,14 +545,20 @@ export async function lookupTomParkShowtimes(
 
   let wanted = mappedEntertainmentIdentities(park, resort);
   let requested: TomShowtimesLookupShow | undefined;
+  let seasonal: SeasonalNameLookup | null = null;
   if (typeof showInput === "string") {
     const key = resolveCanonicalIdentity(showInput.trim(), "entertainment", resort, "");
     const hit = wanted.has(key);
     wanted = hit ? new Set([key]) : new Set();
+    seasonal = resolveSeasonalNameLookup(park, showInput.trim(), localDate);
+    if (seasonal && seasonal.status !== "in_run") wanted = new Set(); // the act is not on its stage today: no provider fetch, no other act's times
     const name = hit
       ? ENTERTAINMENT_PLACES.find((pl) => pl.parkId === park && resolveCanonicalIdentity(pl.name, "entertainment", resort, "") === key)?.name ?? null
       : null;
     requested = { input: showInput.trim(), matched: hit && name !== null, name };
+    if (seasonal) {
+      requested.seasonal = { act: seasonal.displayName, canonicalName: seasonal.canonicalName, status: seasonal.status, runStart: seasonal.runStart, runEnd: seasonal.runEnd, message: seasonalLookupMessage(seasonal) };
+    }
   }
 
   let entry: ShowtimeParkEntry | null = null;
