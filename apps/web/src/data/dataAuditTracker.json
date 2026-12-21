@@ -1669,6 +1669,62 @@
           ]
         }
       ]
+    },
+    {
+      "trackerId": "DA-0025",
+      "type": "entertainment",
+      "resort": "WDW",
+      "parkId": "epcot",
+      "name": "Entertainment at Canada Mill Stage",
+      "topic": "identity",
+      "audit": {
+        "status": "pending_implementation",
+        "episode": 1,
+        "action": "Land the one-identity Canada Mill Stage (Phase 15.5A); resolve once the PR is open and reviewed.",
+        "lastReviewed": "2026-12-21"
+      },
+      "history": [
+        {
+          "date": "2026-12-21",
+          "kind": "opened",
+          "status": "open",
+          "episode": 1,
+          "topic": "identity",
+          "summary": "EPCOT's Canada stage appeared as two cards during the 2026 Holidays run: the provider publishes the year-round stage record and a run-only \"Canada Pavilion – Canadian Holiday Voyageurs\" SHOW with identical showtimes (3:25, 4:35, 5:35 PM). Neither was in the catalog; both were provider-only.",
+          "evidence": [
+            {
+              "date": "2026-12-21",
+              "note": "ThemeParks.wiki /live: SHOWs 6e70f3fb-faab-41b1-8d26-b85d1c5cfa26 and ec3e507a-86a4-4a87-9fff-457893613ed7, both OPERATING with identical performance times, same EPCOT parent, adjacent coordinates.",
+              "url": "https://api.themeparks.wiki/v1/entity/ec3e507a-86a4-4a87-9fff-457893613ed7/live"
+            },
+            {
+              "date": "2026-12-21",
+              "note": "Disney's Canada Pavilion page names the venue \"Entertainment at Canada Mill Stage\" and lists the Canadian Holiday Voyageurs at 3:25, 4:35 and 5:35 PM (no run dates); it separately lists The Gabie Country Band, January 13 through February 21, 2027 (not folded into the stage).",
+              "url": "https://disneyworld.disney.go.com/entertainment/epcot/canada-pavilion-entertainment/"
+            },
+            {
+              "date": "2026-12-21",
+              "note": "Disney Parks Blog: \"Canada Pavilion – Canadian Holiday Voyageurs\" among storytellers performing \"Each day of the festival\"; festival November 27 – December 30, 2026.",
+              "url": "https://disneyparksblog.com/wdw/epcot-festival-of-the-holidays-dates-details/"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-21",
+          "kind": "status_changed",
+          "status": "pending_implementation",
+          "episode": 1,
+          "summary": "Phase 15.5A implemented on branch: one regular catalog identity with both provider SHOWs mapped, aliases for the act/provider spellings, and a date-aware display name (Canadian Holiday Voyageurs, 2026-11-27 – 2026-12-30) in seasonalEntertainmentDisplayNames.ts. No festival association (year-round stage stays lifecycle-tracked); other acts on the stage are never inferred.",
+          "decision": "Hold as pending_implementation until the PR is open and reviewed.",
+          "evidence": [
+            {
+              "date": "2026-12-21",
+              "note": "Catalog entry, mapping, display-name record and DEV cases.",
+              "ref": "apps/web/src/lib/seasonalEntertainmentDisplayNames.ts"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

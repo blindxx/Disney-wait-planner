@@ -1376,6 +1376,29 @@ No new dataset, alias table, visibility rule, DB table or env var; `/api/tom/{as
   response had `meta.provider_backed === true`; add `dwp_queue_times` when the entertainment response's `attributions` include
   Queue-Times; keep `dwp_seasonal_events` / `dwp_performances` for registry/official-only answers.
 
+### QA repair (Phase 15.5A)
+
+- **Full published schedules.** `getPublishedFullSchedule(…, { includePast: true })` (Tom `/api/tom/performances?full=1`
+  only) lists every date of an in-progress/upcoming season, past ones included, with each group split into
+  `pastDates`/`upcomingDates` (+ counts) and `omittedPastDates: 0`. The default (All Entertainment cards) is unchanged:
+  remaining dates only, earlier ones counted in `omittedPastDates`. Ended seasons are excluded either way.
+- **Canada Mill Stage identity.** ONE regular catalog identity, "Entertainment at Canada Mill Stage" (Disney's own venue
+  heading), mapped to BOTH verified provider SHOWs (`6e70f3fb-…` year-round stage record, `ec3e507a-…` "Canada Pavilion –
+  Canadian Holiday Voyageurs", identical showtimes, verified 2026-12-21; the stage's provider-location row was removed).
+  Aliases (`canadian holiday voyageurs`, `canada pavilion canadian holiday voyageurs`, `canada mill stage`, …) fold into it.
+  `seasonalEntertainmentDisplayNames.ts` is the entertainment counterpart of `seasonalAttractionOverlays.ts`: a record shows
+  "Canadian Holiday Voyageurs" only inside its confirmed resort-local window (2026-11-27–12-30, Disney Parks Blog "Each day of the
+  festival"); otherwise the canonical name. Presentation only — `entry.name`/ids/lookups stay canonical, pages use
+  `getEntertainmentDisplayNameAt`, Tom entries carry `displayName` beside canonical `name`. The run-only Voyageurs record's
+  absence outside the run is not incompleteness (`isSeasonalProviderRefOutOfRun`, used by `entryFromMapping`); inside the run
+  a missing ref still is. The stage has NO festival association (year-round, so lifecycle tracking stays active). Other acts
+  on the stage (e.g. The Gabie Country Band, announced Jan 13–Feb 21, 2027) are different performances: no alias, no
+  record, never inferred; a new run needs a new record with an official source. Tracker: DA-0025.
+  DEV: `runDevSeasonalEntertainmentDisplayNameCases()` (`seasonalEntertainmentDisplayNamesDev.ts`).
+- **Tom chat retry.** When a failed/rate-limited request restores the question to the input, `submitQuestion` removes that
+  question's user bubble by message id (`dropFailedQuestionMessage`, `tomChatRetry.ts`), only in the existing same-session,
+  same-identity restore branch; successful turns and other sessions' histories are untouched. DEV: `runDevTomChatRetryCases()`.
+
 ### Link Preview service
 
 `/api/link-preview` performs server-side metadata fetching. Preserve:

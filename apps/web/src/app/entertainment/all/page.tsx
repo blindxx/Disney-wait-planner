@@ -48,6 +48,7 @@ import { PARTIAL_SHOWTIMES_NOTE } from "../../../lib/entertainmentShowtimes";
 import { getSettingsDefaults } from "../../../lib/settingsDefaults";
 import { isValidParkId, PARK_TO_RESORT } from "../../../lib/parkMetadata";
 import { getResortLocalDate } from "../../../lib/resortTime";
+import { getEntertainmentDisplayNameAt } from "../../../lib/entertainmentDisplayName";
 import { getPublishedFullSchedule, getPublishedScheduleLines, type PublishedFullSeason } from "../../../lib/publishedPerformanceSchedule";
 import { applyAllEntertainmentSeasonalVisibility, getOffSeasonCuratedEntertainment, makeOffSeasonEntry } from "../../../lib/seasonalVisibility";
 import { filterProviderOnlyHiddenEntries } from "../../../lib/providerOnlyLifecycle";
@@ -253,10 +254,12 @@ function AllEntertainmentCard({
   const fullSchedule = entry.source === "curated" ? getPublishedFullSchedule(entry.showtime.parkId, entry.name, now) : null;
   const scheduleId = showtimesRegionId(`schedule:${entry.id}`);
 
+  const shownName = entry.source === "curated" ? getEntertainmentDisplayNameAt(entry.showtime.parkId, entry.name, now) : entry.name;
+
   return (
     <div className="entertainment-card">
       <div
-        title={entry.name}
+        title={shownName}
         style={{
           fontWeight: 600,
           fontSize: "15px",
@@ -269,7 +272,7 @@ function AllEntertainmentCard({
           overflowWrap: "anywhere",
         }}
       >
-        {entry.name}
+        {shownName}
       </div>
       {(locationLabel || nonOperating) && (
         <div style={{ fontSize: "13px", lineHeight: "1.3", color: "var(--text-muted)", marginTop: "2px" }}>

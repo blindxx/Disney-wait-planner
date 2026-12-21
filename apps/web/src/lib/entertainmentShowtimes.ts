@@ -61,6 +61,7 @@ import { PARK_TO_RESORT } from "./parkMetadata";
 import { effectiveEntertainmentMapping } from "./provisionalMapping";
 import type { ProvisionalAssociation } from "./providerDiscovery";
 import { getPartyNightState } from "./seasonalEvents";
+import { isSeasonalProviderRefOutOfRun } from "./seasonalEntertainmentDisplayNames";
 import { addDaysToLocalDate, formatResortLocalTime, getResortLocalDate } from "./resortTime";
 import type {
   ThemeParksError,
@@ -476,7 +477,7 @@ export function entryFromMapping(
   const scans: DayActivityScan[] = [];
   for (const ref of m.provider) {
     const e = byId.get(ref.entityId.toLowerCase());
-    if (!e) anyAbsent = true;
+    if (!e && !isSeasonalProviderRefOutOfRun(m.parkId, m.dwpName, ref.entityId, localDate)) anyAbsent = true;
     if (e && e.droppedShowtimes > 0) anyDropped = true;
     if (e?.status?.toUpperCase() === "OPERATING") anyProviderOperating = true;
     const showtimes = e?.showtimes ?? [];

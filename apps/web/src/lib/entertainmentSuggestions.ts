@@ -212,6 +212,10 @@ export const ENTERTAINMENT_PLACES: EntertainmentPlace[] = [
 
   // ---- EPCOT ----
   { name: "Luminous The Symphony of Us", resort: "WDW", location: "EPCOT", parkId: "epcot", land: "World Showcase", availabilityType: "regular" },
+  // Phase 15.5A: the Canada Mill Stage is ONE regular identity (Disney's venue heading). During the confirmed 2026 holiday run it is
+  // DISPLAYED as "Canadian Holiday Voyageurs" (seasonalEntertainmentDisplayNames.ts); other acts on the stage are never inferred.
+  // No festival association: it is a year-round stage, so lifecycle tracking stays active.
+  { name: "Entertainment at Canada Mill Stage", resort: "WDW", location: "EPCOT", parkId: "epcot", land: "World Showcase", availabilityType: "regular" },
   { name: "Candlelight Processional", resort: "WDW", location: "EPCOT", parkId: "epcot", land: "World Showcase", availabilityType: "seasonal", availabilityTheme: "christmas" },
   { name: "JOYFUL! A Celebration of the Season", resort: "WDW", location: "EPCOT", parkId: "epcot", land: "World Showcase", availabilityType: "seasonal", availabilityTheme: "christmas" },
   // Phase 14.5B: Disney on Broadway Concert Series (America Gardens Theatre) — a festival concert run, associated with the
@@ -375,6 +379,10 @@ const ENTERTAINMENT_ALIASES: Record<string, string> = {
   "minnies fireworks": "minnies wonderful christmastime fireworks",
   "most merriest celebration": "mickeys most merriest celebration",
   "oogie boogie parade": "frightfully fun parade",
+  "canada mill stage": "entertainment at canada mill stage",
+  "canadian holiday voyageurs": "entertainment at canada mill stage",
+  "canada pavilion canadian holiday voyageurs": "entertainment at canada mill stage",
+  "canada pavilion entertainment": "entertainment at canada mill stage",
   "luminous": "luminous the symphony of us",
   "symphony of us": "luminous the symphony of us",
   "luminous symphony": "luminous the symphony of us",

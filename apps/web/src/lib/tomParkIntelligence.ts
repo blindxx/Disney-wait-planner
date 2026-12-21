@@ -22,6 +22,7 @@
 import type { ParkId, ResortId } from "@disney-wait-planner/shared";
 import { PARK_LABELS, PARK_TO_RESORT, isValidParkId } from "./parkMetadata";
 import { addDaysToLocalDate, getResortLocalDate } from "./resortTime";
+import { resolveEntertainmentDisplayName } from "./seasonalEntertainmentDisplayNames";
 import { isValidIsoCalendarDate } from "./plannerWarnings";
 import { resolveCanonicalIdentity } from "./plannerContextSnapshot";
 import { normalizeKey } from "./plansMatching";
@@ -152,7 +153,10 @@ export interface TomEntertainmentOfficial {
 
 export interface TomEntertainmentEntry {
   id: string;
+  /** Canonical identity name (stable; use for lookups). */
   name: string;
+  /** What DWP's pages show today: the seasonal display name inside a confirmed run (Phase 15.5A), otherwise `name`. */
+  displayName: string;
   source: TomEntertainmentSource;
   /** Where in the park (catalog land / explicit provider location table); null = unknown, never guessed. */
   land: string | null;
@@ -267,6 +271,8 @@ function summarizeEntry(entry: AllEntertainmentEntry, parkId: ParkId, resort: Re
   return {
     id: entry.id,
     name: entry.name,
+    // Phase 15.5A: seasonal display name of a curated identity (e.g. Canadian Holiday Voyageurs); `name` stays canonical.
+    displayName: entry.source === "curated" ? resolveEntertainmentDisplayName(parkId, entry.name, today) : entry.name,
     source,
     land: entry.land,
     venue: entry.venue,
@@ -645,7 +651,7 @@ export interface TomPublishedShow {
   days: TomPublishedDay[];
   /** Next CONFIRMED performance after the last requested date (recorded days only; never extrapolated). */
   next: { date: string; times: string[]; performers: string[] } | null;
-  /** In-progress/upcoming seasons grouped by identical performers/times (only with full=1). */
+  /** In-progress/upcoming seasons grouped by identical performers/times (only with full=1); includes past dates of the current season (Phase 15.5A). */
   fullSchedule?: PublishedFullSeason[] | null;
 }
 
@@ -717,7 +723,7 @@ export function getTomPublishedPerformances(input: { park?: unknown; show?: unkn
       })),
       days,
       next: next ? { date: next.date, times: next.result.times, performers: next.result.performers } : null,
-      ...(full ? { fullSchedule: getPublishedFullSchedule(park, name, instant) } : {}),
+      ...(full ? { fullSchedule: getPublishedFullSchedule(park, name, instant, undefined, { includePast: true }) } : {}),
     };
   });
   return {

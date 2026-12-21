@@ -259,6 +259,15 @@ export async function runDevTomParkIntelligenceCases(): Promise<string[]> {
   const fullOn = getTomPublishedPerformances({ park: "epcot", show: "Disney on Broadway Concert Series", full: "1" }, { instant: NOW });
   const fullOff = getTomPublishedPerformances({ park: "epcot", show: "Disney on Broadway Concert Series" }, { instant: NOW });
   check("perf: full=1 adds the grouped schedule; default omits it", fullOn.ok && fullOn.data.shows[0].fullSchedule !== undefined && (fullOn.data.shows[0].fullSchedule?.length ?? 0) > 0 && fullOff.ok && fullOff.data.shows[0].fullSchedule === undefined);
+  // Phase 15.5A: full=1 includes the current season's past dates (All Entertainment's remaining-date default is unchanged: see publishedPerformanceSchedule cases).
+  const mid = getTomPublishedPerformances({ park: "epcot", show: "Candlelight Processional", full: "1" }, { instant: NOW });
+  const midSeason = mid.ok ? mid.data.shows[0].fullSchedule?.[0] : undefined;
+  check("perf 15.5A: full=1 for an in-progress season lists past AND upcoming dates (Candlelight Dec 9: 34 dates, 12 past, 22 upcoming, none omitted)",
+    !!midSeason && midSeason.status === "in_progress" && midSeason.omittedPastDates === 0 && midSeason.groups.reduce((n, g) => n + g.count, 0) === 34 &&
+    midSeason.groups.reduce((n, g) => n + (g.pastCount ?? 0), 0) === 12 && midSeason.groups.reduce((n, g) => n + (g.upcomingCount ?? 0), 0) === 22 &&
+    midSeason.groups[0].dates === "Nov 27–28" && midSeason.groups[0].pastDates === "Nov 27–28" && midSeason.groups[0].upcomingDates === "");
+  const upc = getTomPublishedPerformances({ park: "epcot", show: "Disney on Broadway Concert Series", full: "1" }, { instant: NOW });
+  check("perf 15.5A: full=1 for an upcoming season is unchanged in substance (all 46 dates upcoming)", upc.ok && (upc.data.shows[0].fullSchedule?.[0]?.groups.reduce((n, g) => n + (g.upcomingCount ?? 0), 0) ?? 0) === 46);
   check("perf: next confirmed performance is recorded-days only", fullOff.ok && fullOff.data.shows[0].next?.date === "2027-01-15");
   const dateOnly = PUBLISHED_PERFORMANCE_SCHEDULES.find((r) => r.name === "Eat to the Beat Concert Series")!;
   const dateOnlyDay = getTomPublishedPerformances({ park: "epcot", show: dateOnly.name, date: dateOnly.days[0].date }, { instant: NOW });
