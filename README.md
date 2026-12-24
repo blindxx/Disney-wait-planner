@@ -178,6 +178,8 @@ sanitized findings are exported). One-time setup (no values are committed):
 The ChatGPT audit must check `completeness.complete`, `generatedAt` age (`staleAfterHours`, 48) and a failed/missing
 latest run before trusting the snapshot. The job holds no production write access; nothing here changes catalogs,
 the tracker or `audit_status`.
+A run retries only HTTP 502/503/504, network errors and timeouts (3 attempts, 30s then 60s apart). If all fail, or on any
+other error, the run fails and the last published snapshot stays as it was.
 
 **Lifecycle snapshot dispatch (Phase 14.5E; Vercel Schedules are authoritative since Phase 14.9)**
 

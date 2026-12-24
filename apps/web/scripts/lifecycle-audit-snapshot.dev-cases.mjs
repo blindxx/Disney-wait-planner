@@ -1,5 +1,10 @@
 // Phase 14.5E-B1 DEV checks (run manually; no test framework):
 //   node apps/web/scripts/lifecycle-audit-snapshot.dev-cases.mjs   -> prints failing labels, exits 1 on any failure
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { SnapshotError, assertNoSecret, buildSnapshot, discoveryFindingId, eventId, parseAuditResponse, parsePreviousSnapshot, sanitizeEvidence } from "./lifecycle-audit-snapshot.lib.mjs";
 
 const NOW = Date.parse("2026-11-19T12:00:00Z");
@@ -13,6 +18,74 @@ const body = (events = [ev()], meta = {}, findings = [], catalog = {}, discovery
     discovery: { available: true, limit: 1000, returned: discovery.length, total: discovery.length, truncated: false, ...disc }, ...meta },
 });
 const throws = (fn) => { try { fn(); return false; } catch (e) { return e instanceof SnapshotError; } };
+
+// ---- Fetch retries: the real CLI in a child process, with fetch scripted and backoff waits recorded, not slept. ----
+const CLI = fileURLToPath(new URL("./lifecycle-audit-snapshot.mjs", import.meta.url));
+const FAKE_KEY = "dev-retry-key-123";
+const FAKE_HOST = "audit.invalid";
+const PRELOAD = `
+const steps = JSON.parse(process.env.FAKE_STEPS);
+const realSetTimeout = globalThis.setTimeout;
+globalThis.setTimeout = (fn, ms, ...a) => ms >= 1000 ? (process.stderr.write("DELAY " + ms + "\\n"), realSetTimeout(fn, 0, ...a)) : realSetTimeout(fn, ms, ...a);
+globalThis.fetch = async () => {
+  process.stderr.write("CALL\\n");
+  const step = steps.shift();
+  const secretish = process.env.DWP_AUDIT_BASE_URL + " " + process.env.DWP_LIFECYCLE_AUDIT_API_KEY;
+  if (step === "network") throw new TypeError("fetch failed " + secretish);
+  if (step === "timeout") throw new DOMException("aborted " + secretish, "TimeoutError");
+  const headers = { "content-type": step === "html" ? "text/html" : "application/json" };
+  if (step === "body-drop") return new Response(new ReadableStream({ start: (c) => c.error(new TypeError("terminated")) }), { headers });
+  if (typeof step === "number") return new Response(secretish, { status: step, headers });
+  const ok = JSON.parse(process.env.FAKE_BODY);
+  ok.meta.generatedAt = new Date().toISOString();
+  if (step === "meta-not-ok") ok.meta.ok = false;
+  if (step === "catalog-unavailable") ok.meta.catalog.available = false;
+  return new Response(step === "bad-json" ? "{" : JSON.stringify(ok), { headers });
+};
+`;
+const PREVIOUS = `${JSON.stringify({ schemaVersion: 1, events: [] })}\n`;
+
+function runCli(steps, env = {}) {
+  const dir = mkdtempSync(join(tmpdir(), "dwp-snapshot-"));
+  try {
+    const out = join(dir, "snapshot.json");
+    writeFileSync(out, PREVIOUS);
+    const r = spawnSync(process.execPath, ["--import", `data:text/javascript,${encodeURIComponent(PRELOAD)}`, CLI, "--out", out], {
+      encoding: "utf8", timeout: 20_000,
+      env: { ...process.env, DWP_AUDIT_BASE_URL: `https://${FAKE_HOST}`, DWP_LIFECYCLE_AUDIT_API_KEY: FAKE_KEY, FAKE_STEPS: JSON.stringify(steps), FAKE_BODY: JSON.stringify(body()), ...env },
+    });
+    const output = `${r.stdout}${r.stderr}`;
+    return {
+      code: r.status,
+      output,
+      calls: (output.match(/^CALL$/gm) ?? []).length,
+      delays: [...output.matchAll(/^DELAY (\d+)$/gm)].map((m) => Number(m[1])).join(","),
+      preserved: readFileSync(out, "utf8") === PREVIOUS && !existsSync(`${out}.tmp`),
+      leaked: output.includes(FAKE_KEY) || output.includes(FAKE_HOST),
+    };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+function retryCases(check) {
+  for (const step of [502, 503, 504, "network", "timeout", "body-drop"]) {
+    const r = runCli([step, "ok"]);
+    check(`transient ${step} is retried once after 30s and recovers`, r.code === 0 && r.calls === 2 && r.delays === "30000" && !r.preserved && !r.leaked && r.output.includes("attempt 1/3 failed"));
+  }
+  const late = runCli([503, "network", "ok"]);
+  check("third attempt can recover, with 30s then 60s backoff", late.code === 0 && late.calls === 3 && late.delays === "30000,60000" && !late.preserved && !late.leaked);
+  const out = runCli([503, 504, "timeout", "ok"]);
+  check("exhaustion stops at 3 attempts, exits 1 and preserves the previous snapshot", out.code === 1 && out.calls === 3 && out.delays === "30000,60000" && out.preserved && !out.leaked && out.output.includes("after 3 attempts (last: timeout)"));
+  for (const step of [301, 400, 401, 403, 404, 500, "html", "bad-json", "meta-not-ok", "catalog-unavailable"]) {
+    const r = runCli([step, "ok"]);
+    check(`${step} fails immediately and preserves the previous snapshot`, r.code === 1 && r.calls === 1 && r.delays === "" && r.preserved && !r.leaked);
+  }
+  for (const [label, env] of [["missing key", { DWP_LIFECYCLE_AUDIT_API_KEY: "" }], ["non-https base URL", { DWP_AUDIT_BASE_URL: `http://${FAKE_HOST}` }], ["unusable key header", { DWP_LIFECYCLE_AUDIT_API_KEY: `${FAKE_KEY}\nx` }]]) {
+    const r = runCli(["ok"], env);
+    check(`configuration error (${label}) fails without any request`, r.code === 1 && r.calls === 0 && r.delays === "" && r.preserved && !r.leaked);
+  }
+}
 
 export function runDevLifecycleAuditSnapshotCases() {
   const failures = [];
@@ -101,6 +174,8 @@ export function runDevLifecycleAuditSnapshotCases() {
   check("catalog and entertainment content are unchanged by the discovery additions", d4.events.length === 1 && d4.catalogFindings.length === 0 && d4.schemaVersion === 1);
   check("a pre-14.8D snapshot (no discoveryFindings) is accepted and upgraded additively; malformed discoveryFindings refuse overwrite", buildSnapshot(parsePreviousSnapshot({ schemaVersion: 1, events: [{ eventId: "a", firstSeenAt: t1 }] }), pd, t2).discoveryFindings.length === 1 && throws(() => parsePreviousSnapshot({ schemaVersion: 1, events: [], discoveryFindings: [{}] })) && throws(() => parsePreviousSnapshot({ schemaVersion: 1, events: [], discoveryFindings: "x" })));
   check("secret guard covers discovery findings", throws(() => assertNoSecret(buildSnapshot(null, parseAuditResponse(body([ev()], {}, [], {}, [df({ providerName: "leakysecretkey2" })]), NOW), t1), "leakysecretkey2")));
+
+  retryCases(check);
   return failures;
 }
 

@@ -963,7 +963,8 @@ It is a findings export only: not a tracker, registry or catalog, and it never e
 - **Completeness/freshness**: API `meta` carries `generatedAt`, `eventLimit`, `eventsReturned`,
   `unreviewedTotal`, `eventsTruncated` (`?limit=` 1..1000, default 200). Events are retained additively
   (`firstSeenAt`/`lastSeenAt`/`inLatestFetch`); truncation publishes `complete: false` and fails the run;
-  any API/auth/network/validation failure writes nothing (exit 1). Consumers must check `complete`, `generatedAt`
+  any API/auth/network/validation failure writes nothing (exit 1). Only HTTP 502/503/504, network errors and timeouts
+  are retried (3 attempts, 30 s then 60 s); auth, configuration, redirect, other-status and validation failures are not. Consumers must check `complete`, `generatedAt`
   age and run status. DEV checks: `node apps/web/scripts/lifecycle-audit-snapshot.dev-cases.mjs`.
 
 ## Entertainment catalog reconciliation (Phase 14.6A)
