@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "note": "Read-only sanitized export of /api/catalog/lifecycle-audit for the monthly Data Audit. Findings only: never a catalog, tracker or visibility decision. Reconcile via a reviewed PR against dataAuditTracker.json / entertainmentLifecycleRegistry.json.",
-  "generatedAt": "2026-12-27T09:11:16.219Z",
-  "fetchedAt": "2026-12-27T09:11:16.255Z",
+  "generatedAt": "2026-12-28T09:11:17.789Z",
+  "fetchedAt": "2026-12-28T09:11:17.862Z",
   "staleAfterHours": 48,
   "completeness": {
     "eventLimit": 1000,
@@ -92,7 +92,7 @@
         "an automatic hide is provisional until the scheduled research audit verifies it"
       ],
       "firstSeenAt": "2026-12-07T09:11:12.394Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -120,7 +120,7 @@
         "provider silence alone cannot hide a show; a secondary history evaluation was requested"
       ],
       "firstSeenAt": "2026-12-06T09:11:09.842Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -148,7 +148,7 @@
         "provider silence alone cannot hide a show; a secondary history evaluation was requested"
       ],
       "firstSeenAt": "2026-11-27T09:01:49.252Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -176,7 +176,7 @@
         "provider silence alone cannot hide a show; a secondary history evaluation was requested"
       ],
       "firstSeenAt": "2026-11-26T09:01:51.873Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     }
   ],
@@ -194,7 +194,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -215,7 +215,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -228,7 +228,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -249,7 +249,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -262,7 +262,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -283,7 +283,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -296,7 +296,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -317,7 +317,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -330,7 +330,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -351,7 +351,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -364,7 +364,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -385,7 +385,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -398,7 +398,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -419,7 +419,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -432,7 +432,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -453,7 +453,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -466,7 +466,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-10",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -487,7 +487,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-10T09:11:14.935Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -500,7 +500,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -521,7 +521,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -534,7 +534,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -555,7 +555,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -568,7 +568,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -589,7 +589,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -602,7 +602,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -623,7 +623,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -636,7 +636,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -657,7 +657,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -670,7 +670,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -691,7 +691,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -704,7 +704,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -725,7 +725,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -738,7 +738,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -759,7 +759,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -772,7 +772,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -793,7 +793,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -806,7 +806,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -827,7 +827,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -840,7 +840,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -861,7 +861,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -874,7 +874,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -895,7 +895,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -908,7 +908,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -929,7 +929,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -942,7 +942,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -963,7 +963,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -976,7 +976,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -997,7 +997,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -1010,7 +1010,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-09",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -1031,7 +1031,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -1044,7 +1044,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-22",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -1066,7 +1066,7 @@
         "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
       ],
       "firstSeenAt": "2026-12-23T11:38:01.959Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -1079,7 +1079,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -1100,7 +1100,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -1113,7 +1113,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -1134,7 +1134,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -1147,7 +1147,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -1168,7 +1168,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -1181,7 +1181,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -1202,7 +1202,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -1215,7 +1215,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-27",
+      "lastConfirmedDate": "2026-12-28",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -1236,7 +1236,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -1249,7 +1249,7 @@
       "provider": "queuetimes",
       "status": "open",
       "firstDetectedDate": "2026-12-18",
-      "lastConfirmedDate": "2026-12-26",
+      "lastConfirmedDate": "2026-12-27",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -1270,7 +1270,7 @@
         "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
       ],
       "firstSeenAt": "2026-12-19T09:11:15.593Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -1283,7 +1283,7 @@
       "provider": "queuetimes",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
+      "lastConfirmedDate": "2026-12-27",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -1304,7 +1304,7 @@
         "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -1317,7 +1317,7 @@
       "provider": "queuetimes",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
+      "lastConfirmedDate": "2026-12-27",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -1338,7 +1338,7 @@
         "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -1351,7 +1351,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
+      "lastConfirmedDate": "2026-12-27",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -1372,7 +1372,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -1385,7 +1385,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
+      "lastConfirmedDate": "2026-12-27",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -1406,7 +1406,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -1419,7 +1419,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
+      "lastConfirmedDate": "2026-12-27",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -1440,7 +1440,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -1453,7 +1453,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
+      "lastConfirmedDate": "2026-12-27",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -1474,7 +1474,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -1487,7 +1487,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
+      "lastConfirmedDate": "2026-12-27",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -1508,7 +1508,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -1521,7 +1521,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
+      "lastConfirmedDate": "2026-12-27",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -1542,7 +1542,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -1555,7 +1555,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
+      "lastConfirmedDate": "2026-12-27",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -1576,7 +1576,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -1589,7 +1589,7 @@
       "provider": "themeparks",
       "status": "open",
       "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
+      "lastConfirmedDate": "2026-12-27",
       "resolvedDate": null,
       "provisional": true,
       "independentConfirmation": false,
@@ -1610,7 +1610,1265 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "dca:new_catalog_candidate:2026-12-08:new-catalog-candidate-entertainment-themeparks-dca741a6-3472-4d4f-a9aa-7774aae81754",
+      "parkId": "dca",
+      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|dca741a6-3472-4d4f-a9aa-7774aae81754",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "entertainment",
+      "provider": "themeparks",
+      "status": "open",
+      "firstDetectedDate": "2026-12-08",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "dca741a6-3472-4d4f-a9aa-7774aae81754",
+      "providerName": "Paradise Garden Bandstand",
+      "entityType": "SHOW",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
+        "catalogEntry": "never created automatically",
+        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
+      },
+      "limitations": [
+        "provider evidence only",
+        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
+      ],
+      "firstSeenAt": "2026-12-09T09:11:11.126Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "dca:new_catalog_candidate:2026-12-08:new-catalog-candidate-entertainment-themeparks-e9c263c4-80dc-4431-bfc9-581a0ff1f578",
+      "parkId": "dca",
+      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|e9c263c4-80dc-4431-bfc9-581a0ff1f578",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "entertainment",
+      "provider": "themeparks",
+      "status": "open",
+      "firstDetectedDate": "2026-12-08",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "e9c263c4-80dc-4431-bfc9-581a0ff1f578",
+      "providerName": "Holiday Toy Drummers",
+      "entityType": "SHOW",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
+        "catalogEntry": "never created automatically",
+        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
+      },
+      "limitations": [
+        "provider evidence only",
+        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
+      ],
+      "firstSeenAt": "2026-12-09T09:11:11.126Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "dca:new_catalog_candidate:2026-12-09:new-catalog-candidate-entertainment-themeparks-8e67e2b0-9b38-42bd-83f5-5b83d056a075",
+      "parkId": "dca",
+      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|8e67e2b0-9b38-42bd-83f5-5b83d056a075",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "entertainment",
+      "provider": "themeparks",
+      "status": "open",
+      "firstDetectedDate": "2026-12-09",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "8e67e2b0-9b38-42bd-83f5-5b83d056a075",
+      "providerName": "Son Habana",
+      "entityType": "SHOW",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
+        "catalogEntry": "never created automatically",
+        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
+      },
+      "limitations": [
+        "provider evidence only",
+        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
+      ],
+      "firstSeenAt": "2026-12-10T09:11:14.935Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "dca:new_catalog_candidate:2026-12-10:new-catalog-candidate-entertainment-themeparks-63300b29-920f-4b26-9d6a-534fc01add26",
+      "parkId": "dca",
+      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|63300b29-920f-4b26-9d6a-534fc01add26",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "entertainment",
+      "provider": "themeparks",
+      "status": "open",
+      "firstDetectedDate": "2026-12-10",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "63300b29-920f-4b26-9d6a-534fc01add26",
+      "providerName": "Phat Cat Swinger",
+      "entityType": "SHOW",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
+        "catalogEntry": "never created automatically",
+        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
+      },
+      "limitations": [
+        "provider evidence only",
+        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
+      ],
+      "firstSeenAt": "2026-12-11T09:11:13.860Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "dca:new_catalog_candidate:2026-12-11:new-catalog-candidate-entertainment-themeparks-0d13ec6b-b0bc-44bb-a16e-bca717f555a1",
+      "parkId": "dca",
+      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|0d13ec6b-b0bc-44bb-a16e-bca717f555a1",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "entertainment",
+      "provider": "themeparks",
+      "status": "open",
+      "firstDetectedDate": "2026-12-11",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "0d13ec6b-b0bc-44bb-a16e-bca717f555a1",
+      "providerName": "Midnight Hour",
+      "entityType": "SHOW",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
+        "catalogEntry": "never created automatically",
+        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
+      },
+      "limitations": [
+        "provider evidence only",
+        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
+      ],
+      "firstSeenAt": "2026-12-12T09:11:10.663Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "dca:new_catalog_candidate:2026-12-19:new-catalog-candidate-attraction-queuetimes-866",
+      "parkId": "dca",
+      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|866",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "attraction",
+      "provider": "queuetimes",
+      "status": "open",
+      "firstDetectedDate": "2026-12-19",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "866",
+      "providerName": "Games of Pixar Pier",
+      "entityType": "RIDE",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
+        "catalogEntry": "never created automatically"
+      },
+      "limitations": [
+        "Queue-Times remains the wait/status authority; this is identity evidence only",
+        "provider evidence only (single provider, never independent confirmation)",
+        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
+      ],
+      "firstSeenAt": "2026-12-20T13:47:44.548Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-attraction-queuetimes-17954",
+      "parkId": "disneyland",
+      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|17954",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "attraction",
+      "provider": "queuetimes",
+      "status": "open",
+      "firstDetectedDate": "2026-12-08",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "17954",
+      "providerName": "Disneyland Railroad Main Street, U.S.A. Station",
+      "entityType": "RIDE",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
+        "catalogEntry": "never created automatically"
+      },
+      "limitations": [
+        "Queue-Times remains the wait/status authority; this is identity evidence only",
+        "provider evidence only (single provider, never independent confirmation)",
+        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
+      ],
+      "firstSeenAt": "2026-12-09T09:11:11.126Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-attraction-queuetimes-331",
+      "parkId": "disneyland",
+      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|331",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "attraction",
+      "provider": "queuetimes",
+      "status": "open",
+      "firstDetectedDate": "2026-12-08",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "331",
+      "providerName": "Pirate's Lair on Tom Sawyer Island",
+      "entityType": "RIDE",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
+        "catalogEntry": "never created automatically"
+      },
+      "limitations": [
+        "Queue-Times remains the wait/status authority; this is identity evidence only",
+        "provider evidence only (single provider, never independent confirmation)",
+        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
+      ],
+      "firstSeenAt": "2026-12-09T09:11:11.126Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-attraction-queuetimes-6711",
+      "parkId": "disneyland",
+      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|6711",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "attraction",
+      "provider": "queuetimes",
+      "status": "open",
+      "firstDetectedDate": "2026-12-08",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "6711",
+      "providerName": "Meet Disney Princesses at Royal Hall",
+      "entityType": "RIDE",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
+        "catalogEntry": "never created automatically"
+      },
+      "limitations": [
+        "Queue-Times remains the wait/status authority; this is identity evidence only",
+        "provider evidence only (single provider, never independent confirmation)",
+        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
+      ],
+      "firstSeenAt": "2026-12-09T09:11:11.126Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-attraction-queuetimes-675",
+      "parkId": "disneyland",
+      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|675",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "attraction",
+      "provider": "queuetimes",
+      "status": "open",
+      "firstDetectedDate": "2026-12-08",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "675",
+      "providerName": "Disneyland Railroad - New Orleans Square",
+      "entityType": "RIDE",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
+        "catalogEntry": "never created automatically"
+      },
+      "limitations": [
+        "Queue-Times remains the wait/status authority; this is identity evidence only",
+        "provider evidence only (single provider, never independent confirmation)",
+        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
+      ],
+      "firstSeenAt": "2026-12-09T09:11:11.126Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-attraction-queuetimes-676",
+      "parkId": "disneyland",
+      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|676",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "attraction",
+      "provider": "queuetimes",
+      "status": "open",
+      "firstDetectedDate": "2026-12-08",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "676",
+      "providerName": "Disneyland Railroad - Tomorrowland",
+      "entityType": "RIDE",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
+        "catalogEntry": "never created automatically"
+      },
+      "limitations": [
+        "Queue-Times remains the wait/status authority; this is identity evidence only",
+        "provider evidence only (single provider, never independent confirmation)",
+        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
+      ],
+      "firstSeenAt": "2026-12-09T09:11:11.126Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-attraction-queuetimes-692",
+      "parkId": "disneyland",
+      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|692",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "attraction",
+      "provider": "queuetimes",
+      "status": "open",
+      "firstDetectedDate": "2026-12-08",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "692",
+      "providerName": "Disneyland Railroad - Mickey's Toontown",
+      "entityType": "RIDE",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
+        "catalogEntry": "never created automatically"
+      },
+      "limitations": [
+        "Queue-Times remains the wait/status authority; this is identity evidence only",
+        "provider evidence only (single provider, never independent confirmation)",
+        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
+      ],
+      "firstSeenAt": "2026-12-09T09:11:11.126Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-attraction-queuetimes-709",
+      "parkId": "disneyland",
+      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|709",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "attraction",
+      "provider": "queuetimes",
+      "status": "open",
+      "firstDetectedDate": "2026-12-08",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "709",
+      "providerName": "Mickey's House and Meet Mickey Mouse",
+      "entityType": "RIDE",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
+        "catalogEntry": "never created automatically"
+      },
+      "limitations": [
+        "Queue-Times remains the wait/status authority; this is identity evidence only",
+        "provider evidence only (single provider, never independent confirmation)",
+        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
+      ],
+      "firstSeenAt": "2026-12-09T09:11:11.126Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-entertainment-themeparks-228b9736-f889-469f-92f7-0e89bf150d5c",
+      "parkId": "disneyland",
+      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|228b9736-f889-469f-92f7-0e89bf150d5c",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "entertainment",
+      "provider": "themeparks",
+      "status": "open",
+      "firstDetectedDate": "2026-12-08",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "228b9736-f889-469f-92f7-0e89bf150d5c",
+      "providerName": "Disneyland Band at Castle Promenade",
+      "entityType": "SHOW",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
+        "catalogEntry": "never created automatically",
+        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
+      },
+      "limitations": [
+        "provider evidence only",
+        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
+      ],
+      "firstSeenAt": "2026-12-09T09:11:11.126Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-entertainment-themeparks-6ac8a892-675d-4365-8d7a-2a3d7e0cd4ff",
+      "parkId": "disneyland",
+      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|6ac8a892-675d-4365-8d7a-2a3d7e0cd4ff",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "entertainment",
+      "provider": "themeparks",
+      "status": "open",
+      "firstDetectedDate": "2026-12-08",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "6ac8a892-675d-4365-8d7a-2a3d7e0cd4ff",
+      "providerName": "Main Street, U.S.A. Holiday Tree Lighting",
+      "entityType": "SHOW",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
+        "catalogEntry": "never created automatically",
+        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
+      },
+      "limitations": [
+        "provider evidence only",
+        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
+      ],
+      "firstSeenAt": "2026-12-09T09:11:11.126Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-entertainment-themeparks-6b92f6ae-c794-484b-8621-92f8e05c28e3",
+      "parkId": "disneyland",
+      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|6b92f6ae-c794-484b-8621-92f8e05c28e3",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "entertainment",
+      "provider": "themeparks",
+      "status": "open",
+      "firstDetectedDate": "2026-12-08",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "6b92f6ae-c794-484b-8621-92f8e05c28e3",
+      "providerName": "The Dickens Yuletide Band at Main Street",
+      "entityType": "SHOW",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
+        "catalogEntry": "never created automatically",
+        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
+      },
+      "limitations": [
+        "provider evidence only",
+        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
+      ],
+      "firstSeenAt": "2026-12-09T09:11:11.126Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-entertainment-themeparks-8b12916b-a384-4305-838a-c4b07affbb14",
+      "parkId": "disneyland",
+      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|8b12916b-a384-4305-838a-c4b07affbb14",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "entertainment",
+      "provider": "themeparks",
+      "status": "open",
+      "firstDetectedDate": "2026-12-08",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "8b12916b-a384-4305-838a-c4b07affbb14",
+      "providerName": "Main Street Piano Player",
+      "entityType": "SHOW",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
+        "catalogEntry": "never created automatically",
+        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
+      },
+      "limitations": [
+        "provider evidence only",
+        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
+      ],
+      "firstSeenAt": "2026-12-09T09:11:11.126Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-entertainment-themeparks-a6760f7b-3489-47df-9547-d70dd2d8cb76",
+      "parkId": "disneyland",
+      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|a6760f7b-3489-47df-9547-d70dd2d8cb76",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "entertainment",
+      "provider": "themeparks",
+      "status": "open",
+      "firstDetectedDate": "2026-12-08",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "a6760f7b-3489-47df-9547-d70dd2d8cb76",
+      "providerName": "Disneyland Band at Main Street, U.S.A.",
+      "entityType": "SHOW",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
+        "catalogEntry": "never created automatically",
+        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
+      },
+      "limitations": [
+        "provider evidence only",
+        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
+      ],
+      "firstSeenAt": "2026-12-09T09:11:11.126Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-entertainment-themeparks-c1153264-84dd-4ef2-a249-29cc5eddc7eb",
+      "parkId": "disneyland",
+      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|c1153264-84dd-4ef2-a249-29cc5eddc7eb",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "entertainment",
+      "provider": "themeparks",
+      "status": "open",
+      "firstDetectedDate": "2026-12-08",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "c1153264-84dd-4ef2-a249-29cc5eddc7eb",
+      "providerName": "\"it's a small world\" Holiday Lighting",
+      "entityType": "SHOW",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
+        "catalogEntry": "never created automatically",
+        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
+      },
+      "limitations": [
+        "provider evidence only",
+        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
+      ],
+      "firstSeenAt": "2026-12-09T09:11:11.126Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-entertainment-themeparks-cb84b53c-dbb5-483d-a717-00d9259c6484",
+      "parkId": "disneyland",
+      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|cb84b53c-dbb5-483d-a717-00d9259c6484",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "entertainment",
+      "provider": "themeparks",
+      "status": "open",
+      "firstDetectedDate": "2026-12-08",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "cb84b53c-dbb5-483d-a717-00d9259c6484",
+      "providerName": "Disneyland Band at Frontierland",
+      "entityType": "SHOW",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
+        "catalogEntry": "never created automatically",
+        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
+      },
+      "limitations": [
+        "provider evidence only",
+        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
+      ],
+      "firstSeenAt": "2026-12-09T09:11:11.126Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-entertainment-themeparks-eeafc865-a4e0-4dc5-9cea-446108bf7d48",
+      "parkId": "disneyland",
+      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|eeafc865-a4e0-4dc5-9cea-446108bf7d48",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "entertainment",
+      "provider": "themeparks",
+      "status": "open",
+      "firstDetectedDate": "2026-12-08",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "eeafc865-a4e0-4dc5-9cea-446108bf7d48",
+      "providerName": "Flag Retreat Ceremony",
+      "entityType": "SHOW",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
+        "catalogEntry": "never created automatically",
+        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
+      },
+      "limitations": [
+        "provider evidence only",
+        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
+      ],
+      "firstSeenAt": "2026-12-09T09:11:11.126Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-entertainment-themeparks-fdf0e3b1-2eeb-42b4-9516-5d43463d021e",
+      "parkId": "disneyland",
+      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|fdf0e3b1-2eeb-42b4-9516-5d43463d021e",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "entertainment",
+      "provider": "themeparks",
+      "status": "open",
+      "firstDetectedDate": "2026-12-08",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "fdf0e3b1-2eeb-42b4-9516-5d43463d021e",
+      "providerName": "The Dapper Dans",
+      "entityType": "SHOW",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
+        "catalogEntry": "never created automatically",
+        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
+      },
+      "limitations": [
+        "provider evidence only",
+        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
+      ],
+      "firstSeenAt": "2026-12-09T09:11:11.126Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "disneyland:new_catalog_candidate:2026-12-11:new-catalog-candidate-entertainment-themeparks-3220fd76-38e4-49a4-afa3-4842c07203fa",
+      "parkId": "disneyland",
+      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|3220fd76-38e4-49a4-afa3-4842c07203fa",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "entertainment",
+      "provider": "themeparks",
+      "status": "open",
+      "firstDetectedDate": "2026-12-11",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "3220fd76-38e4-49a4-afa3-4842c07203fa",
+      "providerName": "Jambalaya Jazz",
+      "entityType": "SHOW",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
+        "catalogEntry": "never created automatically",
+        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
+      },
+      "limitations": [
+        "provider evidence only",
+        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
+      ],
+      "firstSeenAt": "2026-12-12T09:11:10.663Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "disneyland:new_catalog_candidate:2026-12-12:new-catalog-candidate-entertainment-themeparks-4119dd28-6da8-46a0-9246-bea86e07ac61",
+      "parkId": "disneyland",
+      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|4119dd28-6da8-46a0-9246-bea86e07ac61",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "entertainment",
+      "provider": "themeparks",
+      "status": "open",
+      "firstDetectedDate": "2026-12-12",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "4119dd28-6da8-46a0-9246-bea86e07ac61",
+      "providerName": "Pearly Band near \"it's a small world\"",
+      "entityType": "SHOW",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
+        "catalogEntry": "never created automatically",
+        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
+      },
+      "limitations": [
+        "provider evidence only",
+        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
+      ],
+      "firstSeenAt": "2026-12-13T09:11:15.783Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "disneyland:new_catalog_candidate:2026-12-12:new-catalog-candidate-entertainment-themeparks-9212c98b-3638-4f0b-bf42-2e2848330e1d",
+      "parkId": "disneyland",
+      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|9212c98b-3638-4f0b-bf42-2e2848330e1d",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "entertainment",
+      "provider": "themeparks",
+      "status": "open",
+      "firstDetectedDate": "2026-12-12",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "9212c98b-3638-4f0b-bf42-2e2848330e1d",
+      "providerName": "Pearly Band at Castle Courtyard",
+      "entityType": "SHOW",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
+        "catalogEntry": "never created automatically",
+        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
+      },
+      "limitations": [
+        "provider evidence only",
+        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
+      ],
+      "firstSeenAt": "2026-12-13T09:11:15.783Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "epcot:new_catalog_candidate:2026-12-08:new-catalog-candidate-attraction-queuetimes-13627",
+      "parkId": "epcot",
+      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|13627",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "attraction",
+      "provider": "queuetimes",
+      "status": "open",
+      "firstDetectedDate": "2026-12-08",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "13627",
+      "providerName": "Meet Beloved Disney Pals at Mickey & Friends",
+      "entityType": "RIDE",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
+        "catalogEntry": "never created automatically"
+      },
+      "limitations": [
+        "Queue-Times remains the wait/status authority; this is identity evidence only",
+        "provider evidence only (single provider, never independent confirmation)",
+        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
+      ],
+      "firstSeenAt": "2026-12-09T09:11:11.126Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "epcot:new_catalog_candidate:2026-12-08:new-catalog-candidate-attraction-queuetimes-153",
+      "parkId": "epcot",
+      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|153",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "attraction",
+      "provider": "queuetimes",
+      "status": "open",
+      "firstDetectedDate": "2026-12-08",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "153",
+      "providerName": "The Seas with Nemo & Friends",
+      "entityType": "RIDE",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
+        "catalogEntry": "never created automatically"
+      },
+      "limitations": [
+        "Queue-Times remains the wait/status authority; this is identity evidence only",
+        "provider evidence only (single provider, never independent confirmation)",
+        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
+      ],
+      "firstSeenAt": "2026-12-09T09:11:11.126Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "epcot:new_catalog_candidate:2026-12-08:new-catalog-candidate-attraction-queuetimes-829",
+      "parkId": "epcot",
+      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|829",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "attraction",
+      "provider": "queuetimes",
+      "status": "open",
+      "firstDetectedDate": "2026-12-08",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "829",
+      "providerName": "Canada Far and Wide in Circle-Vision 360",
+      "entityType": "RIDE",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
+        "catalogEntry": "never created automatically"
+      },
+      "limitations": [
+        "Queue-Times remains the wait/status authority; this is identity evidence only",
+        "provider evidence only (single provider, never independent confirmation)",
+        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
+      ],
+      "firstSeenAt": "2026-12-09T09:11:11.126Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "hs:new_catalog_candidate:2026-12-08:new-catalog-candidate-attraction-queuetimes-6704",
+      "parkId": "hs",
+      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|6704",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "attraction",
+      "provider": "queuetimes",
+      "status": "open",
+      "firstDetectedDate": "2026-12-08",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "6704",
+      "providerName": "Meet Disney Stars at Red Carpet Dreams",
+      "entityType": "RIDE",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
+        "catalogEntry": "never created automatically"
+      },
+      "limitations": [
+        "Queue-Times remains the wait/status authority; this is identity evidence only",
+        "provider evidence only (single provider, never independent confirmation)",
+        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
+      ],
+      "firstSeenAt": "2026-12-09T09:11:11.126Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "hs:new_catalog_candidate:2026-12-08:new-catalog-candidate-attraction-queuetimes-7333",
+      "parkId": "hs",
+      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|7333",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "attraction",
+      "provider": "queuetimes",
+      "status": "open",
+      "firstDetectedDate": "2026-12-08",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "7333",
+      "providerName": "Vacation Fun - An Original Animated Short with Mickey & Minnie",
+      "entityType": "RIDE",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
+        "catalogEntry": "never created automatically"
+      },
+      "limitations": [
+        "Queue-Times remains the wait/status authority; this is identity evidence only",
+        "provider evidence only (single provider, never independent confirmation)",
+        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
+      ],
+      "firstSeenAt": "2026-12-09T09:11:11.126Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "mk:new_catalog_candidate:2026-12-09:new-catalog-candidate-attraction-queuetimes-125",
+      "parkId": "mk",
+      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|125",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "attraction",
+      "provider": "queuetimes",
+      "status": "open",
+      "firstDetectedDate": "2026-12-09",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "125",
+      "providerName": "Monsters, Inc. Laugh Floor",
+      "entityType": "RIDE",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
+        "catalogEntry": "never created automatically"
+      },
+      "limitations": [
+        "Queue-Times remains the wait/status authority; this is identity evidence only",
+        "provider evidence only (single provider, never independent confirmation)",
+        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
+      ],
+      "firstSeenAt": "2026-12-10T09:11:14.935Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "mk:new_catalog_candidate:2026-12-09:new-catalog-candidate-attraction-queuetimes-144",
+      "parkId": "mk",
+      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|144",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "attraction",
+      "provider": "queuetimes",
+      "status": "open",
+      "firstDetectedDate": "2026-12-09",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "144",
+      "providerName": "Meet Daring Disney Pals as Circus Stars at Pete's Silly Sideshow",
+      "entityType": "RIDE",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
+        "catalogEntry": "never created automatically"
+      },
+      "limitations": [
+        "Queue-Times remains the wait/status authority; this is identity evidence only",
+        "provider evidence only (single provider, never independent confirmation)",
+        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
+      ],
+      "firstSeenAt": "2026-12-10T09:11:14.935Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "mk:new_catalog_candidate:2026-12-09:new-catalog-candidate-attraction-queuetimes-145",
+      "parkId": "mk",
+      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|145",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "attraction",
+      "provider": "queuetimes",
+      "status": "open",
+      "firstDetectedDate": "2026-12-09",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "145",
+      "providerName": "Meet Dashing Disney Pals as Circus Stars at Pete's Silly Sideshow",
+      "entityType": "RIDE",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
+        "catalogEntry": "never created automatically"
+      },
+      "limitations": [
+        "Queue-Times remains the wait/status authority; this is identity evidence only",
+        "provider evidence only (single provider, never independent confirmation)",
+        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
+      ],
+      "firstSeenAt": "2026-12-10T09:11:14.935Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "mk:new_catalog_candidate:2026-12-09:new-catalog-candidate-attraction-queuetimes-146",
+      "parkId": "mk",
+      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|146",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "attraction",
+      "provider": "queuetimes",
+      "status": "open",
+      "firstDetectedDate": "2026-12-09",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "146",
+      "providerName": "Meet Mickey at Town Square Theater",
+      "entityType": "RIDE",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
+        "catalogEntry": "never created automatically"
+      },
+      "limitations": [
+        "Queue-Times remains the wait/status authority; this is identity evidence only",
+        "provider evidence only (single provider, never independent confirmation)",
+        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
+      ],
+      "firstSeenAt": "2026-12-10T09:11:14.935Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "mk:new_catalog_candidate:2026-12-09:new-catalog-candidate-attraction-queuetimes-147",
+      "parkId": "mk",
+      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|147",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "attraction",
+      "provider": "queuetimes",
+      "status": "open",
+      "firstDetectedDate": "2026-12-09",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "147",
+      "providerName": "Meet Ariel at Her Grotto",
+      "entityType": "RIDE",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
+        "catalogEntry": "never created automatically"
+      },
+      "limitations": [
+        "Queue-Times remains the wait/status authority; this is identity evidence only",
+        "provider evidence only (single provider, never independent confirmation)",
+        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
+      ],
+      "firstSeenAt": "2026-12-10T09:11:14.935Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "mk:new_catalog_candidate:2026-12-09:new-catalog-candidate-attraction-queuetimes-6699",
+      "parkId": "mk",
+      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|6699",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "attraction",
+      "provider": "queuetimes",
+      "status": "open",
+      "firstDetectedDate": "2026-12-09",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "6699",
+      "providerName": "Meet Cinderella and Princess Tiana at Princess Fairytale Hall",
+      "entityType": "RIDE",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
+        "catalogEntry": "never created automatically"
+      },
+      "limitations": [
+        "Queue-Times remains the wait/status authority; this is identity evidence only",
+        "provider evidence only (single provider, never independent confirmation)",
+        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
+      ],
+      "firstSeenAt": "2026-12-10T09:11:14.935Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
+      "inLatestFetch": true
+    },
+    {
+      "findingId": "mk:new_catalog_candidate:2026-12-09:new-catalog-candidate-attraction-queuetimes-6700",
+      "parkId": "mk",
+      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|6700",
+      "findingType": "new_catalog_candidate",
+      "group": "catalog_gap",
+      "category": "attraction",
+      "provider": "queuetimes",
+      "status": "open",
+      "firstDetectedDate": "2026-12-09",
+      "lastConfirmedDate": "2026-12-27",
+      "resolvedDate": null,
+      "provisional": true,
+      "independentConfirmation": false,
+      "canonicalId": null,
+      "canonicalName": null,
+      "entityId": "6700",
+      "providerName": "Meet Visiting Princesses at Princess Fairytale Hall",
+      "entityType": "RIDE",
+      "reviewStatus": "unreviewed",
+      "resolution": null,
+      "evidenceSummary": {
+        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
+        "catalogEntry": "never created automatically"
+      },
+      "limitations": [
+        "Queue-Times remains the wait/status authority; this is identity evidence only",
+        "provider evidence only (single provider, never independent confirmation)",
+        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
+      ],
+      "firstSeenAt": "2026-12-10T09:11:14.935Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -1644,75 +2902,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "dca:new_catalog_candidate:2026-12-08:new-catalog-candidate-entertainment-themeparks-dca741a6-3472-4d4f-a9aa-7774aae81754",
-      "parkId": "dca",
-      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|dca741a6-3472-4d4f-a9aa-7774aae81754",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "entertainment",
-      "provider": "themeparks",
-      "status": "open",
-      "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "dca741a6-3472-4d4f-a9aa-7774aae81754",
-      "providerName": "Paradise Garden Bandstand",
-      "entityType": "SHOW",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
-        "catalogEntry": "never created automatically",
-        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
-      },
-      "limitations": [
-        "provider evidence only",
-        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
-      ],
-      "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "dca:new_catalog_candidate:2026-12-08:new-catalog-candidate-entertainment-themeparks-e9c263c4-80dc-4431-bfc9-581a0ff1f578",
-      "parkId": "dca",
-      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|e9c263c4-80dc-4431-bfc9-581a0ff1f578",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "entertainment",
-      "provider": "themeparks",
-      "status": "open",
-      "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "e9c263c4-80dc-4431-bfc9-581a0ff1f578",
-      "providerName": "Holiday Toy Drummers",
-      "entityType": "SHOW",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
-        "catalogEntry": "never created automatically",
-        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
-      },
-      "limitations": [
-        "provider evidence only",
-        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
-      ],
-      "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -1746,7 +2936,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-13T09:11:15.783Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -1780,313 +2970,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-14T09:11:12.364Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "dca:new_catalog_candidate:2026-12-19:new-catalog-candidate-attraction-queuetimes-866",
-      "parkId": "dca",
-      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|866",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "attraction",
-      "provider": "queuetimes",
-      "status": "open",
-      "firstDetectedDate": "2026-12-19",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "866",
-      "providerName": "Games of Pixar Pier",
-      "entityType": "RIDE",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
-        "catalogEntry": "never created automatically"
-      },
-      "limitations": [
-        "Queue-Times remains the wait/status authority; this is identity evidence only",
-        "provider evidence only (single provider, never independent confirmation)",
-        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
-      ],
-      "firstSeenAt": "2026-12-20T13:47:44.548Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-attraction-queuetimes-17954",
-      "parkId": "disneyland",
-      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|17954",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "attraction",
-      "provider": "queuetimes",
-      "status": "open",
-      "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "17954",
-      "providerName": "Disneyland Railroad Main Street, U.S.A. Station",
-      "entityType": "RIDE",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
-        "catalogEntry": "never created automatically"
-      },
-      "limitations": [
-        "Queue-Times remains the wait/status authority; this is identity evidence only",
-        "provider evidence only (single provider, never independent confirmation)",
-        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
-      ],
-      "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-attraction-queuetimes-331",
-      "parkId": "disneyland",
-      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|331",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "attraction",
-      "provider": "queuetimes",
-      "status": "open",
-      "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "331",
-      "providerName": "Pirate's Lair on Tom Sawyer Island",
-      "entityType": "RIDE",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
-        "catalogEntry": "never created automatically"
-      },
-      "limitations": [
-        "Queue-Times remains the wait/status authority; this is identity evidence only",
-        "provider evidence only (single provider, never independent confirmation)",
-        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
-      ],
-      "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-attraction-queuetimes-6711",
-      "parkId": "disneyland",
-      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|6711",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "attraction",
-      "provider": "queuetimes",
-      "status": "open",
-      "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "6711",
-      "providerName": "Meet Disney Princesses at Royal Hall",
-      "entityType": "RIDE",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
-        "catalogEntry": "never created automatically"
-      },
-      "limitations": [
-        "Queue-Times remains the wait/status authority; this is identity evidence only",
-        "provider evidence only (single provider, never independent confirmation)",
-        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
-      ],
-      "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-attraction-queuetimes-675",
-      "parkId": "disneyland",
-      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|675",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "attraction",
-      "provider": "queuetimes",
-      "status": "open",
-      "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "675",
-      "providerName": "Disneyland Railroad - New Orleans Square",
-      "entityType": "RIDE",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
-        "catalogEntry": "never created automatically"
-      },
-      "limitations": [
-        "Queue-Times remains the wait/status authority; this is identity evidence only",
-        "provider evidence only (single provider, never independent confirmation)",
-        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
-      ],
-      "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-attraction-queuetimes-676",
-      "parkId": "disneyland",
-      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|676",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "attraction",
-      "provider": "queuetimes",
-      "status": "open",
-      "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "676",
-      "providerName": "Disneyland Railroad - Tomorrowland",
-      "entityType": "RIDE",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
-        "catalogEntry": "never created automatically"
-      },
-      "limitations": [
-        "Queue-Times remains the wait/status authority; this is identity evidence only",
-        "provider evidence only (single provider, never independent confirmation)",
-        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
-      ],
-      "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-attraction-queuetimes-692",
-      "parkId": "disneyland",
-      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|692",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "attraction",
-      "provider": "queuetimes",
-      "status": "open",
-      "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "692",
-      "providerName": "Disneyland Railroad - Mickey's Toontown",
-      "entityType": "RIDE",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
-        "catalogEntry": "never created automatically"
-      },
-      "limitations": [
-        "Queue-Times remains the wait/status authority; this is identity evidence only",
-        "provider evidence only (single provider, never independent confirmation)",
-        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
-      ],
-      "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-entertainment-themeparks-228b9736-f889-469f-92f7-0e89bf150d5c",
-      "parkId": "disneyland",
-      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|228b9736-f889-469f-92f7-0e89bf150d5c",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "entertainment",
-      "provider": "themeparks",
-      "status": "open",
-      "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "228b9736-f889-469f-92f7-0e89bf150d5c",
-      "providerName": "Disneyland Band at Castle Promenade",
-      "entityType": "SHOW",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
-        "catalogEntry": "never created automatically",
-        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
-      },
-      "limitations": [
-        "provider evidence only",
-        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
-      ],
-      "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-entertainment-themeparks-6ac8a892-675d-4365-8d7a-2a3d7e0cd4ff",
-      "parkId": "disneyland",
-      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|6ac8a892-675d-4365-8d7a-2a3d7e0cd4ff",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "entertainment",
-      "provider": "themeparks",
-      "status": "open",
-      "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "6ac8a892-675d-4365-8d7a-2a3d7e0cd4ff",
-      "providerName": "Main Street, U.S.A. Holiday Tree Lighting",
-      "entityType": "SHOW",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
-        "catalogEntry": "never created automatically",
-        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
-      },
-      "limitations": [
-        "provider evidence only",
-        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
-      ],
-      "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -2120,381 +3004,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-entertainment-themeparks-8b12916b-a384-4305-838a-c4b07affbb14",
-      "parkId": "disneyland",
-      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|8b12916b-a384-4305-838a-c4b07affbb14",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "entertainment",
-      "provider": "themeparks",
-      "status": "open",
-      "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "8b12916b-a384-4305-838a-c4b07affbb14",
-      "providerName": "Main Street Piano Player",
-      "entityType": "SHOW",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
-        "catalogEntry": "never created automatically",
-        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
-      },
-      "limitations": [
-        "provider evidence only",
-        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
-      ],
-      "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-entertainment-themeparks-a6760f7b-3489-47df-9547-d70dd2d8cb76",
-      "parkId": "disneyland",
-      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|a6760f7b-3489-47df-9547-d70dd2d8cb76",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "entertainment",
-      "provider": "themeparks",
-      "status": "open",
-      "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "a6760f7b-3489-47df-9547-d70dd2d8cb76",
-      "providerName": "Disneyland Band at Main Street, U.S.A.",
-      "entityType": "SHOW",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
-        "catalogEntry": "never created automatically",
-        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
-      },
-      "limitations": [
-        "provider evidence only",
-        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
-      ],
-      "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-entertainment-themeparks-c1153264-84dd-4ef2-a249-29cc5eddc7eb",
-      "parkId": "disneyland",
-      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|c1153264-84dd-4ef2-a249-29cc5eddc7eb",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "entertainment",
-      "provider": "themeparks",
-      "status": "open",
-      "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "c1153264-84dd-4ef2-a249-29cc5eddc7eb",
-      "providerName": "\"it's a small world\" Holiday Lighting",
-      "entityType": "SHOW",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
-        "catalogEntry": "never created automatically",
-        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
-      },
-      "limitations": [
-        "provider evidence only",
-        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
-      ],
-      "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-entertainment-themeparks-cb84b53c-dbb5-483d-a717-00d9259c6484",
-      "parkId": "disneyland",
-      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|cb84b53c-dbb5-483d-a717-00d9259c6484",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "entertainment",
-      "provider": "themeparks",
-      "status": "open",
-      "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "cb84b53c-dbb5-483d-a717-00d9259c6484",
-      "providerName": "Disneyland Band at Frontierland",
-      "entityType": "SHOW",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
-        "catalogEntry": "never created automatically",
-        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
-      },
-      "limitations": [
-        "provider evidence only",
-        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
-      ],
-      "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-entertainment-themeparks-eeafc865-a4e0-4dc5-9cea-446108bf7d48",
-      "parkId": "disneyland",
-      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|eeafc865-a4e0-4dc5-9cea-446108bf7d48",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "entertainment",
-      "provider": "themeparks",
-      "status": "open",
-      "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "eeafc865-a4e0-4dc5-9cea-446108bf7d48",
-      "providerName": "Flag Retreat Ceremony",
-      "entityType": "SHOW",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
-        "catalogEntry": "never created automatically",
-        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
-      },
-      "limitations": [
-        "provider evidence only",
-        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
-      ],
-      "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-entertainment-themeparks-fdf0e3b1-2eeb-42b4-9516-5d43463d021e",
-      "parkId": "disneyland",
-      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|fdf0e3b1-2eeb-42b4-9516-5d43463d021e",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "entertainment",
-      "provider": "themeparks",
-      "status": "open",
-      "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "fdf0e3b1-2eeb-42b4-9516-5d43463d021e",
-      "providerName": "The Dapper Dans",
-      "entityType": "SHOW",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
-        "catalogEntry": "never created automatically",
-        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
-      },
-      "limitations": [
-        "provider evidence only",
-        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
-      ],
-      "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "disneyland:new_catalog_candidate:2026-12-11:new-catalog-candidate-entertainment-themeparks-3220fd76-38e4-49a4-afa3-4842c07203fa",
-      "parkId": "disneyland",
-      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|3220fd76-38e4-49a4-afa3-4842c07203fa",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "entertainment",
-      "provider": "themeparks",
-      "status": "open",
-      "firstDetectedDate": "2026-12-11",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "3220fd76-38e4-49a4-afa3-4842c07203fa",
-      "providerName": "Jambalaya Jazz",
-      "entityType": "SHOW",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
-        "catalogEntry": "never created automatically",
-        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
-      },
-      "limitations": [
-        "provider evidence only",
-        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
-      ],
-      "firstSeenAt": "2026-12-12T09:11:10.663Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "disneyland:new_catalog_candidate:2026-12-12:new-catalog-candidate-entertainment-themeparks-4119dd28-6da8-46a0-9246-bea86e07ac61",
-      "parkId": "disneyland",
-      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|4119dd28-6da8-46a0-9246-bea86e07ac61",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "entertainment",
-      "provider": "themeparks",
-      "status": "open",
-      "firstDetectedDate": "2026-12-12",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "4119dd28-6da8-46a0-9246-bea86e07ac61",
-      "providerName": "Pearly Band near \"it's a small world\"",
-      "entityType": "SHOW",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
-        "catalogEntry": "never created automatically",
-        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
-      },
-      "limitations": [
-        "provider evidence only",
-        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
-      ],
-      "firstSeenAt": "2026-12-13T09:11:15.783Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "disneyland:new_catalog_candidate:2026-12-12:new-catalog-candidate-entertainment-themeparks-9212c98b-3638-4f0b-bf42-2e2848330e1d",
-      "parkId": "disneyland",
-      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|9212c98b-3638-4f0b-bf42-2e2848330e1d",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "entertainment",
-      "provider": "themeparks",
-      "status": "open",
-      "firstDetectedDate": "2026-12-12",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "9212c98b-3638-4f0b-bf42-2e2848330e1d",
-      "providerName": "Pearly Band at Castle Courtyard",
-      "entityType": "SHOW",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
-        "catalogEntry": "never created automatically",
-        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
-      },
-      "limitations": [
-        "provider evidence only",
-        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
-      ],
-      "firstSeenAt": "2026-12-13T09:11:15.783Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "epcot:new_catalog_candidate:2026-12-08:new-catalog-candidate-attraction-queuetimes-13627",
-      "parkId": "epcot",
-      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|13627",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "attraction",
-      "provider": "queuetimes",
-      "status": "open",
-      "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "13627",
-      "providerName": "Meet Beloved Disney Pals at Mickey & Friends",
-      "entityType": "RIDE",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
-        "catalogEntry": "never created automatically"
-      },
-      "limitations": [
-        "Queue-Times remains the wait/status authority; this is identity evidence only",
-        "provider evidence only (single provider, never independent confirmation)",
-        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
-      ],
-      "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "epcot:new_catalog_candidate:2026-12-08:new-catalog-candidate-attraction-queuetimes-153",
-      "parkId": "epcot",
-      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|153",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "attraction",
-      "provider": "queuetimes",
-      "status": "open",
-      "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "153",
-      "providerName": "The Seas with Nemo & Friends",
-      "entityType": "RIDE",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
-        "catalogEntry": "never created automatically"
-      },
-      "limitations": [
-        "Queue-Times remains the wait/status authority; this is identity evidence only",
-        "provider evidence only (single provider, never independent confirmation)",
-        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
-      ],
-      "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -2528,75 +3038,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-11T09:11:13.860Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "hs:new_catalog_candidate:2026-12-08:new-catalog-candidate-attraction-queuetimes-6704",
-      "parkId": "hs",
-      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|6704",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "attraction",
-      "provider": "queuetimes",
-      "status": "open",
-      "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "6704",
-      "providerName": "Meet Disney Stars at Red Carpet Dreams",
-      "entityType": "RIDE",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
-        "catalogEntry": "never created automatically"
-      },
-      "limitations": [
-        "Queue-Times remains the wait/status authority; this is identity evidence only",
-        "provider evidence only (single provider, never independent confirmation)",
-        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
-      ],
-      "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "hs:new_catalog_candidate:2026-12-08:new-catalog-candidate-attraction-queuetimes-7333",
-      "parkId": "hs",
-      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|7333",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "attraction",
-      "provider": "queuetimes",
-      "status": "open",
-      "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "7333",
-      "providerName": "Vacation Fun - An Original Animated Short with Mickey & Minnie",
-      "entityType": "RIDE",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
-        "catalogEntry": "never created automatically"
-      },
-      "limitations": [
-        "Queue-Times remains the wait/status authority; this is identity evidence only",
-        "provider evidence only (single provider, never independent confirmation)",
-        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
-      ],
-      "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -2630,7 +3072,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -2664,177 +3106,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "mk:new_catalog_candidate:2026-12-09:new-catalog-candidate-attraction-queuetimes-125",
-      "parkId": "mk",
-      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|125",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "attraction",
-      "provider": "queuetimes",
-      "status": "open",
-      "firstDetectedDate": "2026-12-09",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "125",
-      "providerName": "Monsters, Inc. Laugh Floor",
-      "entityType": "RIDE",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
-        "catalogEntry": "never created automatically"
-      },
-      "limitations": [
-        "Queue-Times remains the wait/status authority; this is identity evidence only",
-        "provider evidence only (single provider, never independent confirmation)",
-        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
-      ],
-      "firstSeenAt": "2026-12-10T09:11:14.935Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "mk:new_catalog_candidate:2026-12-09:new-catalog-candidate-attraction-queuetimes-144",
-      "parkId": "mk",
-      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|144",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "attraction",
-      "provider": "queuetimes",
-      "status": "open",
-      "firstDetectedDate": "2026-12-09",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "144",
-      "providerName": "Meet Daring Disney Pals as Circus Stars at Pete's Silly Sideshow",
-      "entityType": "RIDE",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
-        "catalogEntry": "never created automatically"
-      },
-      "limitations": [
-        "Queue-Times remains the wait/status authority; this is identity evidence only",
-        "provider evidence only (single provider, never independent confirmation)",
-        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
-      ],
-      "firstSeenAt": "2026-12-10T09:11:14.935Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "mk:new_catalog_candidate:2026-12-09:new-catalog-candidate-attraction-queuetimes-145",
-      "parkId": "mk",
-      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|145",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "attraction",
-      "provider": "queuetimes",
-      "status": "open",
-      "firstDetectedDate": "2026-12-09",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "145",
-      "providerName": "Meet Dashing Disney Pals as Circus Stars at Pete's Silly Sideshow",
-      "entityType": "RIDE",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
-        "catalogEntry": "never created automatically"
-      },
-      "limitations": [
-        "Queue-Times remains the wait/status authority; this is identity evidence only",
-        "provider evidence only (single provider, never independent confirmation)",
-        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
-      ],
-      "firstSeenAt": "2026-12-10T09:11:14.935Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "mk:new_catalog_candidate:2026-12-09:new-catalog-candidate-attraction-queuetimes-146",
-      "parkId": "mk",
-      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|146",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "attraction",
-      "provider": "queuetimes",
-      "status": "open",
-      "firstDetectedDate": "2026-12-09",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "146",
-      "providerName": "Meet Mickey at Town Square Theater",
-      "entityType": "RIDE",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
-        "catalogEntry": "never created automatically"
-      },
-      "limitations": [
-        "Queue-Times remains the wait/status authority; this is identity evidence only",
-        "provider evidence only (single provider, never independent confirmation)",
-        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
-      ],
-      "firstSeenAt": "2026-12-10T09:11:14.935Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "mk:new_catalog_candidate:2026-12-09:new-catalog-candidate-attraction-queuetimes-147",
-      "parkId": "mk",
-      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|147",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "attraction",
-      "provider": "queuetimes",
-      "status": "open",
-      "firstDetectedDate": "2026-12-09",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "147",
-      "providerName": "Meet Ariel at Her Grotto",
-      "entityType": "RIDE",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
-        "catalogEntry": "never created automatically"
-      },
-      "limitations": [
-        "Queue-Times remains the wait/status authority; this is identity evidence only",
-        "provider evidence only (single provider, never independent confirmation)",
-        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
-      ],
-      "firstSeenAt": "2026-12-10T09:11:14.935Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -2868,75 +3140,7 @@
         "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
       ],
       "firstSeenAt": "2026-12-10T09:11:14.935Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "mk:new_catalog_candidate:2026-12-09:new-catalog-candidate-attraction-queuetimes-6699",
-      "parkId": "mk",
-      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|6699",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "attraction",
-      "provider": "queuetimes",
-      "status": "open",
-      "firstDetectedDate": "2026-12-09",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "6699",
-      "providerName": "Meet Cinderella and Princess Tiana at Princess Fairytale Hall",
-      "entityType": "RIDE",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
-        "catalogEntry": "never created automatically"
-      },
-      "limitations": [
-        "Queue-Times remains the wait/status authority; this is identity evidence only",
-        "provider evidence only (single provider, never independent confirmation)",
-        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
-      ],
-      "firstSeenAt": "2026-12-10T09:11:14.935Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "mk:new_catalog_candidate:2026-12-09:new-catalog-candidate-attraction-queuetimes-6700",
-      "parkId": "mk",
-      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|6700",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "attraction",
-      "provider": "queuetimes",
-      "status": "open",
-      "firstDetectedDate": "2026-12-09",
-      "lastConfirmedDate": "2026-12-26",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "6700",
-      "providerName": "Meet Visiting Princesses at Princess Fairytale Hall",
-      "entityType": "RIDE",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
-        "catalogEntry": "never created automatically"
-      },
-      "limitations": [
-        "Queue-Times remains the wait/status authority; this is identity evidence only",
-        "provider evidence only (single provider, never independent confirmation)",
-        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
-      ],
-      "firstSeenAt": "2026-12-10T09:11:14.935Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -2970,7 +3174,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -3004,41 +3208,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-attraction-queuetimes-709",
-      "parkId": "disneyland",
-      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|709",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "attraction",
-      "provider": "queuetimes",
-      "status": "open",
-      "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-25",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "709",
-      "providerName": "Mickey's House and Meet Mickey Mouse",
-      "entityType": "RIDE",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
-        "catalogEntry": "never created automatically"
-      },
-      "limitations": [
-        "Queue-Times remains the wait/status authority; this is identity evidence only",
-        "provider evidence only (single provider, never independent confirmation)",
-        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
-      ],
-      "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -3072,41 +3242,7 @@
         "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "epcot:new_catalog_candidate:2026-12-08:new-catalog-candidate-attraction-queuetimes-829",
-      "parkId": "epcot",
-      "dedupeKey": "new_catalog_candidate|attraction|queuetimes|-|829",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "attraction",
-      "provider": "queuetimes",
-      "status": "open",
-      "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-25",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "829",
-      "providerName": "Canada Far and Wide in Circle-Vision 360",
-      "entityType": "RIDE",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "open Queue-Times ride with a posted wait and no canonical attraction match",
-        "catalogEntry": "never created automatically"
-      },
-      "limitations": [
-        "Queue-Times remains the wait/status authority; this is identity evidence only",
-        "provider evidence only (single provider, never independent confirmation)",
-        "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
-      ],
-      "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -3140,7 +3276,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -3174,7 +3310,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-10T09:11:14.935Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -3208,7 +3344,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-15T11:13:27.749Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -3242,41 +3378,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-19T09:11:15.593Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "disneyland:new_catalog_candidate:2026-12-08:new-catalog-candidate-entertainment-themeparks-6b92f6ae-c794-484b-8621-92f8e05c28e3",
-      "parkId": "disneyland",
-      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|6b92f6ae-c794-484b-8621-92f8e05c28e3",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "entertainment",
-      "provider": "themeparks",
-      "status": "open",
-      "firstDetectedDate": "2026-12-08",
-      "lastConfirmedDate": "2026-12-24",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "6b92f6ae-c794-484b-8621-92f8e05c28e3",
-      "providerName": "The Dickens Yuletide Band at Main Street",
-      "entityType": "SHOW",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
-        "catalogEntry": "never created automatically",
-        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
-      },
-      "limitations": [
-        "provider evidence only",
-        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
-      ],
-      "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -3310,7 +3412,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -3344,75 +3446,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "dca:new_catalog_candidate:2026-12-09:new-catalog-candidate-entertainment-themeparks-8e67e2b0-9b38-42bd-83f5-5b83d056a075",
-      "parkId": "dca",
-      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|8e67e2b0-9b38-42bd-83f5-5b83d056a075",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "entertainment",
-      "provider": "themeparks",
-      "status": "open",
-      "firstDetectedDate": "2026-12-09",
-      "lastConfirmedDate": "2026-12-23",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "8e67e2b0-9b38-42bd-83f5-5b83d056a075",
-      "providerName": "Son Habana",
-      "entityType": "SHOW",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
-        "catalogEntry": "never created automatically",
-        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
-      },
-      "limitations": [
-        "provider evidence only",
-        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
-      ],
-      "firstSeenAt": "2026-12-10T09:11:14.935Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "dca:new_catalog_candidate:2026-12-11:new-catalog-candidate-entertainment-themeparks-0d13ec6b-b0bc-44bb-a16e-bca717f555a1",
-      "parkId": "dca",
-      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|0d13ec6b-b0bc-44bb-a16e-bca717f555a1",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "entertainment",
-      "provider": "themeparks",
-      "status": "open",
-      "firstDetectedDate": "2026-12-11",
-      "lastConfirmedDate": "2026-12-23",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "0d13ec6b-b0bc-44bb-a16e-bca717f555a1",
-      "providerName": "Midnight Hour",
-      "entityType": "SHOW",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
-        "catalogEntry": "never created automatically",
-        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
-      },
-      "limitations": [
-        "provider evidence only",
-        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
-      ],
-      "firstSeenAt": "2026-12-12T09:11:10.663Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -3446,7 +3480,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-17T09:11:14.161Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -3479,7 +3513,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-24T11:32:04.421Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -3513,7 +3547,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -3547,7 +3581,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-23T11:38:01.959Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -3581,7 +3615,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-15T11:13:27.749Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -3615,7 +3649,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-22T09:11:17.490Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -3649,7 +3683,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -3683,7 +3717,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -3717,7 +3751,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -3753,7 +3787,7 @@
         "no dates, branding or visibility were changed"
       ],
       "firstSeenAt": "2026-12-09T09:11:11.126Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -3788,7 +3822,7 @@
         "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
       ],
       "firstSeenAt": "2026-12-17T09:11:14.161Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -3823,7 +3857,7 @@
         "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
       ],
       "firstSeenAt": "2026-12-17T09:11:14.161Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -3857,41 +3891,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-13T09:11:15.783Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
-      "inLatestFetch": true
-    },
-    {
-      "findingId": "dca:new_catalog_candidate:2026-12-10:new-catalog-candidate-entertainment-themeparks-63300b29-920f-4b26-9d6a-534fc01add26",
-      "parkId": "dca",
-      "dedupeKey": "new_catalog_candidate|entertainment|themeparks|-|63300b29-920f-4b26-9d6a-534fc01add26",
-      "findingType": "new_catalog_candidate",
-      "group": "catalog_gap",
-      "category": "entertainment",
-      "provider": "themeparks",
-      "status": "open",
-      "firstDetectedDate": "2026-12-10",
-      "lastConfirmedDate": "2026-12-19",
-      "resolvedDate": null,
-      "provisional": true,
-      "independentConfirmation": false,
-      "canonicalId": null,
-      "canonicalName": null,
-      "entityId": "63300b29-920f-4b26-9d6a-534fc01add26",
-      "providerName": "Phat Cat Swinger",
-      "entityType": "SHOW",
-      "reviewStatus": "unreviewed",
-      "resolution": null,
-      "evidenceSummary": {
-        "basis": "active SHOW entity with a verified performance today and no canonical catalog match",
-        "catalogEntry": "never created automatically",
-        "providerOnlyDisplay": "unchanged (still listed as provider-only in All Entertainment)"
-      },
-      "limitations": [
-        "provider evidence only",
-        "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
-      ],
-      "firstSeenAt": "2026-12-11T09:11:13.860Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -3925,7 +3925,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-12T09:11:10.663Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -3958,7 +3958,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -3991,7 +3991,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4024,7 +4024,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4058,7 +4058,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-10T09:11:14.935Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4092,7 +4092,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-11T09:11:13.860Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4125,7 +4125,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4158,7 +4158,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4191,7 +4191,7 @@
         "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4224,7 +4224,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4257,7 +4257,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4290,7 +4290,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4323,7 +4323,7 @@
         "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4356,7 +4356,7 @@
         "provisional: the maintained mapping/alias data was NOT changed; a reviewed PR must adopt or reject it"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4389,7 +4389,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4422,7 +4422,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4455,7 +4455,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4488,7 +4488,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4521,7 +4521,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4554,7 +4554,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4587,7 +4587,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4620,7 +4620,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4653,7 +4653,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4686,7 +4686,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4719,7 +4719,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4752,7 +4752,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4785,7 +4785,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4818,7 +4818,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4851,7 +4851,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4884,7 +4884,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4917,7 +4917,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4950,7 +4950,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-18T09:11:14.541Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -4984,7 +4984,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-11T09:11:13.860Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     },
     {
@@ -5018,7 +5018,7 @@
         "DWP catalogs are curated subsets: this is a candidate for review, not an omission"
       ],
       "firstSeenAt": "2026-12-13T09:11:15.783Z",
-      "lastSeenAt": "2026-12-27T09:11:16.255Z",
+      "lastSeenAt": "2026-12-28T09:11:17.862Z",
       "inLatestFetch": true
     }
   ]
