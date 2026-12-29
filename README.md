@@ -242,4 +242,6 @@ Rollback: Instant Rollback (or promote the previous deployment) restores that de
 
 ## 🧭 Contributing
 
+See [`ROADMAP.md`](./ROADMAP.md) for phase history, active development and future direction.
+
 See [`AGENTS.md`](./AGENTS.md) for repository conventions, scope discipline, and the correctness invariants (local-first/profile safety, canonical attraction identity, planned-closure enforcement, and Tom's read-only planner integration) that must be preserved when touching those areas.
