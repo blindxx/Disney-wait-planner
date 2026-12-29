@@ -30,6 +30,31 @@
   test framework.
 - Only document commands that actually exist in the relevant `package.json`.
 
+## Documentation authority & roadmap
+
+| Source | Authoritative for |
+| --- | --- |
+| Current repository code | Implementation truth |
+| `AGENTS.md` | Engineering invariants and development workflow |
+| `README.md` | Human-facing project overview |
+| `ROADMAP.md` | Completed phases, active development, approved future direction, deferred features, product decisions |
+| `/tom/help` | Living user-facing guide to Tom's capabilities (content: `apps/web/src/lib/tomHelpContent.ts`) |
+
+`ROADMAP.md` maintenance rules:
+
+- It is the living reference for product direction, phase history and sequencing. Consult it when
+  planning a feature or establishing phase context; routine bug fixes do not require reading all of it.
+- Update it when meaningful approved work merges or when Scott changes product direction.
+- Keep proposed, in progress, verified, merged and deferred distinct. Unmerged implementation is never
+  recorded as completed.
+- Preserve established phase numbering and product decisions.
+- Do not turn code findings into future commitments, automatically begin the next phase, or reopen a
+  completed phase for speculative hardening.
+- Keep technical invariants here and user-facing capabilities in `README.md` and `/tom/help`, not in the
+  roadmap. Keep milestones concise; Git history and PRs are the development log.
+- A future change to user-facing Tom features must update the Help Guide.
+- Roadmap edits follow the same Git, PR and independent review workflow as other changes.
+
 ## Deployment
 
 - Canonical production origin: **`https://dwpapp.com`**. Vercel builds a
