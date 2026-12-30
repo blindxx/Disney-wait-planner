@@ -818,10 +818,10 @@
       "name": "Candlelight Processional",
       "topic": "identity",
       "audit": {
-        "status": "pending_implementation",
+        "status": "resolved",
         "episode": 2,
-        "action": "Land the Candlelight Processional provider mapping (Phase 15.3); resolve once the PR is open and reviewed.",
-        "lastReviewed": "2026-12-21"
+        "lastReviewed": "2026-12-30",
+        "resolvedOn": "2026-12-30"
       },
       "history": [
         {
@@ -917,6 +917,29 @@
               "ref": "apps/web/src/lib/themeParksEntertainmentMapping.ts"
             }
           ]
+        },
+        {
+          "date": "2026-12-30",
+          "kind": "resolved",
+          "status": "resolved",
+          "episode": 2,
+          "summary": "Verified on main after PR #240 merged: the festival-named SHOW is mapped, and production All Entertainment lists exactly one curated Candlelight Processional card.",
+          "decision": "Resolved under the closeout workflow: PR #240 is merged and the implementation is verified on main.",
+          "evidence": [
+            {
+              "date": "2026-12-30",
+              "note": "Explicit EPCOT SHOW mapping on main; parity DEV cases pass.",
+              "ref": "apps/web/src/lib/themeParksEntertainmentMapping.ts"
+            },
+            {
+              "date": "2026-12-30",
+              "note": "ThemeParks.wiki: SHOW 15041177 OPERATING with three performances.",
+              "url": "https://api.themeparks.wiki/v1/entity/15041177-f4eb-4a2f-ba20-a143134e9694/live"
+            }
+          ],
+          "relatedPrs": [
+            "blindxx/Disney-wait-planner#240"
+          ]
         }
       ]
     },
@@ -928,10 +951,10 @@
       "name": "Disney on Broadway Concert Series",
       "topic": "seasonal",
       "audit": {
-        "status": "pending_implementation",
+        "status": "resolved",
         "episode": 2,
-        "action": "Land the finale-times correction (Phase 15.3); resolve once the PR is open and reviewed.",
-        "lastReviewed": "2026-12-21"
+        "lastReviewed": "2026-12-30",
+        "resolvedOn": "2026-12-30"
       },
       "history": [
         {
@@ -1026,6 +1049,29 @@
               "note": "Finale day records without the empty-time override.",
               "ref": "apps/web/src/lib/publishedPerformanceSchedule.ts"
             }
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "kind": "resolved",
+          "status": "resolved",
+          "episode": 2,
+          "summary": "Verified on main after PR #240 merged: the finale nights carry the run's official 5:15, 6:30 and 7:45 p.m. times, with the Newsies note and no asserted performers. Disney's post still publishes no distinct finale times.",
+          "decision": "Resolved under the closeout workflow: PR #240 is merged and the implementation is verified on main.",
+          "evidence": [
+            {
+              "date": "2026-12-30",
+              "note": "Finale day records and DEV cases on main.",
+              "ref": "apps/web/src/lib/publishedPerformanceSchedule.ts"
+            },
+            {
+              "date": "2026-12-30",
+              "note": "Disney Parks Blog re-read: three nightly performances for the run; no separate finale times.",
+              "url": "https://disneyparksblog.com/disney-experiences/epcot-festival-of-the-arts-2027-disney-on-broadway-concert-series-schedule/"
+            }
+          ],
+          "relatedPrs": [
+            "blindxx/Disney-wait-planner#240"
           ]
         }
       ]
@@ -1586,10 +1632,10 @@
       "name": "Minnie's Wonderful Christmastime Fireworks",
       "topic": "identity",
       "audit": {
-        "status": "pending_implementation",
+        "status": "resolved",
         "episode": 1,
-        "action": "Land the plain-named twin provider mapping (Phase 15.3); resolve once the PR is open and reviewed.",
-        "lastReviewed": "2026-12-21"
+        "lastReviewed": "2026-12-30",
+        "resolvedOn": "2026-12-30"
       },
       "history": [
         {
@@ -1621,6 +1667,29 @@
               "ref": "apps/web/src/lib/themeParksEntertainmentMapping.ts"
             }
           ]
+        },
+        {
+          "date": "2026-12-30",
+          "kind": "resolved",
+          "status": "resolved",
+          "episode": 1,
+          "summary": "Verified on main after PR #240 merged: the plain-named twin SHOW is a second ref of the one DWP entry, and production All Entertainment lists exactly one curated card.",
+          "decision": "Resolved under the closeout workflow: PR #240 is merged and the implementation is verified on main.",
+          "evidence": [
+            {
+              "date": "2026-12-30",
+              "note": "Two-ref SHOW mapping on main; mapping DEV cases pass.",
+              "ref": "apps/web/src/lib/themeParksEntertainmentMapping.ts"
+            },
+            {
+              "date": "2026-12-30",
+              "note": "ThemeParks.wiki twin SHOW record, now claimed by the curated entry.",
+              "url": "https://api.themeparks.wiki/v1/entity/42054821-053b-4994-aec5-da4de9c68aba/live"
+            }
+          ],
+          "relatedPrs": [
+            "blindxx/Disney-wait-planner#240"
+          ]
         }
       ]
     },
@@ -1632,10 +1701,10 @@
       "name": "Mickey's Most Merriest Celebration",
       "topic": "identity",
       "audit": {
-        "status": "pending_implementation",
+        "status": "resolved",
         "episode": 1,
-        "action": "Land the plain-named twin provider mapping (Phase 15.3); resolve once the PR is open and reviewed.",
-        "lastReviewed": "2026-12-21"
+        "lastReviewed": "2026-12-30",
+        "resolvedOn": "2026-12-30"
       },
       "history": [
         {
@@ -1666,6 +1735,29 @@
               "note": "Second SHOW ref on the existing mapping.",
               "ref": "apps/web/src/lib/themeParksEntertainmentMapping.ts"
             }
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "kind": "resolved",
+          "status": "resolved",
+          "episode": 1,
+          "summary": "Verified on main after PR #240 merged: the plain-named twin SHOW is a second ref of the one DWP entry, and production All Entertainment lists exactly one curated card.",
+          "decision": "Resolved under the closeout workflow: PR #240 is merged and the implementation is verified on main.",
+          "evidence": [
+            {
+              "date": "2026-12-30",
+              "note": "Two-ref SHOW mapping on main; mapping DEV cases pass.",
+              "ref": "apps/web/src/lib/themeParksEntertainmentMapping.ts"
+            },
+            {
+              "date": "2026-12-30",
+              "note": "ThemeParks.wiki twin SHOW record, now claimed by the curated entry.",
+              "url": "https://api.themeparks.wiki/v1/entity/b036a7e0-07bf-4544-aee0-4fd2d44a670e/live"
+            }
+          ],
+          "relatedPrs": [
+            "blindxx/Disney-wait-planner#240"
           ]
         }
       ]
@@ -1745,6 +1837,57 @@
           ],
           "relatedPrs": [
             "blindxx/Disney-wait-planner#241"
+          ]
+        }
+      ]
+    },
+    {
+      "trackerId": "DA-0026",
+      "type": "entertainment",
+      "resort": "WDW",
+      "parkId": "hs",
+      "name": "Disney Holidays in Hollywood",
+      "topic": "identity",
+      "audit": {
+        "status": "pending_implementation",
+        "episode": 1,
+        "action": "Land the plain-named twin provider mapping (Phase 15.7B); resolve once the PR is open and reviewed.",
+        "lastReviewed": "2026-12-30"
+      },
+      "history": [
+        {
+          "date": "2026-12-30",
+          "kind": "opened",
+          "status": "open",
+          "episode": 1,
+          "topic": "identity",
+          "summary": "Production showed two Hollywood Studios cards named \"Disney Holidays in Hollywood\": the curated show and a provider-only card from a plain-named SHOW (e7ace92d-8b4a-41e2-b865-cee1ed883b6b) beside the mapped Jollywood Nights record.",
+          "evidence": [
+            {
+              "date": "2026-12-30",
+              "note": "ThemeParks.wiki Hollywood Studios children: SHOW e7ace92d, same park and near-identical coordinates as f13be6e2; first recorded 2026-12-22.",
+              "url": "https://api.themeparks.wiki/v1/entity/e7ace92d-8b4a-41e2-b865-cee1ed883b6b/live"
+            },
+            {
+              "date": "2026-12-30",
+              "note": "Disney's show page places it at Theater of the Stars during Jollywood Nights with separate admission; no other same-named show is listed there.",
+              "url": "https://disneyworld.disney.go.com/entertainment/hollywood-studios/disney-holidays-in-hollywood/"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "kind": "status_changed",
+          "status": "pending_implementation",
+          "episode": 1,
+          "summary": "Phase 15.7B implemented on branch: the twin SHOW is a second ref of the one DWP entry. Party association and lifecycle exemption unchanged.",
+          "decision": "Hold as pending_implementation until the PR is open and reviewed.",
+          "evidence": [
+            {
+              "date": "2026-12-30",
+              "note": "Second SHOW ref and parity DEV cases.",
+              "ref": "apps/web/src/lib/themeParksEntertainmentMapping.ts"
+            }
           ]
         }
       ]

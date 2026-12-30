@@ -8,7 +8,7 @@ Tom can do (in-app `/tom/help`). Where this file and the code disagree, the code
 *Verified* (implemented and checked, not yet merged) · *Merged* (on `main`) · *Complete* (phase closed) ·
 *Deferred* (deliberately not scheduled).
 
-Last reconciled: December 29, 2026, against `main` at `798a36c` (PR #242).
+Last reconciled: December 30, 2026, against `main` at `c76b61d` (PR #244).
 
 ---
 
@@ -44,16 +44,25 @@ production access to them.
 
 The table lists only slices with a merged PR.
 
+**Production QA:** on December 30, 2026, Phase 15.7A passed all four targeted groups: wait context, park
+clarification, mixed-park wording and Discord attribution.
+
+**15.7B — Entertainment QA, Tom Help and roadmap (DWP)** — *Verified, not merged*
+
+- The two entries reported without showtimes (Cheers to the New Year, Marimba de las Américas) behave
+  correctly: the provider lists them as closed, which does not confirm inactivity.
+- The duplicate Disney Holidays in Hollywood card is fixed by mapping both provider records to one entry.
+- `/tom/help` and the Ask Tom Help window describe the Phase 15 capabilities and what differs on Discord.
+
 **Open before Phase 15 can be closed**
 
-- No closeout has been declared, and live QA of the latest slices cannot be confirmed from the repositories.
-- `/tom/help` does not yet describe the Phase 15 capabilities (park hours, seasonal events, official
-  schedules, today's entertainment detail, live-wait follow-ups). The README's Ask Tom section predates them too.
+- No closeout has been declared; 15.7B still needs final QA.
+- The README's Ask Tom section predates the Phase 15 capabilities.
 - Discord parity is incomplete: live-wait follow-ups work on both surfaces, but Tom's DWP showtimes and park
   intelligence lookups are wired only into the Ask Tom request path.
 - No DWP-to-Tom contract exposes attraction overlays, variants or refurbishment information.
-- Data Audit items DA-0013, DA-0014, DA-0023 and DA-0024 are still `pending_implementation` although
-  PR #240 merged (see the closeout workflow in `AGENTS.md`).
+- Data Audit item DA-0026 (the duplicate above) is `pending_implementation` until its PR is open and
+  reviewed. DA-0013, DA-0014, DA-0023 and DA-0024 are resolved against merged PR #240.
 
 ---
 

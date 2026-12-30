@@ -1371,7 +1371,8 @@ No new dataset, alias table, visibility rule, DB table or env var; `/api/tom/{as
   one fix point — no alias/fuzzy merging. EPCOT "Candlelight Processional" maps to
   `15041177-f4eb-4a2f-ba20-a143134e9694` ("… at EPCOT International Festival of the Holidays"); the Magic Kingdom plain-named twin SHOWs of
   Minnie's Wonderful Christmastime Fireworks (`42054821-…`) and Mickey's Most Merriest Celebration (`b036a7e0-…`) are second refs of their
-  entries (like the Christmas parade). Audit method: unclaimed provider SHOWs whose normalized name equals or contains a catalog name,
+  entries (like the Christmas parade), and so is the HS plain-named "Disney Holidays in Hollywood" SHOW (`e7ace92d-…`, Phase 15.7B).
+  Audit method: unclaimed provider SHOWs whose normalized name equals or contains a catalog name,
   verified by park parent/coordinates; six-park `/children` audit 2026-12-21 found only these. Seasonal association, lifecycle
   exemption and official-schedule precedence are unchanged. DEV: the "15.3 parity" cases in `runDevTomParkIntelligenceCases()` and
   the 15.3 mapping case. Tracker: DA-0013, DA-0014, DA-0023, DA-0024.
@@ -1401,6 +1402,13 @@ No new dataset, alias table, visibility rule, DB table or env var; `/api/tom/{as
 - **Tom requirements (not in this repo).** Report `dwp_entertainment` / `dwp_park_hours` in `context_used` only when the DWP
   response had `meta.provider_backed === true`; add `dwp_queue_times` when the entertainment response's `attributions` include
   Queue-Times; keep `dwp_seasonal_events` / `dwp_performances` for registry/official-only answers.
+
+### Entertainment QA (Phase 15.7B)
+
+A provider SHOW listed CLOSED with no times (not confirmed inactive) stays visible on All Entertainment and
+`/api/tom/entertainment` (`providerStatus: "CLOSED"`); don't hide it for missing times. Ask Tom capabilities are described in
+both `tomHelpContent.ts` and the Help modal in `app/tom/page.tsx`; keep them consistent, and don't claim Discord supports
+DWP park-intelligence or planner answers. Tracker: DA-0026.
 
 ### QA repair (Phase 15.5A)
 

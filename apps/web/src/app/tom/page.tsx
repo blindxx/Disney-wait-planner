@@ -100,8 +100,20 @@ const HELP_PLANNER_EXAMPLES = [
   "What am I repeating?",
 ];
 
+/** Example prompts shown in the Help modal — Ask Tom's entertainment, event, schedule and park-hours lookups. */
+const HELP_PARK_INTELLIGENCE_EXAMPLES = [
+  "What entertainment is at EPCOT today?",
+  "Give me the full entertainment list for Magic Kingdom.",
+  "When is the EPCOT Festival of the Arts in 2027?",
+  "Do I need a separate ticket for Jollywood Nights?",
+  "Who is narrating Candlelight Processional tonight?",
+  "What are Magic Kingdom's park hours tomorrow?",
+];
+
 /** Example prompts shown in the Help modal — follow-up questions within a conversation. */
 const HELP_FOLLOWUP_EXAMPLES = [
+  "What about tomorrow?",
+  "And at Disneyland?",
   "Tell me more about number 2.",
   "What about dining there?",
   "Any other news?",
@@ -1899,6 +1911,17 @@ export default function TomChatPage() {
               </section>
 
               <section className="tom-help-section">
+                <h3>Entertainment, Events &amp; Hours</h3>
+                <HelpExampleChips
+                  label="Entertainment, events and park hours examples"
+                  items={HELP_PARK_INTELLIGENCE_EXAMPLES}
+                  onSelect={handleInsertExample}
+                  disabled={loading}
+                />
+                <p>Showtimes are for today; published official schedules also cover other dates.</p>
+              </section>
+
+              <section className="tom-help-section">
                 <h3>My Planner</h3>
                 <HelpExampleChips
                   label="My planner examples"
@@ -1925,6 +1948,18 @@ export default function TomChatPage() {
                   <li>Only a compact, read-only planner summary is sent to Tom.</li>
                   <li>Tom cannot modify your planner data.</li>
                 </ul>
+              </section>
+
+              <section className="tom-help-section">
+                <h3>Sources &amp; Availability</h3>
+                <p>
+                  Answers using live provider data credit ThemeParks.wiki or Queue-Times. Information
+                  can be unavailable or incomplete, so treat &ldquo;can&rsquo;t confirm&rdquo; as unknown.
+                </p>
+                <p>
+                  These entertainment, event, schedule, park-hours, and planner answers are Ask Tom
+                  features. Tom on Discord handles live waits but not all of the above.
+                </p>
               </section>
 
               <section className="tom-help-section">
