@@ -271,7 +271,13 @@ export const THEMEPARKS_ENTERTAINMENT_MAPPING: EntertainmentProviderMapping[] = 
   mapped("The Little Mermaid – A Musical Adventure", "hs", show("a7763ca6-bca3-4e78-b75c-22886aa06bec", "The Little Mermaid – A Musical Adventure")),
   mapped("Disney Jr. Mickey Mouse Clubhouse Live!", "hs", show("1bbce25c-36eb-4d16-9216-4a1bbd46932b", "Disney Jr. Mickey Mouse Clubhouse Live!")),
   // Disney Jollywood Nights (party) shows: provider names carry an "at Disney Jollywood Nights" suffix (naming variant → name_drift warning only).
-  mapped("Disney Holidays in Hollywood", "hs", show("f13be6e2-40fd-46d2-895f-eef97bf65d3b", "Disney Holidays in Hollywood at Disney Jollywood Nights")),
+  // Phase 15.7B: a plain-named twin SHOW of the same stage show (same park and location; no separate daytime show on Disney's pages).
+  mapped(
+    "Disney Holidays in Hollywood",
+    "hs",
+    show("f13be6e2-40fd-46d2-895f-eef97bf65d3b", "Disney Holidays in Hollywood at Disney Jollywood Nights"),
+    show("e7ace92d-8b4a-41e2-b865-cee1ed883b6b", "Disney Holidays in Hollywood"),
+  ),
   mapped("What’s This? Tim Burton’s The Nightmare Before Christmas Sing-Along", "hs", show("50b2b97f-415d-447f-9198-cebf57755858", "What’s This? Tim Burton’s The Nightmare Before Christmas Sing-Along at Disney Jollywood Nights")),
   mapped("Glisten!", "hs", show("078e80f0-8569-45c9-a324-a767ef46ea98", "Glisten! at Disney Jollywood Nights")),
   mapped("Jingle Bell, Jingle BAM!", "hs", show("8890a911-f69e-462a-8731-8be2086c4b08", "Jingle Bell, Jingle BAM! at Disney Jollywood Nights")),
@@ -896,6 +902,9 @@ export function runDevThemeParksEntertainmentMappingCases(): string[] {
       resolveDwpEntertainmentFromThemeParksId("42054821-053b-4994-aec5-da4de9c68aba")?.dwpName === "Minnie's Wonderful Christmastime Fireworks" &&
       resolveDwpEntertainmentFromThemeParksId("b036a7e0-07bf-4544-aee0-4fd2d44a670e")?.dwpName === "Mickey's Most Merriest Celebration" &&
       ENTERTAINMENT_PLACES.filter((p) => /candlelight/i.test(p.name)).length === 1);
+    check("15.7B identity: both Disney Holidays in Hollywood SHOW records belong to the one curated entry",
+      ids("Disney Holidays in Hollywood", "hs") === "f13be6e2-40fd-46d2-895f-eef97bf65d3b,e7ace92d-8b4a-41e2-b865-cee1ed883b6b" &&
+      resolveDwpEntertainmentFromThemeParksId("e7ace92d-8b4a-41e2-b865-cee1ed883b6b")?.dwpName === "Disney Holidays in Hollywood");
     check("14.4B mapping: Mickey's Mix Magic → fireworks + projection SHOW records",
       ids("Mickey's Mix Magic", "disneyland") === "d252d547-a3e4-4ae4-b6ea-e8e4b0849512,3178251f-4570-4ebf-ae2f-fb28edc7534f");
     check("14.4B mapping: DCA Clubhouse Live has its own DCA UUID, distinct from the Hollywood Studios one",

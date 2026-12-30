@@ -156,6 +156,24 @@ export async function runDevTomParkIntelligenceCases(): Promise<string[]> {
     check("15.3 parity: the same single identity appears whether or not the provider record is present", onlyOfficial.length === 1 && onlyOfficial[0].name === CP);
   }
 
+  // Phase 15.7B identity parity: the plain-named twin SHOW of "Disney Holidays in Hollywood" is the SAME curated identity, so
+  // no consumer sees it twice; the distinct Jollywood Nights shows keep their own identities.
+  {
+    const HDH = "Disney Holidays in Hollywood";
+    const at = new Date("2026-12-30T17:00:00Z");
+    const all = allFor("hs", [
+      liveEntry("hs", "f13be6e2-40fd-46d2-895f-eef97bf65d3b", "Disney Holidays in Hollywood at Disney Jollywood Nights", [], "CLOSED"),
+      liveEntry("hs", "e7ace92d-8b4a-41e2-b865-cee1ed883b6b", HDH, [], "CLOSED"),
+      liveEntry("hs", "078e80f0-8569-45c9-a324-a767ef46ea98", "Glisten! at Disney Jollywood Nights", [], "CLOSED"),
+    ], at);
+    const listed = all.entries.filter((e) => e.name === HDH);
+    check("15.7B parity: All Entertainment lists Disney Holidays in Hollywood once, curated", listed.length === 1 && listed[0].source === "curated");
+    const t = compose("hs", all, lc(), at);
+    check("15.7B parity: Tom entertainment reports it exactly once across listed + hidden",
+      [...t.entries, ...t.hidden].filter((e) => e.name === HDH).length === 1);
+    check("15.7B parity: a distinct Jollywood Nights show keeps its own identity", all.entries.filter((e) => e.name === "Glisten!").length === 1);
+  }
+
   // Party night: MVMCP confirmed night → party section + partyNight confirmed.
   const mvmcp = SEASONAL_EVENT_SEASONS.find((s) => s.eventId === "mvmcp" && s.seasonYear === 2026)!;
   const night = mvmcp.eventNights!.find((n) => n >= "2026-12-09")!;
