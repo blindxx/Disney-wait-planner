@@ -106,7 +106,7 @@ const HELP_PARK_INTELLIGENCE_EXAMPLES = [
   "Give me the full entertainment list for Magic Kingdom.",
   "When is the EPCOT Festival of the Arts in 2027?",
   "Is Jollywood Nights a separate ticket event?",
-  "Who is narrating Candlelight Processional tonight?",
+  "Who is performing in Disney on Broadway on February 14, 2027?",
   "What are Magic Kingdom's park hours tomorrow?",
 ];
 

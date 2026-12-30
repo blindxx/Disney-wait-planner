@@ -152,8 +152,8 @@ export const TOM_HELP_SECTIONS: TomHelpSection[] = [
       "Include the year when asking about a past date; a date without one is usually read as the next one coming up.",
     ],
     examples: [
-      "Who is narrating Candlelight Processional tonight?",
-      "What about December 1, 2026?",
+      "Who is narrating Candlelight Processional on December 1, 2026?",
+      "What about December 5, 2026?",
       "When is Disney on Broadway on February 14, 2027?",
       "What about February 20, 2027?",
       "Show me the full Disney on Broadway schedule.",
