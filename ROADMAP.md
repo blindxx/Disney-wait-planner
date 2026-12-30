@@ -47,7 +47,7 @@ The table lists only slices with a merged PR.
 **Production QA:** on December 30, 2026, Phase 15.7A passed all four targeted groups: wait context, park
 clarification, mixed-park wording and Discord attribution.
 
-**15.7B — Entertainment QA, Tom Help and roadmap (DWP)** — *Verified, not merged*
+**15.7B — Entertainment QA, Tom Help and roadmap (DWP #245)** — *Reviewed, not merged*
 
 - The two entries reported without showtimes (Cheers to the New Year, Marimba de las Américas) behave
   correctly: the provider lists them as closed, which does not confirm inactivity.
@@ -61,8 +61,9 @@ clarification, mixed-park wording and Discord attribution.
 - Discord parity is incomplete: live-wait follow-ups work on both surfaces, but Tom's DWP showtimes and park
   intelligence lookups are wired only into the Ask Tom request path.
 - No DWP-to-Tom contract exposes attraction overlays, variants or refurbishment information.
-- Data Audit item DA-0026 (the duplicate above) is `pending_implementation` until its PR is open and
-  reviewed. DA-0013, DA-0014, DA-0023 and DA-0024 are resolved against merged PR #240.
+- Data Audit item DA-0026 (the duplicate above) is resolved against reviewed PR #245; the resolution
+  reaches `main` when that PR merges. DA-0013, DA-0014, DA-0023 and DA-0024 are resolved against merged
+  PR #240.
 
 ---
 

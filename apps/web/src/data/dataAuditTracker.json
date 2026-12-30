@@ -1849,10 +1849,10 @@
       "name": "Disney Holidays in Hollywood",
       "topic": "identity",
       "audit": {
-        "status": "pending_implementation",
+        "status": "resolved",
         "episode": 1,
-        "action": "Land the plain-named twin provider mapping (Phase 15.7B); resolve once the PR is open and reviewed.",
-        "lastReviewed": "2026-12-30"
+        "lastReviewed": "2026-12-30",
+        "resolvedOn": "2026-12-30"
       },
       "history": [
         {
@@ -1888,6 +1888,29 @@
               "note": "Second SHOW ref and parity DEV cases.",
               "ref": "apps/web/src/lib/themeParksEntertainmentMapping.ts"
             }
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "kind": "resolved",
+          "status": "resolved",
+          "episode": 1,
+          "summary": "PR #245 opened and reviewed: the plain-named SHOW e7ace92d is a second ref of the one Disney Holidays in Hollywood entry. Codex review of head 493208e had no findings; both provider records are still published under Hollywood Studios; DEV cases and the production build pass.",
+          "decision": "Resolved at the maintainer's request after PR review; the resolution reaches main when the PR merges.",
+          "evidence": [
+            {
+              "date": "2026-12-30",
+              "note": "Explicit two-ref SHOW mapping and parity DEV case.",
+              "ref": "apps/web/src/lib/themeParksEntertainmentMapping.ts"
+            },
+            {
+              "date": "2026-12-30",
+              "note": "Re-checked: the plain-named SHOW is still published beside the Jollywood Nights record.",
+              "url": "https://api.themeparks.wiki/v1/entity/e7ace92d-8b4a-41e2-b865-cee1ed883b6b/live"
+            }
+          ],
+          "relatedPrs": [
+            "blindxx/Disney-wait-planner#245"
           ]
         }
       ]
