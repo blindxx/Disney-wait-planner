@@ -1407,7 +1407,8 @@ No new dataset, alias table, visibility rule, DB table or env var; `/api/tom/{as
 
 A provider SHOW listed CLOSED with no times (not confirmed inactive) stays visible on All Entertainment and
 `/api/tom/entertainment` (`providerStatus: "CLOSED"`); don't hide it for missing times. Ask Tom capabilities are described in
-both `tomHelpContent.ts` and the Help modal in `app/tom/page.tsx`; keep them consistent, and don't claim Discord supports
+both `tomHelpContent.ts` and the Help modal in `app/tom/page.tsx`; keep them consistent, check new example
+phrasings against Tom's `/api/ask` routing (several natural wordings fall through to web search), and don't claim Discord supports
 DWP park-intelligence or planner answers. Tracker: DA-0026.
 
 ### QA repair (Phase 15.5A)

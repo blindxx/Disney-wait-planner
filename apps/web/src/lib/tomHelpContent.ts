@@ -116,7 +116,8 @@ export const TOM_HELP_SECTIONS: TomHelpSection[] = [
     ],
     examples: [
       "What entertainment is at EPCOT today?",
-      "Give me the full entertainment list.",
+      "Give me the full entertainment list for EPCOT.",
+      "What about Disneyland?",
       "What time is Luminous today?",
       "What entertainment is at Magic Kingdom?",
       "Tell me about Fantasmic.",
@@ -135,9 +136,9 @@ export const TOM_HELP_SECTIONS: TomHelpSection[] = [
     ],
     examples: [
       "When is the EPCOT Festival of the Arts in 2027?",
-      "Do I need a separate ticket for Jollywood Nights?",
-      "Is there a Christmas party at Magic Kingdom on December 10?",
-      "What about next year?",
+      "Is Jollywood Nights a separate ticket event?",
+      "Is there a Christmas party at Magic Kingdom tonight?",
+      "What about tomorrow?",
     ],
     chipIcon: "🎃",
   },
@@ -148,12 +149,14 @@ export const TOM_HELP_SECTIONS: TomHelpSection[] = [
     paragraphs: [
       "For some festival offerings — such as Candlelight Processional, the Disney on Broadway Concert Series, and the Garden Rocks and Eat to the Beat concert series — Tom can use Disney's published schedules: performance dates, times, and narrators or performers, including earlier dates in a recorded season.",
       "Some schedules publish dates without times. If no schedule is recorded for a date or season, Tom can't confirm it either way.",
+      "Include the year when asking about a past date; a date without one is usually read as the next one coming up.",
     ],
     examples: [
       "Who is narrating Candlelight Processional tonight?",
-      "Who narrated on December 1?",
-      "Show me the full Candlelight schedule.",
+      "What about December 1, 2026?",
       "When is Disney on Broadway on February 14, 2027?",
+      "What about February 20, 2027?",
+      "Show me the full Disney on Broadway schedule.",
     ],
     chipIcon: "🎤",
   },
@@ -202,7 +205,7 @@ export const TOM_HELP_SECTIONS: TomHelpSection[] = [
     navGroupStart: true,
     paragraphs: [
       "Tom can answer questions about your local planner, but can't make changes to it. Tom understands your itinerary information, including plans, Lightning Lane, dining, entertainment, experiences, conflicts, repeats, lands, and park assignments.",
-      "When a saved day includes items from more than one park, Tom takes that into account rather than treating the whole day as one park.",
+      "When a saved day has plans at more than one park, Tom can name the other parks alongside the day's assigned park.",
       "Tom also understands common Disney abbreviations and aliases when looking things up — for example MK, EPCOT, DHS, DAK, DLR, and DCA. These are just examples, not a complete list.",
     ],
     bullets: [
@@ -266,9 +269,9 @@ export const TOM_HELP_SECTIONS: TomHelpSection[] = [
     examples: [
       "What are EPCOT's hours today?",
       "What about tomorrow?",
-      "And at Magic Kingdom?",
-      "Who's narrating Candlelight on December 5?",
-      "And the next day?",
+      "What about Magic Kingdom?",
+      "Who is performing in Disney on Broadway on February 14, 2027?",
+      "What about February 20?",
     ],
     chipIcon: "🔁",
   },

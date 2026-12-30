@@ -105,7 +105,7 @@ const HELP_PARK_INTELLIGENCE_EXAMPLES = [
   "What entertainment is at EPCOT today?",
   "Give me the full entertainment list for Magic Kingdom.",
   "When is the EPCOT Festival of the Arts in 2027?",
-  "Do I need a separate ticket for Jollywood Nights?",
+  "Is Jollywood Nights a separate ticket event?",
   "Who is narrating Candlelight Processional tonight?",
   "What are Magic Kingdom's park hours tomorrow?",
 ];
@@ -113,7 +113,7 @@ const HELP_PARK_INTELLIGENCE_EXAMPLES = [
 /** Example prompts shown in the Help modal — follow-up questions within a conversation. */
 const HELP_FOLLOWUP_EXAMPLES = [
   "What about tomorrow?",
-  "And at Disneyland?",
+  "What about Disneyland?",
   "Tell me more about number 2.",
   "What about dining there?",
   "Any other news?",
